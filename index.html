@@ -153,6 +153,26 @@
   }
   .score-box g.note.lit-treble { filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.55)); }
   .score-box g.note.lit-bass { filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.6)); }
+  /* Held (tied) notes: origin note + tie arc + held note */
+  .score-box g.note.held-treble, .score-box g.note.held-treble * { fill: #F59E0B !important; stroke: #F59E0B !important; opacity: 0.75; }
+  .score-box g.note.held-bass, .score-box g.note.held-bass * { fill: #60A5FA !important; stroke: #60A5FA !important; opacity: 0.8; }
+  .score-box g.tie.held-treble, .score-box g.tie.held-treble * { fill: #D97706 !important; stroke: #D97706 !important; stroke-width: 18px; }
+  .score-box g.tie.held-bass, .score-box g.tie.held-bass * { fill: #2563EB !important; stroke: #2563EB !important; stroke-width: 18px; }
+  .kb-key.held-treble { fill: #FDE68A !important; stroke: #D97706 !important; }
+  .kb-key.held-bass { fill: #BFDBFE !important; stroke: #2563EB !important; }
+  #speed-wrap { position: relative; }
+  #speed-pop {
+    position: absolute; right: 0; top: 44px; z-index: 60; width: 250px;
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: none;
+    box-shadow: 0 14px 34px rgba(15,23,42,0.16);
+  }
+  #speed-pop.open { display: block; }
+  .sp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sp-btn { width: 46px; height: 42px; border-radius: 10px; border: 1.5px solid var(--border); background: #F8FAFC; font-size: 22px; font-weight: 800; cursor: pointer; color: var(--ink); }
+  #speed-val { font-size: 20px; font-weight: 800; min-width: 70px; text-align: center; }
+  #speed-slider { width: 100%; margin-top: 12px; accent-color: var(--blue); height: 28px; }
+  .sp-presets { display: flex; gap: 6px; margin-top: 8px; }
+  .sp-presets button { flex: 1; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
   .note-hit { fill: transparent; stroke: none !important; stroke-width: 0 !important; cursor: pointer; transition: fill .1s; }
   .note-hit.lit { fill: rgba(37, 99, 235, 0.13); }
 
@@ -293,7 +313,20 @@
         <button class="play-main-btn" id="main-play-btn">▶</button>
       </div>
 
-      <button class="speed-cycle-btn" id="speed-btn" title="Переключить скорость">🚶 0.8×</button>
+      <div id="speed-wrap">
+        <button class="speed-cycle-btn" id="speed-btn" title="Скорость">🚶 80%</button>
+        <div id="speed-pop">
+          <div class="sp-row">
+            <button class="sp-btn" id="speed-minus">−</button>
+            <span id="speed-val">80%</span>
+            <button class="sp-btn" id="speed-plus">+</button>
+          </div>
+          <input type="range" id="speed-slider" min="10" max="100" step="5" value="80">
+          <div class="sp-presets">
+            <button data-sp="20">20%</button><button data-sp="40">40%</button><button data-sp="60">60%</button><button data-sp="100">100%</button>
+          </div>
+        </div>
+      </div>
 
       <div class="gear-wrap">
         <button class="gear-btn" id="settings-btn" title="Настройки">⚙️</button>
@@ -546,6 +579,8 @@
   let playOrnaments = true;
   let staffFilter = 'both';
   let speedIdx = (typeof allSaved.speedIdx === 'number' && allSaved.speedIdx >= 0 && allSaved.speedIdx < SPEED_PRESETS.length) ? allSaved.speedIdx : 2;
+  let speedPct = Number(allSaved.speedPct) || Math.round(SPEED_PRESETS[speedIdx].mult * 100);
+  speedPct = Math.max(10, Math.min(100, speedPct));
   let cleanScore = !!allSaved.cleanScore;
   let zoomPct = Number(allSaved.zoom || 100);
   let isPlaying = false;
@@ -556,6 +591,7 @@
   let verovioTk = null;
 
   const sliceToSvgNotes = new Map();
+  const sliceHeld = new Map();
   const barToMeasureEl = new Map();
   const pedalSliceToSvg = new Map();
 
@@ -563,6 +599,7 @@
     try {
       allSaved.activeId = currentPiece.id;
       allSaved.speedIdx = speedIdx;
+      allSaved.speedPct = speedPct;
       allSaved.cleanScore = cleanScore;
       allSaved.zoom = zoomPct;
       allSaved.pieces[currentPiece.id] = saved;
@@ -605,14 +642,23 @@
   }
   populateRangeSelects();
 
-  speedBtn.textContent = SPEED_PRESETS[speedIdx].label;
+  function speedLabel() {
+    const e = speedPct <= 25 ? '🐢' : speedPct <= 50 ? '🐌' : speedPct < 100 ? '🚶' : '🎹';
+    return `${e} ${speedPct}%`;
+  }
+  function refreshSpeedUi() {
+    speedBtn.textContent = speedLabel();
+    document.getElementById('speed-val').textContent = speedPct + '%';
+    document.getElementById('speed-slider').value = speedPct;
+  }
+  refreshSpeedUi();
   chkClean.checked = cleanScore;
   document.body.classList.toggle('clean-score', cleanScore);
 
   function matchesStaff(stf) { return staffFilter === 'both' || staffFilter === stf; }
   function getBarQ(bar) { return (currentPiece.barQuartersMap && currentPiece.barQuartersMap[String(bar)]) || currentPiece.barQuarters || 6; }
-  function getQuarterSec() { return (currentPiece.baseQuarterSec || 0.60) / SPEED_PRESETS[speedIdx].mult; }
-  function getPedalStepMs() { return SPEED_PRESETS[speedIdx].stepMs; }
+  function getQuarterSec() { return (currentPiece.baseQuarterSec || 0.60) / (speedPct / 100); }
+  function getPedalStepMs() { return Math.round(1300 / (speedPct / 100)); }
   function snapKey(bar, offVal) { return `${bar}:${Math.round(offVal * 8)}`; }
 
   function updateKeyboardAccidentals() {
@@ -719,9 +765,10 @@
   }
 
   function clearLit() {
-    document.querySelectorAll('.kb-key.active-treble, .kb-key.active-bass, .kb-key.active-both, .kb-key.orn-active').forEach(el => {
-      el.classList.remove('active-treble', 'active-bass', 'active-both', 'orn-active');
+    document.querySelectorAll('.kb-key.active-treble, .kb-key.active-bass, .kb-key.active-both, .kb-key.orn-active, .kb-key.held-treble, .kb-key.held-bass').forEach(el => {
+      el.classList.remove('active-treble', 'active-bass', 'active-both', 'orn-active', 'held-treble', 'held-bass');
     });
+    document.querySelectorAll('.score-box .held-treble, .score-box .held-bass').forEach(el => el.classList.remove('held-treble', 'held-bass'));
     document.querySelectorAll('.score-box g.note.lit-treble, .score-box g.note.lit-bass, .score-box .note-hit.lit').forEach(el => {
       el.classList.remove('lit-treble', 'lit-bass', 'lit');
     });
@@ -752,6 +799,17 @@
       (sliceToSvgNotes.get(key) || []).forEach(item => {
         if (matchesStaff(item.staff)) item.el.classList.add(item.staff === 'bass' ? 'lit-bass' : 'lit-treble');
       });
+      (sliceHeld.get(key) || []).forEach(h => {
+        if (!matchesStaff(h.staff)) return;
+        const cls = h.staff === 'bass' ? 'held-bass' : 'held-treble';
+        h.el.classList.add(cls);
+        h.origins.forEach(o => o.classList.add(cls));
+        h.ties.forEach(t => t.classList.add(cls));
+        if (h.midi != null) {
+          const k = document.querySelector(`.kb-key[data-midi="${h.midi}"]`);
+          if (k && ![...k.classList].some(c => c.startsWith('active-'))) k.classList.add(cls);
+        }
+      });
       document.querySelectorAll(`#ribbon-box .note-hit[data-slice="${key}"]`).forEach(el => el.classList.add('lit'));
       if (autoScroll) scrollRibbonToBar(bar, true);
     }
@@ -762,7 +820,10 @@
     const items = (DATA.timeline[String(bar)] || []).filter(
       e => Math.abs(e.off - offVal) < 0.02 && matchesStaff(e.staff)
     );
-    if (!items.length) return;
+    if (!items.length) {
+      if ((sliceHeld.get(snapKey(bar, offVal)) || []).length) lightSlice(bar, offVal, [], [], [], false, false);
+      return;
+    }
     const sorted = [...items].sort((a, b) => a.midi - b.midi);
     const trMidis = [...new Set(sorted.filter(x => x.staff === 'treble').map(x => x.midi))];
     const bsMidis = [...new Set(sorted.filter(x => x.staff === 'bass').map(x => x.midi))];
@@ -797,33 +858,39 @@
     }
   }
 
-  function playNotesRangeLoop() {
+  let lastPlayPos = { bar: null, off: 0 };
+  function playNotesRangeLoop(seekBar = null, seekOff = 0) {
     stopPlayback();
-    const [f, t] = getRange();
+    const [f, t0] = getRange();
+    const t = seekBar ? Math.max(t0, seekBar) : t0;
     const timed = [];
-    let cumQ = 0;
+    let cumQ = 0, seekAbs = 0;
     for (let b = f; b <= t; b++) {
+      if (seekBar && b === seekBar) seekAbs = cumQ + seekOff;
       (DATA.timeline[String(b)] || []).filter(e => matchesStaff(e.staff)).forEach(e => {
         timed.push({ ...e, bar: b, absOff: cumQ + e.off });
       });
       cumQ += getBarQ(b);
     }
-    if (!timed.length) return;
+    if (seekBar && seekBar < f) seekAbs = 0;
+    const playable = timed.filter(e => e.absOff >= seekAbs - 0.001).map(e => ({ ...e, absOff: e.absOff - seekAbs }));
+    if (!playable.length) return;
+    lastPlayPos = { bar: seekBar, off: seekOff };
     if (soundEnabled) ensureAudio();
     const qSec = getQuarterSec();
     const startAudio = audioCtx ? audioCtx.currentTime + 0.04 : 0;
     setPlayBtnState(true);
-    scrollRibbonToBar(f, true);
+    if (!seekBar) scrollRibbonToBar(f, true);
 
     const byTime = new Map();
-    timed.forEach(ev => {
+    playable.forEach(ev => {
       const k = Math.round(ev.absOff * 100);
       if (!byTime.has(k)) byTime.set(k, { absOff: ev.absOff, bar: ev.bar, off: ev.off, items: [] });
       byTime.get(k).items.push(ev);
     });
 
     let maxEndSec = 0;
-    let lastBarScrolled = -1;
+    let lastBarScrolled = seekBar || -1;
     [...byTime.values()].sort((a, b) => a.absOff - b.absOff).forEach(group => {
       const tSec = group.absOff * qSec;
       const sorted = [...group.items].sort((a, b) => a.midi - b.midi);
@@ -854,6 +921,7 @@
       const bsMidis = [...new Set(sorted.filter(x => x.staff === 'bass').map(x => x.midi))];
       const ornMidis = [...new Set(sorted.filter(x => x.ornMidi).map(x => x.ornMidi))];
       activeTimers.push(setTimeout(() => {
+        lastPlayPos = { bar: group.bar, off: group.off };
         const doScroll = (group.bar !== lastBarScrolled);
         lastBarScrolled = group.bar;
         lightSlice(group.bar, group.off, trMidis, bsMidis, ornMidis, doScroll, false);
@@ -1029,6 +1097,7 @@
   function renderRibbonSvg() {
     if (!verovioTk) return;
     sliceToSvgNotes.clear();
+    sliceHeld.clear();
     barToMeasureEl.clear();
     const box = document.getElementById('ribbon-box');
     const ns = 'http://www.w3.org/2000/svg';
@@ -1054,6 +1123,53 @@
       simplifyRestsInSvg(box);
 
       const measures = [...box.querySelectorAll('g.measure')];
+
+      // ---- Tie map: held (tied-over) note -> its origin note + arc ----
+      const endToTie = new Map();
+      const tieEls = [...box.querySelectorAll('g.tie')];
+      tieEls.forEach(tEl => {
+        try {
+          const a = verovioTk.getElementAttr(tEl.id) || {};
+          const s = String(a.startid || '').replace('#', '');
+          const e = String(a.endid || '').replace('#', '');
+          if (s && e && box.querySelector(`[id="${e}"]`)) endToTie.set(e, { startId: s, tieEl: tEl });
+        } catch (_) {}
+      });
+      if (!endToTie.size && tieEls.length) {
+        // Geometric fallback: nearest noteheads at both ends of the arc
+        const heads = [...box.querySelectorAll('g.note')].map(n => {
+          const h = n.querySelector('.notehead') || n; const b = h.getBBox();
+          return { n, l: b.x, r: b.x + b.width, cy: b.y + b.height / 2 };
+        });
+        tieEls.forEach(tEl => {
+          const b = tEl.getBBox(); const ty = b.y + b.height / 2;
+          let best = null, bestE = null, ds = 1e9, de = 1e9;
+          heads.forEach(h => {
+            if (Math.abs(h.cy - ty) > 260) return;
+            const d1 = Math.abs(h.r - b.x), d2 = Math.abs(h.l - (b.x + b.width));
+            if (d1 < ds) { ds = d1; best = h; }
+            if (d2 < de) { de = d2; bestE = h; }
+          });
+          if (best && bestE && best !== bestE && ds < 300 && de < 300) endToTie.set(bestE.n.id, { startId: best.n.id, tieEl: tEl });
+        });
+      }
+      function heldInfoFor(E, staff) {
+        const origins = [], ties = [];
+        let cur = E.id, guard = 0;
+        while (endToTie.has(cur) && guard++ < 8) {
+          const t = endToTie.get(cur);
+          ties.push(t.tieEl);
+          const sEl = box.querySelector(`[id="${t.startId}"]`);
+          if (!sEl) break;
+          origins.push(sEl);
+          cur = t.startId;
+        }
+        let midi = null;
+        const root = origins[origins.length - 1] || E;
+        try { const info = verovioTk.getMIDIValuesForElement(root.id); if (info && info.pitch !== undefined) midi = info.pitch; } catch (_) {}
+        return { el: E, staff, origins, ties, midi };
+      }
+
       let maxEndMs = 0, midiOkCount = 0;
       box.querySelectorAll('g.note').forEach(nEl => {
         const info = verovioTk.getMIDIValuesForElement(nEl.id);
@@ -1071,7 +1187,8 @@
         const barNum = mIdx + 1;
         barToMeasureEl.set(barNum, mEl);
         const barStartMs = cumQ * msPerQuarter;
-        cumQ += getBarQ(barNum);
+        const barQ = getBarQ(barNum);
+        cumQ += barQ;
 
         const slices = new Map();
         const staffNodes = [...mEl.querySelectorAll('g.staff')];
@@ -1080,19 +1197,43 @@
         const getNoteStaff = nEl => staffNodes.indexOf(nEl.closest('g.staff')) === 1 ? 'bass' : 'treble';
 
         if (midiOkCount > 0) {
-          const rawNotes = [...mEl.querySelectorAll('g.note')].map(nEl => {
+          const allNotes = [...mEl.querySelectorAll('g.note')];
+          const heldEls = allNotes.filter(n => endToTie.has(n.id));
+          const rawNotes = allNotes.filter(n => !endToTie.has(n.id)).map(nEl => {
             const info = verovioTk.getMIDIValuesForElement(nEl.id);
             return { el: nEl, x: nEl.getBBox().x, time: info ? info.time : undefined, staff: getNoteStaff(nEl) };
           }).filter(it => it.time !== undefined).sort((a, b) => a.x - b.x);
 
           const xCols = [];
           rawNotes.forEach(it => {
-            if (!xCols.length || it.x - xCols[xCols.length - 1].x > 75) xCols.push({ x: it.x, minTime: it.time, items: [it] });
+            if (!xCols.length || it.x - xCols[xCols.length - 1].x > 75) xCols.push({ x: it.x, minTime: it.time, items: [it], held: [] });
             else { const col = xCols[xCols.length - 1]; col.minTime = Math.min(col.minTime, it.time); col.items.push(it); }
+          });
+          xCols.forEach(col => { col.offVal = Math.round(Math.max(0, (col.minTime - barStartMs) / msPerQuarter) * 8) / 8; });
+
+          // Attach held notes to the column they visually sit in (or create a held-only column)
+          heldEls.forEach(E => {
+            const ex = E.getBBox().x;
+            let col = xCols.find(c => Math.abs(c.x - ex) <= 75);
+            if (!col) {
+              let off = null;
+              try { const info = verovioTk.getMIDIValuesForElement(E.id); if (info && info.time !== undefined) off = (info.time - barStartMs) / msPerQuarter; } catch (_) {}
+              if (off === null || off < 0 || off >= barQ) {
+                const left = [...xCols].reverse().find(c => c.x < ex);
+                const right = xCols.find(c => c.x > ex);
+                const lo = left ? left.offVal : 0, hi = right ? right.offVal : barQ;
+                const lx = left ? left.x : ex - 1, rx = right ? right.x : ex + 1;
+                off = lo + (hi - lo) * ((ex - lx) / Math.max(1, rx - lx));
+              }
+              col = { x: ex, items: [], held: [], offVal: Math.round(off * 8) / 8 };
+              xCols.push(col);
+              xCols.sort((a, b) => a.x - b.x);
+            }
+            col.held.push(heldInfoFor(E, getNoteStaff(E)));
           });
 
           xCols.forEach(col => {
-            const snappedQ = Math.round(Math.max(0, (col.minTime - barStartMs) / msPerQuarter) * 8) / 8;
+            const snappedQ = col.offVal;
             const key = snapKey(barNum, snappedQ);
             if (!slices.has(key)) slices.set(key, { offVal: snappedQ, notes: [] });
             if (!sliceToSvgNotes.has(key)) sliceToSvgNotes.set(key, []);
@@ -1100,6 +1241,10 @@
               slices.get(key).notes.push(it.el);
               sliceToSvgNotes.get(key).push({ el: it.el, staff: it.staff });
             });
+            if (col.held.length) {
+              if (!sliceHeld.has(key)) sliceHeld.set(key, []);
+              col.held.forEach(h => { sliceHeld.get(key).push(h); slices.get(key).notes.push(h.el); });
+            }
           });
         }
 
@@ -1120,7 +1265,11 @@
           hit.setAttribute('width', String((maxX - minX) + 190));
           hit.setAttribute('height', String((maxY - minY) + 190));
           hit.setAttribute('rx', '80');
-          hit.addEventListener('click', e => { e.stopPropagation(); playSlice(barNum, offVal); });
+          hit.addEventListener('click', e => {
+            e.stopPropagation();
+            if (isPlaying && document.body.classList.contains('mode-notes')) playNotesRangeLoop(barNum, offVal);
+            else playSlice(barNum, offVal);
+          });
           mEl.appendChild(hit);
         });
       });
@@ -1175,14 +1324,25 @@
     if (document.body.classList.contains('mode-pedal')) playPedalRangeLoop();
     else playNotesRangeLoop();
   });
-  speedBtn.addEventListener('click', () => {
-    speedIdx = (speedIdx + 1) % SPEED_PRESETS.length;
-    speedBtn.textContent = SPEED_PRESETS[speedIdx].label;
+  const speedPop = document.getElementById('speed-pop');
+  speedBtn.addEventListener('click', e => { e.stopPropagation(); speedPop.classList.toggle('open'); });
+  function setSpeed(pct, restart = true) {
+    speedPct = Math.max(10, Math.min(100, Math.round(pct / 5) * 5));
+    refreshSpeedUi();
     persist();
-    if (isPlaying) {
+    if (restart && isPlaying) {
       if (document.body.classList.contains('mode-pedal')) playPedalRangeLoop();
-      else playNotesRangeLoop();
+      else playNotesRangeLoop(lastPlayPos.bar, lastPlayPos.off);
     }
+  }
+  document.getElementById('speed-minus').addEventListener('click', () => setSpeed(speedPct - 5));
+  document.getElementById('speed-plus').addEventListener('click', () => setSpeed(speedPct + 5));
+  const speedSlider = document.getElementById('speed-slider');
+  speedSlider.addEventListener('input', () => setSpeed(Number(speedSlider.value), false));
+  speedSlider.addEventListener('change', () => setSpeed(Number(speedSlider.value), true));
+  speedPop.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => setSpeed(Number(b.dataset.sp))));
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#speed-pop') && !e.target.closest('#speed-btn')) speedPop.classList.remove('open');
   });
   rangeFromEl.addEventListener('change', () => {
     stopPlayback();
