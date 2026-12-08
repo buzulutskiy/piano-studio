@@ -1181,13 +1181,25 @@
     }
   });
   rangeFromEl.addEventListener('change', () => {
+    stopPlayback();
     const [f] = getRange();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
-    else scrollRibbonToBar(f, true);
+    else {
+      scrollRibbonToBar(f, true);
+      // Silently highlight first slice of bar f so the eye immediately spots it
+      const firstEvs = (DATA.timeline[String(f)] || []).filter(e => matchesStaff(e.staff));
+      if (firstEvs.length) {
+        const minOff = Math.min(...firstEvs.map(e => e.off));
+        const sl = firstEvs.filter(e => Math.abs(e.off - minOff) < 0.02);
+        lightSlice(f, minOff, sl.filter(x => x.staff === 'treble').map(x => x.midi), sl.filter(x => x.staff === 'bass').map(x => x.midi), [], false, false);
+      }
+    }
   });
   rangeToEl.addEventListener('change', () => {
-    getRange();
+    stopPlayback();
+    const [f, t] = getRange();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
+    else scrollRibbonToBar(t, true);
   });
 
   const tabNotes = document.getElementById('tab-notes');
