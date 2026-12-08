@@ -20,23 +20,23 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0; padding: 10px 12px 145px;
+    margin: 0; padding: 6px 10px 132px;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--ink); line-height: 1.4;
+    background: var(--bg); color: var(--ink); line-height: 1.35;
   }
-  .page-wrap { max-width: 960px; margin: 0 auto; }
+  .page-wrap { max-width: 1080px; margin: 0 auto; }
 
-  /* ==================== SLIM STICKY TOP CONTROLS ==================== */
+  /* ==================== ULTRA-COMPACT STICKY TOP BAR ==================== */
   .sticky-dock {
-    position: sticky; top: 8px; z-index: 30;
+    position: sticky; top: 4px; z-index: 30;
     background: rgba(255,255,255,0.97); backdrop-filter: blur(12px);
-    border: 1px solid var(--border); border-radius: 16px;
-    padding: 8px 12px; margin-bottom: 14px;
-    box-shadow: 0 6px 20px rgba(15,23,42,0.06);
+    border: 1px solid var(--border); border-radius: 13px;
+    padding: 5px 8px; margin-bottom: 8px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.06);
   }
   .dock-bar {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; flex-wrap: wrap;
+    gap: 5px; flex-wrap: wrap;
   }
 
   /* ==================== FIXED BOTTOM PIANO KEYBOARD ==================== */
@@ -45,49 +45,50 @@
     background: rgba(255,255,255,0.97); backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     box-shadow: 0 -6px 24px rgba(15,23,42,0.09);
-    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    padding: 6px 10px max(6px, env(safe-area-inset-bottom));
   }
   .kb-bottom-inner {
-    max-width: 960px; margin: 0 auto;
+    max-width: 1080px; margin: 0 auto;
   }
 
-  /* Big, comfortable 44px touch targets for iPad */
+  /* Compact, touch-friendly Android tablet controls */
   .seg-pill {
-    display: inline-flex; background: #F1F5F9; border-radius: 12px; padding: 3px; gap: 3px;
+    display: inline-flex; background: #F1F5F9; border-radius: 10px; padding: 2px; gap: 2px;
   }
   .seg-tab {
     border: none; background: transparent; color: var(--muted);
-    min-height: 38px; padding: 6px 14px; border-radius: 9px;
-    font-size: 14px; font-weight: 800; cursor: pointer; transition: all .15s;
+    min-height: 34px; padding: 4px 10px; border-radius: 8px;
+    font-size: 13px; font-weight: 800; cursor: pointer; transition: all .15s;
   }
   .seg-tab.active {
     background: #fff; color: var(--ink);
-    box-shadow: 0 2px 6px rgba(15,23,42,0.1);
+    box-shadow: 0 1px 4px rgba(15,23,42,0.1);
   }
 
   .range-dock {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: #F1F5F9; border-radius: 12px; padding: 3px 6px 3px 10px;
-    font-size: 13.5px; font-weight: 700; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #F1F5F9; border-radius: 10px; padding: 2px 4px 2px 8px;
+    font-size: 12.5px; font-weight: 700; color: var(--muted);
   }
-  .range-dock input {
-    width: 48px; height: 38px; text-align: center;
-    border: 1.5px solid #CBD5E1; border-radius: 9px;
-    font-size: 15px; font-weight: 800; color: var(--ink); background: #fff;
+  .range-dock select {
+    height: 34px; min-width: 48px; text-align: center;
+    border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 0 4px;
+    font-size: 13.5px; font-weight: 800; color: var(--ink); background: #fff;
+    cursor: pointer;
   }
   .play-main-btn {
     border: none; background: var(--blue); color: #fff;
-    min-height: 38px; padding: 0 16px; border-radius: 9px;
-    font-size: 14px; font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 5px;
+    min-height: 34px; padding: 0 12px; border-radius: 8px;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
   }
   .play-main-btn.playing { background: #EF4444; }
 
   .speed-cycle-btn {
     border: 1.5px solid var(--border); background: #F8FAFC; color: var(--ink);
-    min-height: 44px; padding: 0 14px; border-radius: 12px;
-    font-size: 14px; font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 36px; padding: 0 10px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
     transition: background .15s, transform .1s;
     white-space: nowrap;
   }
@@ -97,10 +98,10 @@
   .gear-wrap { position: relative; }
   .lib-btn {
     border: 1.5px solid var(--border); background: #fff; color: var(--ink);
-    min-height: 44px; padding: 0 13px; border-radius: 12px;
-    font-size: 14px; font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px;
-    max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    min-height: 36px; padding: 0 10px; border-radius: 10px;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .lib-btn:hover { background: #F8FAFC; border-color: #93C5FD; }
 
@@ -148,13 +149,13 @@
 
   .gear-btn {
     border: 1px solid var(--border); background: #fff; color: var(--ink);
-    width: 44px; height: 44px; border-radius: 12px; font-size: 18px;
+    width: 36px; height: 36px; border-radius: 10px; font-size: 16px;
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   }
   #settings-pop {
-    position: absolute; right: 0; top: 50px; z-index: 60;
-    width: 245px; background: #fff; border: 1px solid var(--border);
-    border-radius: 14px; padding: 12px 14px; display: none;
+    position: absolute; right: 0; top: 44px; z-index: 60;
+    width: 265px; background: #fff; border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px; display: none;
     box-shadow: 0 14px 34px rgba(15,23,42,0.16);
   }
   #settings-pop.open { display: block; }
@@ -182,8 +183,28 @@
   /* Mode visibility */
   body.mode-notes #pedal-studio { display: none; }
   body.mode-pedal #notes-studio { display: none; }
-  body.staff-treble .row-bass { opacity: 0.2; }
-  body.staff-bass .row-treble { opacity: 0.2; }
+  body.hide-pills .bars-wrap { display: none !important; }
+  body.staff-treble .row-bass,
+  body.staff-treble .score-box g.measure > g.staff:nth-of-type(2) { opacity: 0.16; }
+  body.staff-bass .row-treble,
+  body.staff-bass .score-box g.measure > g.staff:nth-of-type(1) { opacity: 0.16; }
+
+  /* Horizontal Left-to-Right Score Ribbon Mode! */
+  body.layout-horiz #score-feed {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 4px 2px 14px;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.layout-horiz .system-block {
+    flex: 0 0 auto;
+    width: min(86vw, 760px);
+    margin-bottom: 0;
+    scroll-snap-align: start;
+  }
 
   /* ==================== 🎹 NOTES STUDIO ==================== */
   .system-block {
@@ -377,18 +398,29 @@
       </div>
 
       <div class="range-dock" title="Выбранные такты проигрываются по кругу до нажатия Стоп">
-        <span>Такты</span>
-        <input type="number" id="range-from" min="1" max="40" value="1">
-        <span>—</span>
-        <input type="number" id="range-to" min="1" max="40" value="4">
-        <button class="play-main-btn" id="main-play-btn">▶ Играть</button>
+        <select id="range-from" aria-label="С такта"></select>
+        <span>–</span>
+        <select id="range-to" aria-label="По такт"></select>
+        <button class="play-main-btn" id="main-play-btn">▶</button>
       </div>
 
-      <button class="speed-cycle-btn" id="speed-btn" title="Нажмите, чтобы переключить скорость">🚶 0.75× Спокойно</button>
+      <button class="speed-cycle-btn" id="speed-btn" title="Нажмите, чтобы переключить скорость">🚶 0.8×</button>
 
       <div class="gear-wrap">
         <button class="gear-btn" id="settings-btn" title="Настройки">⚙️</button>
         <div id="settings-pop">
+          <div class="set-row">
+            <span>↔️ Лента слева направо</span>
+            <input type="checkbox" id="chk-horiz">
+          </div>
+          <div class="set-row">
+            <span>📝 Подписи клавиш под нотами</span>
+            <input type="checkbox" id="chk-pills">
+          </div>
+          <div class="set-row">
+            <span>🧪 Упростить ноты (без значков)</span>
+            <input type="checkbox" id="chk-clean">
+          </div>
           <div class="set-row">
             <span>🧪 Тактов в строке</span>
             <select id="sel-bpr" style="border:1.5px solid #CBD5E1;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:700;background:#F8FAFC">
@@ -399,11 +431,7 @@
             </select>
           </div>
           <div class="set-row">
-            <span>🧪 Упростить ноты (без значков)</span>
-            <input type="checkbox" id="chk-clean">
-          </div>
-          <div class="set-row">
-            <span>🎯 Показывать только диапазон</span>
+            <span>🎯 Только выбранные такты</span>
             <input type="checkbox" id="chk-focus">
           </div>
           <div class="set-row">
@@ -415,7 +443,7 @@
             <input type="checkbox" id="chk-sound" checked>
           </div>
           <div class="set-row">
-            <button class="big-btn" style="width:100%;min-height:40px;font-size:13.5px" onclick="window.print()">🖨 Сохранить в PDF</button>
+            <button class="big-btn" style="width:100%;min-height:38px;font-size:13px" onclick="window.print()">🖨 Сохранить в PDF</button>
           </div>
         </div>
       </div>
@@ -1422,13 +1450,13 @@
   const STORAGE_KEY = 'piano_studio_state_v4';
 
   const SPEED_PRESETS = [
-    { mult: 0.4, stepMs: 3400, label: '🐢 0.4× По шагам' },
-    { mult: 0.6, stepMs: 2500, label: '🐌 0.6× Медленно' },
-    { mult: 0.8, stepMs: 1850, label: '🚶 0.8× Спокойно' },
-    { mult: 1.0, stepMs: 1300, label: '🎹 1× Оригинал' },
+    { mult: 0.4, stepMs: 3400, label: '🐢 0.4×' },
+    { mult: 0.6, stepMs: 2500, label: '🐌 0.6×' },
+    { mult: 0.8, stepMs: 1850, label: '🚶 0.8×' },
+    { mult: 1.0, stepMs: 1300, label: '🎹 1×' },
   ];
 
-  let allSaved = { activeId: LIBRARY[0].id, speedIdx: 2, barsPerRow: 0, cleanScore: false, pieces: {} };
+  let allSaved = { activeId: LIBRARY[0].id, speedIdx: 2, barsPerRow: 0, cleanScore: false, showPills: false, horizLayout: false, pieces: {} };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) allSaved = { ...allSaved, ...JSON.parse(raw) };
@@ -1454,6 +1482,8 @@
       allSaved.speedIdx = speedIdx;
       allSaved.barsPerRow = barsPerRow;
       allSaved.cleanScore = cleanScore;
+      allSaved.showPills = showPills;
+      allSaved.horizLayout = horizLayout;
       saved.closedBars = [...closedBars];
       saved.closedSys = [...closedSys];
       allSaved.pieces[currentPiece.id] = saved;
@@ -1466,6 +1496,8 @@
   let staffFilter = 'both';
   let barsPerRow = Number(allSaved.barsPerRow || 0);
   let cleanScore = !!allSaved.cleanScore;
+  let showPills = !!allSaved.showPills;
+  let horizLayout = !!allSaved.horizLayout;
   let activeSystemXmls = currentPiece.systemXmls;
   let speedIdx = (typeof allSaved.speedIdx === 'number' && allSaved.speedIdx >= 0 && allSaved.speedIdx < SPEED_PRESETS.length) ? allSaved.speedIdx : 1;
   let isPlaying = false;
@@ -1484,10 +1516,41 @@
   const speedBtn = document.getElementById('speed-btn');
   const chkFocus = document.getElementById('chk-focus');
   const chkClean = document.getElementById('chk-clean');
+  const chkPills = document.getElementById('chk-pills');
+  const chkHoriz = document.getElementById('chk-horiz');
   const selBpr = document.getElementById('sel-bpr');
+
+  function populateRangeSelects() {
+    const maxB = currentPiece.barsCount || 40;
+    const fVal = Math.max(1, Math.min(maxB, Number(saved.rangeFrom) || 1));
+    const tVal = Math.max(fVal, Math.min(maxB, Number(saved.rangeTo) || Math.min(4, maxB)));
+    let opts = '';
+    for (let i = 1; i <= maxB; i++) opts += `<option value="${i}">${i}</option>`;
+    rangeFromEl.innerHTML = opts;
+    rangeToEl.innerHTML = opts;
+    rangeFromEl.value = String(fVal);
+    rangeToEl.value = String(tVal);
+  }
+  populateRangeSelects();
+
   selBpr.value = String(barsPerRow);
   chkClean.checked = cleanScore;
+  chkPills.checked = showPills;
+  chkHoriz.checked = horizLayout;
   document.body.classList.toggle('clean-score', cleanScore);
+  document.body.classList.toggle('hide-pills', !showPills);
+  document.body.classList.toggle('layout-horiz', horizLayout);
+
+  chkPills.addEventListener('change', () => {
+    showPills = chkPills.checked;
+    document.body.classList.toggle('hide-pills', !showPills);
+    persist();
+  });
+  chkHoriz.addEventListener('change', () => {
+    horizLayout = chkHoriz.checked;
+    document.body.classList.toggle('layout-horiz', horizLayout);
+    persist();
+  });
   chkClean.addEventListener('change', () => {
     cleanScore = chkClean.checked;
     document.body.classList.toggle('clean-score', cleanScore);
@@ -1643,10 +1706,9 @@
 
   function getRange() {
     const maxB = currentPiece.barsCount || 40;
-    rangeFromEl.max = maxB; rangeToEl.max = maxB;
     const f = Math.max(1, Math.min(maxB, Number(rangeFromEl.value) || 1));
     const t = Math.max(f, Math.min(maxB, Number(rangeToEl.value) || f));
-    rangeFromEl.value = f; rangeToEl.value = t;
+    rangeFromEl.value = String(f); rangeToEl.value = String(t);
     saved.rangeFrom = f; saved.rangeTo = t;
     persist();
     return [f, t];
@@ -1680,10 +1742,7 @@
     saved = getPieceState(currentPiece.id);
     closedBars = new Set(saved.closedBars || []);
     closedSys = new Set(saved.closedSys || []);
-    rangeFromEl.max = currentPiece.barsCount;
-    rangeToEl.max = currentPiece.barsCount;
-    rangeFromEl.value = saved.rangeFrom || 1;
-    rangeToEl.value = saved.rangeTo || Math.min(4, currentPiece.barsCount);
+    populateRangeSelects();
     chkFocus.checked = !!saved.focusOnly;
     document.getElementById('score-feed').innerHTML = currentPiece.feedHtml;
     rebuildScoreFeed();
@@ -1718,7 +1777,7 @@
   function setPlayBtnState(playing) {
     isPlaying = playing;
     mainPlayBtn.classList.toggle('playing', playing);
-    mainPlayBtn.textContent = playing ? '⏹ Стоп' : '▶ Играть';
+    mainPlayBtn.textContent = playing ? '⏹' : '▶';
   }
 
   function ensureAudio() {
@@ -1778,10 +1837,18 @@
     sysBlock.classList.add('playing-now');
     if (sysBlock === lastScrolledSystem) return;
     lastScrolledSystem = sysBlock;
+    if (horizLayout) {
+      const feed = document.getElementById('score-feed');
+      if (feed) {
+        const targetX = sysBlock.offsetLeft - 12;
+        feed.scrollTo({ left: Math.max(0, targetX), behavior: 'smooth' });
+      }
+      return;
+    }
     const dock = document.getElementById('sticky-dock');
     const kbDock = document.getElementById('kb-bottom-dock');
-    const topPad = dock ? dock.getBoundingClientRect().height + 16 : 76;
-    const botPad = kbDock ? kbDock.getBoundingClientRect().height + 16 : 130;
+    const topPad = dock ? dock.getBoundingClientRect().height + 12 : 60;
+    const botPad = kbDock ? kbDock.getBoundingClientRect().height + 12 : 120;
     const rect = sysBlock.getBoundingClientRect();
     const visibleBottom = window.innerHeight - botPad;
     if (rect.top < topPad || rect.bottom > visibleBottom) {
@@ -2139,7 +2206,7 @@
     loadPedalRange(0);
   });
 
-  // Staff Switcher
+  // Staff Switcher (preserves cleanScore & all other modes!)
   document.querySelectorAll('#staff-tabs [data-staff-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
       stopPlayback();
@@ -2149,6 +2216,7 @@
       document.body.classList.remove('staff-treble', 'staff-bass');
       if (staffFilter === 'treble') document.body.classList.add('staff-treble');
       if (staffFilter === 'bass') document.body.classList.add('staff-bass');
+      document.body.classList.toggle('clean-score', cleanScore);
       clearLit();
       if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     });
