@@ -163,8 +163,8 @@
   body.clean-score .score-box g.fermata { display: none !important; }
 
   /* Staff filter dimming directly on SVG staves */
-  body.staff-treble .score-box g.measure > g.staff:nth-of-type(2) { opacity: 0.15; }
-  body.staff-bass .score-box g.measure > g.staff:nth-of-type(1) { opacity: 0.15; }
+  body.staff-treble .score-box g.staff.staff-is-bass { opacity: 0.14; }
+  body.staff-bass .score-box g.staff.staff-is-treble { opacity: 0.14; }
 
   body.mode-notes #pedal-studio { display: none; }
   body.mode-pedal #notes-studio { display: none; }
@@ -960,6 +960,8 @@
       });
       const msPerQ = (maxEnd > 0 ? maxEnd : 2000) / getBarQ(b);
       const staffNodes = [...box.querySelectorAll('g.staff')];
+      if (staffNodes[0]) staffNodes[0].classList.add('staff-is-treble');
+      if (staffNodes[1]) staffNodes[1].classList.add('staff-is-bass');
       const rawNotes = [...box.querySelectorAll('g.note')].map(n => {
         const info = verovioTk.getMIDIValuesForElement(n.id);
         return { el: n, x: n.getBBox().x, time: info ? info.time : undefined, staff: staffNodes.indexOf(n.closest('g.staff')) === 1 ? 'bass' : 'treble' };
@@ -1073,6 +1075,8 @@
 
         const slices = new Map();
         const staffNodes = [...mEl.querySelectorAll('g.staff')];
+        if (staffNodes[0]) staffNodes[0].classList.add('staff-is-treble');
+        if (staffNodes[1]) staffNodes[1].classList.add('staff-is-bass');
         const getNoteStaff = nEl => staffNodes.indexOf(nEl.closest('g.staff')) === 1 ? 'bass' : 'treble';
 
         if (midiOkCount > 0) {
