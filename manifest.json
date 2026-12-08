@@ -1,0 +1,8 @@
+{
+  "name": "Piano Studio",
+  "short_name": "Piano Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F5F7FB",
+  "theme_color": "#2563EB"
+}
