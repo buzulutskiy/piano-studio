@@ -1149,6 +1149,16 @@
     return steps;
   }
 
+  function noteAnchorX(nEl) {
+    const chord = nEl.closest('g.chord');
+    if (chord) {
+      const heads = [...chord.querySelectorAll('.notehead')];
+      if (heads.length) return Math.min(...heads.map(h => h.getBBox().x));
+    }
+    const h = nEl.querySelector('.notehead') || nEl;
+    return h.getBBox().x;
+  }
+
   function renderPedalScoreForBar(b) {
     if (pedalShownBar === b) return;
     pedalShownBar = b;
@@ -1172,11 +1182,11 @@
       if (staffNodes[1]) staffNodes[1].classList.add('staff-is-bass');
       const rawNotes = [...box.querySelectorAll('g.note')].map(n => {
         const info = verovioTk.getMIDIValuesForElement(n.id);
-        return { el: n, x: n.getBBox().x, time: info ? info.time : undefined, staff: staffNodes.indexOf(n.closest('g.staff')) === 1 ? 'bass' : 'treble' };
+        return { el: n, x: noteAnchorX(n), time: info ? info.time : undefined, staff: staffNodes.indexOf(n.closest('g.staff')) === 1 ? 'bass' : 'treble' };
       }).filter(it => it.time !== undefined).sort((a, b) => a.x - b.x);
       const xCols = [];
       rawNotes.forEach(it => {
-        if (!xCols.length || it.x - xCols[xCols.length - 1].x > 75) xCols.push({ x: it.x, minTime: it.time, items: [it] });
+        if (!xCols.length || it.x - xCols[xCols.length - 1].x > 60) xCols.push({ x: it.x, minTime: it.time, items: [it] });
         else { const col = xCols[xCols.length - 1]; col.minTime = Math.min(col.minTime, it.time); col.items.push(it); }
       });
       xCols.forEach(col => {
@@ -1341,20 +1351,20 @@
           const heldEls = allNotes.filter(n => endToTie.has(n.id));
           const rawNotes = allNotes.filter(n => !endToTie.has(n.id)).map(nEl => {
             const info = verovioTk.getMIDIValuesForElement(nEl.id);
-            return { el: nEl, x: nEl.getBBox().x, time: info ? info.time : undefined, staff: getNoteStaff(nEl) };
+            return { el: nEl, x: noteAnchorX(nEl), time: info ? info.time : undefined, staff: getNoteStaff(nEl) };
           }).filter(it => it.time !== undefined).sort((a, b) => a.x - b.x);
 
           const xCols = [];
           rawNotes.forEach(it => {
-            if (!xCols.length || it.x - xCols[xCols.length - 1].x > 75) xCols.push({ x: it.x, minTime: it.time, items: [it], held: [] });
+            if (!xCols.length || it.x - xCols[xCols.length - 1].x > 60) xCols.push({ x: it.x, minTime: it.time, items: [it], held: [] });
             else { const col = xCols[xCols.length - 1]; col.minTime = Math.min(col.minTime, it.time); col.items.push(it); }
           });
           xCols.forEach(col => { col.offVal = Math.round(Math.max(0, (col.minTime - barStartMs) / msPerQuarter) * 8) / 8; });
 
           // Attach held notes to the column they visually sit in (or create a held-only column)
           heldEls.forEach(E => {
-            const ex = E.getBBox().x;
-            let col = xCols.find(c => Math.abs(c.x - ex) <= 75);
+            const ex = noteAnchorX(E);
+            let col = xCols.find(c => Math.abs(c.x - ex) <= 60);
             if (!col) {
               let off = null;
               try { const info = verovioTk.getMIDIValuesForElement(E.id); if (info && info.time !== undefined) off = (info.time - barStartMs) / msPerQuarter; } catch (_) {}
