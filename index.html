@@ -2426,47 +2426,37 @@
     g.setAttribute('class', 'ghost-wrong');
     g.setAttribute('data-midi', String(midi));
 
-    // Draw red ledger lines ("засечки") if the pressed note goes outside the 5 staff lines
+    // Subtle red ledger lines ("засечки") if the pressed note goes outside the 5 staff lines
     if (d > topLineD + 1) {
       for (let ld = topLineD + 2; ld <= d; ld += 2) {
         const ly = yTop + (topLineD - ld) * stepY;
         const lLine = document.createElementNS(ns, 'line');
-        lLine.setAttribute('x1', String(cx - 190)); lLine.setAttribute('x2', String(cx + 190));
+        lLine.setAttribute('x1', String(cx - 170)); lLine.setAttribute('x2', String(cx + 170));
         lLine.setAttribute('y1', String(ly)); lLine.setAttribute('y2', String(ly));
-        lLine.setAttribute('stroke', '#EF4444'); lLine.setAttribute('stroke-width', '26');
-        lLine.setAttribute('stroke-linecap', 'round');
+        lLine.setAttribute('stroke', '#EF4444'); lLine.setAttribute('stroke-width', '20');
+        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.45');
         g.appendChild(lLine);
       }
     } else if (d < botLineD - 1) {
       for (let ld = botLineD - 2; ld >= d; ld -= 2) {
         const ly = yTop + (topLineD - ld) * stepY;
         const lLine = document.createElementNS(ns, 'line');
-        lLine.setAttribute('x1', String(cx - 190)); lLine.setAttribute('x2', String(cx + 190));
+        lLine.setAttribute('x1', String(cx - 170)); lLine.setAttribute('x2', String(cx + 170));
         lLine.setAttribute('y1', String(ly)); lLine.setAttribute('y2', String(ly));
-        lLine.setAttribute('stroke', '#EF4444'); lLine.setAttribute('stroke-width', '26');
-        lLine.setAttribute('stroke-linecap', 'round');
+        lLine.setAttribute('stroke', '#EF4444'); lLine.setAttribute('stroke-width', '20');
+        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.45');
         g.appendChild(lLine);
       }
     }
 
-    // Subtle red highlight line if sitting on a staff line
-    if (d % 2 === 0 && d >= botLineD && d <= topLineD) {
-      const sLine = document.createElementNS(ns, 'line');
-      sLine.setAttribute('x1', String(cx - 210)); sLine.setAttribute('x2', String(cx + 210));
-      sLine.setAttribute('y1', String(y)); sLine.setAttribute('y2', String(y));
-      sLine.setAttribute('stroke', '#EF4444'); sLine.setAttribute('stroke-width', '30');
-      sLine.setAttribute('stroke-linecap', 'round'); sLine.setAttribute('opacity', '0.7');
-      g.appendChild(sLine);
-    }
-
-    // Red ghost notehead
-    const ell = document.createElementNS(ns, 'ellipse');
-    ell.setAttribute('cx', String(cx)); ell.setAttribute('cy', String(y));
-    ell.setAttribute('rx', '128'); ell.setAttribute('ry', '92');
-    ell.setAttribute('transform', `rotate(-18 ${cx} ${y})`);
-    ell.setAttribute('fill', '#EF4444');
-    ell.setAttribute('stroke', '#FFFFFF'); ell.setAttribute('stroke-width', '26');
-    g.appendChild(ell);
+    // Clean horizontal red line right at the pressed note's exact height (no bulky circle!)
+    const halfW = (d % 2 === 0) ? 210 : 165;
+    const mLine = document.createElementNS(ns, 'line');
+    mLine.setAttribute('x1', String(cx - halfW)); mLine.setAttribute('x2', String(cx + halfW));
+    mLine.setAttribute('y1', String(y)); mLine.setAttribute('y2', String(y));
+    mLine.setAttribute('stroke', '#EF4444'); mLine.setAttribute('stroke-width', '38');
+    mLine.setAttribute('stroke-linecap', 'round');
+    g.appendChild(mLine);
 
     // Show accidental symbol next to ghost note if it differs from key sig
     const keySigHasFlat = !currentPiece.preferSharps && sp.step !== 'F';
