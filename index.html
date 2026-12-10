@@ -76,10 +76,16 @@
   }
   .lib-btn {
     border: 1.5px solid var(--border); background: #fff; color: var(--ink);
-    min-height: 36px; padding: 0 10px; border-radius: 10px;
+    min-height: 36px; padding: 0 9px 0 10px; border-radius: 10px;
     font-size: 13px; font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 5px;
-    max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+    max-width: 215px; min-width: 0;
+  }
+  .lib-ico, .lib-chev { flex-shrink: 0; }
+  .lib-chev { font-size: 11px; color: var(--muted); line-height: 1; }
+  #lib-btn-name {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    min-width: 0; flex: 1 1 auto; text-align: left;
   }
   .gear-wrap { position: relative; }
   .gear-btn {
@@ -334,8 +340,12 @@
   body.practice-plan #staff-tabs,
   body.practice-plan #range-from,
   body.practice-plan #range-to,
-  body.practice-plan .range-dash { display: none; }
-  body.practice-free #lesson-strip { display: none; }
+  body.practice-plan .range-dash,
+  body.practice-plan .step-dock { display: none !important; }
+  body.practice-plan .range-dock { background: transparent; padding: 0; }
+  body.practice-free #lesson-strip { display: none !important; }
+  .ls-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .ls-right .mastery-pill { min-height: 30px; padding: 0 8px; }
 
   /* Active Lesson Strip inside Ribbon Card */
   .lesson-strip {
@@ -691,11 +701,11 @@
   }
 </style>
 </head>
-<body class="mode-notes">
+<body class="mode-notes practice-plan">
   <!-- SLIM TOP CONTROL BAR -->
   <header class="top-dock">
     <div class="dock-bar">
-      <button class="lib-btn" id="lib-btn" title="Выбрать партитуру">📚 <span id="lib-btn-name">Прелюдия № 8</span></button>
+      <button class="lib-btn" id="lib-btn" title="Выбрать партитуру"><span class="lib-ico">📚</span><span id="lib-btn-name">Прелюдия № 8</span><span class="lib-chev">▾</span></button>
 
       <div class="seg-pill">
         <button class="seg-tab active" id="tab-notes">🎹 Ноты</button>
@@ -806,7 +816,9 @@
             <span class="ls-title" id="ls-title">Урок 1.1 · Такты 1–2</span>
             <div class="ls-steps" id="ls-steps"></div>
           </div>
-          <button class="ls-done-btn" id="ls-done-btn" title="Отметить текущий шаг пройденным и перейти дальше">✓ Дальше →</button>
+          <div class="ls-right" id="ls-right">
+            <button class="ls-done-btn" id="ls-done-btn" title="Отметить текущий шаг пройденным и перейти дальше">✓ Дальше →</button>
+          </div>
         </div>
         <div id="ribbon-scroller">
           <div class="score-box" id="ribbon-box">
@@ -1877,6 +1889,12 @@
     saved.practiceMode = (mode === 'free') ? 'free' : 'plan';
     document.body.classList.toggle('practice-plan', saved.practiceMode === 'plan');
     document.body.classList.toggle('practice-free', saved.practiceMode === 'free');
+    const lsRight = document.getElementById('ls-right');
+    const stepDock = document.querySelector('.step-dock');
+    if (masteryPill) {
+      if (saved.practiceMode === 'plan' && lsRight) lsRight.insertBefore(masteryPill, lsRight.firstChild);
+      else if (stepDock) stepDock.appendChild(masteryPill);
+    }
     document.querySelectorAll('#practice-mode-tabs [data-pmode]').forEach(b => {
       b.classList.toggle('active', b.dataset.pmode === saved.practiceMode);
     });
