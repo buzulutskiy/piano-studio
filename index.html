@@ -229,6 +229,34 @@
   }
   body.blind-kb .kb-bottom-dock { opacity: 0.72; }
 
+  /* Sight-reading aid: G4 & F3 anchor lines + subtle indigo cue for black-key noteheads */
+  body.sight-aid .score-box g.staff.staff-is-treble > path:nth-of-type(4) { stroke: #F59E0B !important; stroke-width: 22px; }
+  body.sight-aid .score-box g.staff.staff-is-bass > path:nth-of-type(2) { stroke: #3B82F6 !important; stroke-width: 22px; }
+  body.sight-aid .score-box g.note.is-black-key:not(.lit-treble):not(.lit-bass):not(.held-treble):not(.held-bass) .notehead,
+  body.sight-aid .score-box g.note.is-black-key:not(.lit-treble):not(.lit-bass):not(.held-treble):not(.held-bass) .notehead * {
+    fill: #4F46E5 !important;
+  }
+
+  /* Keyboard frosted-glass curtain (press & hold to peek!) */
+  .kb-stage { position: relative; border-radius: 10px; overflow: hidden; }
+  #kb-curtain {
+    display: none; position: absolute; inset: 0; z-index: 6;
+    background: rgba(248, 250, 252, 0.72);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none;
+    transition: opacity .12s;
+  }
+  body.kb-curtain-on #kb-curtain { display: flex; }
+  body.kb-curtain-on .kb-stage.peeking #kb-curtain { opacity: 0; pointer-events: none; }
+  .kb-curtain-pill {
+    background: rgba(255, 255, 255, 0.92); color: #334155;
+    border: 1.5px solid #CBD5E1; border-radius: 99px;
+    padding: 7px 16px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.08);
+    pointer-events: none;
+  }
+
   /* Staff filter dimming directly on SVG staves */
   body.staff-treble .score-box g.staff.staff-is-bass { opacity: 0.14; }
   body.staff-bass .score-box g.staff.staff-is-treble { opacity: 0.14; }
@@ -518,6 +546,14 @@
             <input type="range" id="zoom-slider" min="70" max="155" value="100">
           </div>
           <div class="set-row">
+            <span>🌫 Шторка на клавиатуре</span>
+            <input type="checkbox" id="chk-curtain" checked>
+          </div>
+          <div class="set-row">
+            <span>🎯 Опорные линейки и чёрные</span>
+            <input type="checkbox" id="chk-sight" checked>
+          </div>
+          <div class="set-row">
             <span>🧪 Упростить ноты</span>
             <input type="checkbox" id="chk-clean">
           </div>
@@ -628,7 +664,8 @@
         <span><i class="kb-dot tr"></i>Скрипичный 𝄞</span>
         <span><i class="kb-dot bs"></i>Басовый 𝄢</span>
       </div>
-      <svg id="piano-kb" viewBox="0 0 930 97" xmlns="http://www.w3.org/2000/svg">
+      <div class="kb-stage" id="kb-stage">
+        <svg id="piano-kb" viewBox="0 0 930 97" xmlns="http://www.w3.org/2000/svg">
 <rect class="kb-key kb-white" data-midi="36" x="0" y="0" width="30" height="82" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
 <text x="15.0" y="75" text-anchor="middle" font-size="9.2" font-weight="700" fill="#475569" pointer-events="none">До2</text>
 <rect class="kb-key kb-white" data-midi="38" x="30" y="0" width="30" height="82" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
@@ -741,6 +778,8 @@
 <text x="735.0" y="94" text-anchor="middle" font-size="9.2" font-weight="500" fill="#94A3B8">Октава 5</text>
 <text x="885.0" y="94" text-anchor="middle" font-size="9.2" font-weight="500" fill="#94A3B8">Окт. 6</text>
 </svg>
+        <div id="kb-curtain"><span class="kb-curtain-pill">👁 Удерживай, чтобы подглядеть</span></div>
+      </div>
     </div>
   </footer>
 
@@ -820,6 +859,8 @@
   let speedPct = Number(allSaved.speedPct) || Math.round(SPEED_PRESETS[speedIdx].mult * 100);
   speedPct = Math.max(10, Math.min(100, speedPct));
   let cleanScore = !!allSaved.cleanScore;
+  let kbCurtainOn = allSaved.kbCurtainOn !== false;
+  let sightAidOn = allSaved.sightAidOn !== false;
   let zoomPct = Number(allSaved.zoom || 100);
   let lastLitSlice = null;
   let isPlaying = false;
@@ -842,6 +883,8 @@
       allSaved.speedIdx = speedIdx;
       allSaved.speedPct = speedPct;
       allSaved.cleanScore = cleanScore;
+      allSaved.kbCurtainOn = kbCurtainOn;
+      allSaved.sightAidOn = sightAidOn;
       allSaved.zoom = zoomPct;
       allSaved.pieces[currentPiece.id] = saved;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(allSaved));
@@ -853,6 +896,9 @@
   const mainPlayBtn = document.getElementById('main-play-btn');
   const speedBtn = document.getElementById('speed-btn');
   const chkClean = document.getElementById('chk-clean');
+  const chkCurtain = document.getElementById('chk-curtain');
+  const chkSight = document.getElementById('chk-sight');
+  const kbStage = document.getElementById('kb-stage');
   const zoomSlider = document.getElementById('zoom-slider');
   const zoomVal = document.getElementById('zoom-val');
   const ribbonScroller = document.getElementById('ribbon-scroller');
@@ -894,7 +940,21 @@
   }
   refreshSpeedUi();
   chkClean.checked = cleanScore;
+  if (chkCurtain) chkCurtain.checked = kbCurtainOn;
+  if (chkSight) chkSight.checked = sightAidOn;
   document.body.classList.toggle('clean-score', cleanScore);
+  document.body.classList.toggle('kb-curtain-on', kbCurtainOn);
+  document.body.classList.toggle('sight-aid', sightAidOn);
+
+  // Press-and-hold peek on frosted keyboard curtain
+  if (kbStage) {
+    const startPeek = () => { if (kbCurtainOn) kbStage.classList.add('peeking'); };
+    const endPeek = () => kbStage.classList.remove('peeking');
+    kbStage.addEventListener('pointerdown', startPeek);
+    window.addEventListener('pointerup', endPeek);
+    window.addEventListener('pointercancel', endPeek);
+    kbStage.addEventListener('mouseleave', endPeek);
+  }
 
   function matchesStaff(stf) { return staffFilter === 'both' || staffFilter === stf; }
   function getBarQ(bar) { return (currentPiece.barQuartersMap && currentPiece.barQuartersMap[String(bar)]) || currentPiece.barQuarters || 6; }
@@ -1449,6 +1509,19 @@
     } else {
       midiWrongOnSlice = true;
       if (k) k.classList.add('midi-wrong');
+      if (stepNextBtn && midiExpected.size) {
+        let nearest = null, bestD = 999;
+        for (const m of midiExpected) {
+          if (midiHitSet.has(m)) continue;
+          const d = Math.abs(m - note);
+          if (d < bestD) { bestD = d; nearest = m; }
+        }
+        if (nearest !== null) {
+          stepNextBtn.classList.remove('midi-ok');
+          stepNextBtn.classList.add('midi-warn');
+          stepNextBtn.textContent = nearest > note ? '↑ Чуть выше' : '↓ Чуть ниже';
+        }
+      }
     }
   }
 
@@ -1776,8 +1849,10 @@
       box.innerHTML = verovioTk.renderToSVG(1);
       simplifyRestsInSvg(box);
       let maxEnd = 0;
+      const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
       box.querySelectorAll('g.note').forEach(n => {
         const info = verovioTk.getMIDIValuesForElement(n.id);
+        if (info && info.pitch !== undefined && BLACK_PCS.has(info.pitch % 12)) n.classList.add('is-black-key');
         if (info && info.time !== undefined) maxEnd = Math.max(maxEnd, info.time + (info.duration || 0));
       });
       const msPerQ = (maxEnd > 0 ? maxEnd : 2000) / getBarQ(b);
@@ -1925,9 +2000,11 @@
         return { el: E, staff, origins, ties, midi };
       }
 
+      const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
       let maxEndMs = 0, midiOkCount = 0;
       box.querySelectorAll('g.note').forEach(nEl => {
         const info = verovioTk.getMIDIValuesForElement(nEl.id);
+        if (info && info.pitch !== undefined && BLACK_PCS.has(info.pitch % 12)) nEl.classList.add('is-black-key');
         if (info && info.time !== undefined) {
           midiOkCount++;
           maxEndMs = Math.max(maxEndMs, info.time + (info.duration || 0));
@@ -2316,6 +2393,17 @@
 
   const setPop = document.getElementById('settings-pop');
   document.getElementById('settings-btn').addEventListener('click', e => { e.stopPropagation(); setPop.classList.toggle('open'); });
+  if (chkCurtain) chkCurtain.addEventListener('change', () => {
+    kbCurtainOn = chkCurtain.checked;
+    document.body.classList.toggle('kb-curtain-on', kbCurtainOn);
+    if (!kbCurtainOn && kbStage) kbStage.classList.remove('peeking');
+    persist();
+  });
+  if (chkSight) chkSight.addEventListener('change', () => {
+    sightAidOn = chkSight.checked;
+    document.body.classList.toggle('sight-aid', sightAidOn);
+    persist();
+  });
   chkClean.addEventListener('change', () => {
     cleanScore = chkClean.checked;
     document.body.classList.toggle('clean-score', cleanScore);
