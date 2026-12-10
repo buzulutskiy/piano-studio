@@ -279,6 +279,34 @@
   .kb-key.active-bass { fill: #2563EB !important; stroke: #1D4ED8 !important; }
   .kb-key.active-both { fill: #7C3AED !important; stroke: #5B21B6 !important; }
   .kb-key.orn-active { fill: #FDE047 !important; stroke: #CA8A04 !important; }
+  .kb-key.midi-hit { fill: #22C55E !important; stroke: #15803D !important; }
+  .kb-key.midi-wrong { fill: #EF4444 !important; stroke: #B91C1C !important; }
+  .midi-btn {
+    border: 1.5px solid var(--border); background: #F8FAFC; color: var(--ink);
+    min-height: 36px; padding: 0 10px; border-radius: 10px;
+    font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 5px; transition: all .15s;
+  }
+  .midi-btn.connected {
+    background: #DCFCE7; border-color: #22C55E; color: #166534;
+    box-shadow: 0 0 0 2px rgba(34,197,94,0.22);
+  }
+  .midi-btn.waiting {
+    background: #FEF3C7; border-color: #F59E0B; color: #92400E;
+  }
+  .step-next.midi-ok {
+    background: #16A34A !important; border-color: #15803D !important;
+    box-shadow: 0 3px 0 #15803D !important;
+  }
+  #midi-toast {
+    position: fixed; left: 50%; top: 62px; transform: translateX(-50%) translateY(-10px);
+    z-index: 90; background: #0F172A; color: #fff;
+    font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(15,23,42,0.25);
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    max-width: 90vw; text-align: center;
+  }
+  #midi-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* Library Picker Modal */
   #lib-overlay {
@@ -348,6 +376,8 @@
           </div>
         </div>
       </div>
+
+      <button class="midi-btn" id="midi-btn" title="Подключить пианино по USB MIDI (режим «Жду тебя»)">🎹 MIDI</button>
 
       <div class="gear-wrap">
         <button class="gear-btn" id="settings-btn" title="Настройки">⚙️</button>
@@ -559,6 +589,7 @@
     </div>
   </footer>
 
+  <div id="midi-toast"></div>
   <!-- LIBRARY PICKER -->
   <div id="lib-overlay">
     <div class="lib-sheet">
@@ -819,8 +850,8 @@
   }
 
   function clearLit() {
-    document.querySelectorAll('.kb-key.active-treble, .kb-key.active-bass, .kb-key.active-both, .kb-key.orn-active, .kb-key.held-treble, .kb-key.held-bass').forEach(el => {
-      el.classList.remove('active-treble', 'active-bass', 'active-both', 'orn-active', 'held-treble', 'held-bass');
+    document.querySelectorAll('.kb-key.active-treble, .kb-key.active-bass, .kb-key.active-both, .kb-key.orn-active, .kb-key.held-treble, .kb-key.held-bass, .kb-key.midi-hit, .kb-key.midi-wrong').forEach(el => {
+      el.classList.remove('active-treble', 'active-bass', 'active-both', 'orn-active', 'held-treble', 'held-bass', 'midi-hit', 'midi-wrong');
     });
     document.querySelectorAll('.score-box .held-treble, .score-box .held-bass').forEach(el => el.classList.remove('held-treble', 'held-bass'));
     document.querySelectorAll('.score-box g.note.lit-treble, .score-box g.note.lit-bass, .score-box .note-hit.lit').forEach(el => {
@@ -872,7 +903,7 @@
     }
   }
 
-  function stepSlice(delta) {
+  function stepSlice(delta, silent = false) {
     const list = getOrderedSlices();
     if (!list.length) return;
     let targetIdx = 0;
@@ -891,9 +922,145 @@
       targetIdx = Math.max(0, Math.min(list.length - 1, idx + delta));
     }
     const sl = list[targetIdx];
-    playSlice(sl.bar, sl.off);
+    if (silent) {
+      stopPlayback();
+      const items = (DATA.timeline[String(sl.bar)] || []).filter(e => Math.abs(e.off - sl.off) < 0.02 && matchesStaff(e.staff));
+      const trMidis = [...new Set(items.filter(x => x.staff === 'treble').map(x => x.midi))];
+      const bsMidis = [...new Set(items.filter(x => x.staff === 'bass').map(x => x.midi))];
+      const ornMidis = [...new Set(items.filter(x => x.ornMidi).map(x => x.ornMidi))];
+      lightSlice(sl.bar, sl.off, trMidis, bsMidis, ornMidis, false, false);
+    } else {
+      playSlice(sl.bar, sl.off);
+    }
     ensureSliceVisible(sl.bar, sl.off);
   }
+
+  // ==================== WEB MIDI WAIT MODE («Жду тебя») ====================
+  const midiBtn = document.getElementById('midi-btn');
+  const midiToast = document.getElementById('midi-toast');
+  const stepNextBtn = document.getElementById('step-next');
+  let midiAccess = null;
+  let midiEnabled = false;
+  let midiExpected = new Set();
+  let midiHitSet = new Set();
+  let midiAdvancing = false;
+  let midiToastTimer = null;
+
+  function showMidiToast(msg, ms = 2600) {
+    if (!midiToast) return;
+    midiToast.textContent = msg;
+    midiToast.classList.add('show');
+    clearTimeout(midiToastTimer);
+    midiToastTimer = setTimeout(() => midiToast.classList.remove('show'), ms);
+  }
+
+  function syncMidiTarget(bar, offVal) {
+    const items = (DATA.timeline[String(bar)] || []).filter(e => Math.abs(e.off - offVal) < 0.02 && matchesStaff(e.staff));
+    midiExpected = new Set(items.map(x => x.midi));
+    midiHitSet = new Set();
+    midiAdvancing = false;
+  }
+
+  function handleMidiMessage(msg) {
+    if (!midiEnabled || !msg.data || msg.data.length < 2) return;
+    if (!document.body.classList.contains('mode-notes')) return;
+    const status = msg.data[0] & 0xf0;
+    const note = msg.data[1];
+    const vel = msg.data.length > 2 ? msg.data[2] : 0;
+    const isNoteOn = (status === 0x90 && vel > 0);
+    const isNoteOff = (status === 0x80 || (status === 0x90 && vel === 0));
+
+    if (isNoteOff) {
+      const k = document.querySelector(`.kb-key[data-midi="${note}"]`);
+      if (k) k.classList.remove('midi-wrong');
+      return;
+    }
+    if (!isNoteOn) return;
+    if (midiAdvancing) return;
+
+    if (!lastLitSlice || !midiExpected.size) {
+      stepSlice(0, true);
+      if (!midiExpected.size) return;
+    }
+
+    const k = document.querySelector(`.kb-key[data-midi="${note}"]`);
+    if (midiExpected.has(note)) {
+      midiHitSet.add(note);
+      if (k) { k.classList.remove('midi-wrong'); k.classList.add('midi-hit'); }
+      let allHit = true;
+      for (const m of midiExpected) { if (!midiHitSet.has(m)) { allHit = false; break; } }
+      if (allHit) {
+        midiAdvancing = true;
+        if (stepNextBtn) {
+          stepNextBtn.classList.add('midi-ok');
+          stepNextBtn.textContent = '✓ Правильно!';
+        }
+        setTimeout(() => {
+          if (stepNextBtn) {
+            stepNextBtn.classList.remove('midi-ok');
+            stepNextBtn.textContent = 'Следующая →';
+          }
+          midiAdvancing = false;
+          stepSlice(1, true);
+        }, 160);
+      }
+    } else {
+      if (k) k.classList.add('midi-wrong');
+    }
+  }
+
+  function refreshMidiInputs(announce = false) {
+    if (!midiAccess) return;
+    const names = [];
+    for (const input of midiAccess.inputs.values()) {
+      if (input.state === 'connected') {
+        input.onmidimessage = midiEnabled ? handleMidiMessage : null;
+        names.push(input.name || 'MIDI');
+      }
+    }
+    midiBtn.classList.remove('connected', 'waiting');
+    if (!midiEnabled) {
+      midiBtn.textContent = '🎹 MIDI';
+      return;
+    }
+    if (names.length) {
+      midiBtn.classList.add('connected');
+      midiBtn.textContent = '🎹 MIDI ●';
+      midiBtn.title = 'Подключено: ' + names.join(', ');
+      if (announce) showMidiToast('🎹 Подключено: ' + names[0] + ' — играйте подсвеченные ноты!');
+    } else {
+      midiBtn.classList.add('waiting');
+      midiBtn.textContent = '🎹 MIDI …';
+      midiBtn.title = 'Ожидание подключения USB MIDI пианино';
+      if (announce) showMidiToast('🔌 Подключите пианино по USB — MIDI подхватится автоматически', 3500);
+    }
+  }
+
+  async function toggleMidi() {
+    if (midiEnabled) {
+      midiEnabled = false;
+      refreshMidiInputs(false);
+      showMidiToast('MIDI отключён');
+      return;
+    }
+    if (!navigator.requestMIDIAccess) {
+      showMidiToast('Web MIDI работает в Chrome на Android и компьютере (подключите пианино по USB)', 4000);
+      return;
+    }
+    try {
+      if (!midiAccess) {
+        midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+        midiAccess.onstatechange = () => { if (midiEnabled) refreshMidiInputs(true); };
+      }
+      midiEnabled = true;
+      refreshMidiInputs(true);
+      if (!lastLitSlice) stepSlice(0, true);
+      else syncMidiTarget(lastLitSlice.bar, lastLitSlice.off);
+    } catch (e) {
+      showMidiToast('Нет доступа к MIDI: ' + (e.message || 'разрешите доступ в браузере'), 3500);
+    }
+  }
+  if (midiBtn) midiBtn.addEventListener('click', toggleMidi);
 
   function stepRepeat() {
     if (lastLitSlice) {
@@ -942,6 +1109,7 @@
       });
       document.querySelectorAll(`#ribbon-box .note-hit[data-slice="${key}"]`).forEach(el => el.classList.add('lit'));
       lastLitSlice = { bar, off: offVal };
+      syncMidiTarget(bar, offVal);
       if (autoScroll) scrollRibbonToBar(bar, true);
     }
   }
