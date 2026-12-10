@@ -624,6 +624,8 @@
   let activeOscs = [];
   let pedalAutoTimer = null;
   let verovioTk = null;
+  let ribbonReady = false;
+  let scrollSaveTimer = null;
 
   const sliceToSvgNotes = new Map();
   const sliceHeld = new Map();
@@ -713,6 +715,23 @@
     persist();
     return [f, t];
   }
+
+  function saveScrollPos() {
+    if (!ribbonReady || !ribbonScroller) return;
+    const sw = ribbonScroller.scrollWidth || 0;
+    if (sw <= ribbonScroller.clientWidth) return;
+    saved.scrollRatio = ribbonScroller.scrollLeft / sw;
+    persist();
+  }
+  if (ribbonScroller) {
+    ribbonScroller.addEventListener('scroll', () => {
+      if (!ribbonReady) return;
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(saveScrollPos, 160);
+    }, { passive: true });
+  }
+  window.addEventListener('pagehide', saveScrollPos);
+  window.addEventListener('beforeunload', saveScrollPos);
 
   function scrollRibbonToBar(bar, smooth = true) {
     const mEl = barToMeasureEl.get(Number(bar));
@@ -1218,6 +1237,7 @@
   // ==================== ONE CONTINUOUS HORIZONTAL RIBBON RENDERER ====================
   function renderRibbonSvg() {
     if (!verovioTk) return;
+    ribbonReady = false;
     sliceToSvgNotes.clear();
     sliceHeld.clear();
     barToMeasureEl.clear();
@@ -1395,7 +1415,14 @@
           mEl.appendChild(hit);
         });
       });
-      scrollRibbonToBar(saved.rangeFrom || 1, false);
+      requestAnimationFrame(() => {
+        if (typeof saved.scrollRatio === 'number' && saved.scrollRatio >= 0 && ribbonScroller.scrollWidth > ribbonScroller.clientWidth) {
+          ribbonScroller.scrollLeft = Math.round(saved.scrollRatio * ribbonScroller.scrollWidth);
+        } else {
+          scrollRibbonToBar(saved.rangeFrom || 1, false);
+        }
+        ribbonReady = true;
+      });
     } catch (e) {
       box.innerHTML = '<div class="score-loading">Ошибка: ' + e.message + '</div>';
     }
@@ -1420,6 +1447,8 @@
   function switchPiece(pid) {
     const next = LIBRARY.find(p => p.id === pid);
     if (!next) return;
+    saveScrollPos();
+    ribbonReady = false;
     stopPlayback(); clearLit();
     currentPiece = next; DATA = currentPiece;
     saved = getPieceState(currentPiece.id);
