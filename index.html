@@ -118,40 +118,13 @@
     width: 100%; max-width: 100%;
     background: #fff; border: 1px solid var(--border); border-radius: 18px;
     box-shadow: 0 6px 24px rgba(15,23,42,0.05);
-    padding: 8px 0 10px; overflow: hidden;
+    padding: 10px 0 10px; overflow: hidden;
     display: flex; flex-direction: column; justify-content: center; gap: 4px;
   }
-  /* Bar Progress Mini-Map */
-  .minimap-wrap {
-    display: flex; align-items: center; gap: 8px;
-    padding: 0 14px 4px; border-bottom: 1px solid #F1F5F9;
-  }
-  .minimap-grid {
-    flex: 1 1 auto; display: flex; align-items: center; gap: 3px;
-    overflow-x: auto; scrollbar-width: none; padding: 2px 0;
-  }
-  .minimap-grid::-webkit-scrollbar { display: none; }
-  .mm-bar {
-    flex: 1 0 21px; max-width: 30px; height: 22px;
-    border-radius: 6px; border: 1.5px solid #E2E8F0; background: #F8FAFC;
-    color: #64748B; font-size: 10.5px; font-weight: 800;
-    cursor: pointer; padding: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: transform .1s, background .12s, border-color .12s;
-  }
-  .mm-bar.in-range { border-color: #93C5FD; color: #1E40AF; }
-  .mm-bar.mark-review { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
-  .mm-bar.mark-done { background: #DCFCE7; border-color: #22C55E; color: #166534; }
-  .mm-bar.is-current { box-shadow: 0 0 0 2px #2563EB; transform: scale(1.08); z-index: 2; }
-  .minimap-stat {
-    flex-shrink: 0; font-size: 12px; font-weight: 800; color: #166534;
-    background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px;
-    padding: 2px 8px; white-space: nowrap;
-  }
-  /* Step-by-Step Controls & Mark Buttons */
+  /* Step-by-Step Controls */
   .step-dock {
     display: flex; align-items: center; gap: 8px;
-    padding: 4px 14px 0; border-top: 1px solid #F1F5F9;
+    padding: 6px 14px 0; border-top: 1px solid #F1F5F9;
   }
   .step-btn {
     border: 1.5px solid var(--border); background: #F8FAFC; color: var(--ink);
@@ -162,27 +135,13 @@
     user-select: none; -webkit-tap-highlight-color: transparent;
   }
   .step-btn:active { transform: scale(0.97); }
-  .step-sec { min-width: 54px; padding: 0 12px; font-size: 17px; }
+  .step-sec { min-width: 58px; padding: 0 14px; font-size: 17px; }
   .step-next {
     flex: 1 1 auto; background: var(--blue); color: #fff;
     border-color: var(--blue-dark); box-shadow: 0 3px 0 var(--blue-dark);
     font-size: 16px; letter-spacing: 0.01em;
   }
   .step-next:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--blue-dark); }
-  .mark-group {
-    display: inline-flex; gap: 5px; flex-shrink: 0;
-    padding-left: 6px; border-left: 1.5px solid #E2E8F0;
-  }
-  .mark-btn {
-    min-width: 46px; min-height: 46px; border-radius: 12px;
-    border: 1.5px solid var(--border); background: #fff;
-    font-size: 18px; cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: transform .08s, background .12s, border-color .12s;
-  }
-  .mark-btn:active { transform: scale(0.95); }
-  .mark-btn.active[data-mark="review"] { background: #FEF3C7; border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245,158,11,0.28); }
-  .mark-btn.active[data-mark="done"] { background: #DCFCE7; border-color: #22C55E; box-shadow: 0 0 0 2px rgba(34,197,94,0.28); }
   #ribbon-scroller {
     width: 100%; overflow-x: auto; overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
@@ -419,10 +378,6 @@
     <!-- Mode 1: ONE SEAMLESS CONTINUOUS HORIZONTAL RIBBON -->
     <div id="notes-studio">
       <div class="ribbon-card">
-        <div class="minimap-wrap">
-          <div class="minimap-grid" id="minimap-grid"></div>
-          <span class="minimap-stat" id="minimap-stat">🟢 0/40</span>
-        </div>
         <div id="ribbon-scroller">
           <div class="score-box" id="ribbon-box">
             <div class="score-loading">Загрузка нотной ленты…</div>
@@ -432,10 +387,6 @@
           <button class="step-btn step-sec" id="step-prev" title="Предыдущая нота">←</button>
           <button class="step-btn step-sec" id="step-rep" title="Повторить текущую">🔊</button>
           <button class="step-btn step-next" id="step-next">Следующая →</button>
-          <div class="mark-group" title="Отметить текущий такт">
-            <button class="mark-btn" id="mark-review" data-mark="review" title="Сыровато — повторить">🟡</button>
-            <button class="mark-btn" id="mark-done" data-mark="done" title="Выучил">🟢</button>
-          </div>
         </div>
       </div>
     </div>
@@ -696,10 +647,6 @@
   const mainPlayBtn = document.getElementById('main-play-btn');
   const speedBtn = document.getElementById('speed-btn');
   const chkClean = document.getElementById('chk-clean');
-  const minimapGrid = document.getElementById('minimap-grid');
-  const minimapStat = document.getElementById('minimap-stat');
-  const markReviewBtn = document.getElementById('mark-review');
-  const markDoneBtn = document.getElementById('mark-done');
   const zoomSlider = document.getElementById('zoom-slider');
   const zoomVal = document.getElementById('zoom-val');
   const ribbonScroller = document.getElementById('ribbon-scroller');
@@ -861,57 +808,6 @@
       el.classList.remove('lit-treble', 'lit-bass', 'lit');
     });
     lastLitSlice = null;
-    updateMinimapHighlight();
-  }
-
-  function getActiveBar() {
-    return (lastLitSlice && lastLitSlice.bar) || Number(rangeFromEl.value) || 1;
-  }
-
-  function updateMarkButtons() {
-    const b = String(getActiveBar());
-    const mk = (saved.barMarks && saved.barMarks[b]) || '';
-    if (markReviewBtn) markReviewBtn.classList.toggle('active', mk === 'review');
-    if (markDoneBtn) markDoneBtn.classList.toggle('active', mk === 'done');
-  }
-
-  function updateMinimapHighlight() {
-    if (!minimapGrid) return;
-    const curB = getActiveBar();
-    const f = Number(rangeFromEl.value) || 1;
-    const t = Number(rangeToEl.value) || f;
-    minimapGrid.querySelectorAll('.mm-bar').forEach(btn => {
-      const b = Number(btn.dataset.bar);
-      btn.classList.toggle('is-current', b === curB);
-      btn.classList.toggle('in-range', b >= f && b <= t);
-    });
-    updateMarkButtons();
-  }
-
-  function renderMinimap() {
-    if (!minimapGrid) return;
-    const maxB = currentPiece.barsCount || 40;
-    const marks = saved.barMarks || {};
-    let doneCnt = 0;
-    let html = '';
-    for (let b = 1; b <= maxB; b++) {
-      const mk = marks[String(b)] || '';
-      if (mk === 'done') doneCnt++;
-      const cls = mk === 'done' ? ' mark-done' : (mk === 'review' ? ' mark-review' : '');
-      html += `<button class="mm-bar${cls}" data-bar="${b}" title="Такт ${b}">${b}</button>`;
-    }
-    minimapGrid.innerHTML = html;
-    if (minimapStat) minimapStat.textContent = `🟢 ${doneCnt}/${maxB}`;
-    updateMinimapHighlight();
-  }
-
-  function toggleCurrentBarMark(kind) {
-    const b = String(getActiveBar());
-    if (!saved.barMarks) saved.barMarks = {};
-    if (saved.barMarks[b] === kind) delete saved.barMarks[b];
-    else saved.barMarks[b] = kind;
-    persist();
-    renderMinimap();
   }
 
   function jumpToBarSilent(bar) {
@@ -925,7 +821,6 @@
     } else {
       clearLit();
       lastLitSlice = { bar, off: 0 };
-      updateMinimapHighlight();
     }
   }
 
@@ -1028,7 +923,6 @@
       });
       document.querySelectorAll(`#ribbon-box .note-hit[data-slice="${key}"]`).forEach(el => el.classList.add('lit'));
       lastLitSlice = { bar, off: offVal };
-      updateMinimapHighlight();
       if (autoScroll) scrollRibbonToBar(bar, true);
     }
   }
@@ -1532,7 +1426,6 @@
     populateRangeSelects();
     updateKeyboardAccidentals();
     renderLibraryList();
-    renderMinimap();
     persist();
     if (verovioTk) renderRibbonSvg();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
@@ -1578,26 +1471,17 @@
     const [f] = getRange();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     else jumpToBarSilent(f);
-    updateMinimapHighlight();
   });
   rangeToEl.addEventListener('change', () => {
     stopPlayback();
     const [f, t] = getRange();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     else scrollRibbonToBar(t, true);
-    updateMinimapHighlight();
   });
 
-  minimapGrid.addEventListener('click', e => {
-    const btn = e.target.closest('.mm-bar');
-    if (btn) jumpToBarSilent(Number(btn.dataset.bar));
-  });
   document.getElementById('step-prev').addEventListener('click', () => stepSlice(-1));
   document.getElementById('step-rep').addEventListener('click', () => stepRepeat());
   document.getElementById('step-next').addEventListener('click', () => stepSlice(1));
-  markReviewBtn.addEventListener('click', () => toggleCurrentBarMark('review'));
-  markDoneBtn.addEventListener('click', () => toggleCurrentBarMark('done'));
-  renderMinimap();
 
   const tabNotes = document.getElementById('tab-notes');
   const tabPedal = document.getElementById('tab-pedal');
