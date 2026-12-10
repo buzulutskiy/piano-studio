@@ -1186,25 +1186,31 @@
     }
   }
 
-  function findPrevLowestForStaff(bar, offVal, staff) {
-    // Scan backwards from (bar, offVal) in DATA.timeline to find the immediately preceding slice for this staff
-    for (let b = bar; b >= 1; b--) {
-      const evs = (DATA.timeline[String(b)] || []).filter(e => e.staff === staff && (b < bar || e.off < offVal - 0.015));
-      if (!evs.length) continue;
-      const maxOff = Math.max(...evs.map(e => e.off));
-      const prevSlice = evs.filter(e => Math.abs(e.off - maxOff) < 0.02);
-      if (prevSlice.length) {
-        // Lowest note in that previous slice (by MIDI)
-        return prevSlice.reduce((lo, cur) => (cur.midi < lo.midi ? cur : lo), prevSlice[0]);
-      }
+  // ==================== 3 FIXED ANCHORS PER CLEF (PREDICTABLE LANDMARK READING) ====================
+  const ANCHORS_TREBLE = [
+    { d: 4 * 7 + 0, name: 'До4', where: 'доб. снизу' },
+    { d: 4 * 7 + 4, name: 'Соль4', where: '2-я линейка' },
+    { d: 5 * 7 + 3, name: 'Фа5', where: 'верхняя линейка' },
+  ];
+  const ANCHORS_BASS = [
+    { d: 2 * 7 + 4, name: 'Соль2', where: 'нижняя линейка' },
+    { d: 3 * 7 + 3, name: 'Фа3', where: '4-я линейка (точки)' },
+    { d: 4 * 7 + 0, name: 'До4', where: 'доб. сверху' },
+  ];
+
+  function nearestAnchor(d, staff) {
+    const list = staff === 'bass' ? ANCHORS_BASS : ANCHORS_TREBLE;
+    let best = list[0], bestDist = 999;
+    for (const a of list) {
+      const dist = Math.abs(d - a.d);
+      if (dist < bestDist) { bestDist = dist; best = a; }
     }
-    return null;
+    return best;
   }
 
   function buildStepChain(startD, endD) {
     const diff = endD - startD;
     if (diff === 0) return DIA_NAMES[((endD % 7) + 7) % 7];
-    if (Math.abs(diff) === 7) return `${diatonicToName(startD)} → октава ${diff > 0 ? '↑' : '↓'} → ${diatonicToName(endD)}`;
     const dir = diff > 0 ? 1 : -1;
     const steps = Math.abs(diff);
     if (steps <= 6) {
@@ -1218,7 +1224,7 @@
     return `${DIA_NAMES[((startD % 7) + 7) % 7]} → … (${steps} шаг.) → ${DIA_NAMES[((endD % 7) + 7) % 7]}`;
   }
 
-  function buildLandmarkChip(item, prevAnchor, showAnswer) {
+  function buildLandmarkChip(item, showAnswer) {
     const midi = item.midi;
     const staff = item.staff;
     const cls = staff === 'bass' ? 'bs' : 'tr';
@@ -1231,25 +1237,16 @@
     const keySigHasFlat = !currentPiece.preferSharps && sp.step !== 'F';
     const keySigHasSharp = !!currentPiece.preferSharps && sp.step === 'F';
     const isNaturalCancel = (sp.alter === 0) && (keySigHasFlat || keySigHasSharp);
-    const isEnharmonicWhite = (sp.alter !== 0 && !isBlack); // e.g., Cb->B, Fb->E, Bbb->A
+    const isEnharmonicWhite = (sp.alter !== 0 && !isBlack);
     const d = sp.oct * 7 + (STEP_TO_IDX[sp.step] || 0);
-
-    // Determine start reference diatonic index (previous note if available, else line above)
-    let startD;
-    if (prevAnchor) {
-      const pSp = getNoteSpellInfo(prevAnchor.midi, prevAnchor.sp);
-      startD = pSp.oct * 7 + (STEP_TO_IDX[pSp.step] || 0);
-    } else {
-      startD = (d % 2 === 0) ? (d + 2) : (d + 1);
-    }
+    const anc = nearestAnchor(d, staff);
+    const diff = d - anc.d;
 
     if (showAnswer) {
       const realKey = (currentPiece.preferSharps ? RU_SHARP : RU_FLAT)[midi % 12] + (Math.floor(midi / 12) - 1);
-      const chain = buildStepChain(startD, d);
+      const chain = (diff === 0) ? `якорь ${anc.name}` : buildStepChain(anc.d, d);
       let reason = '';
-      if (prevAnchor && startD === d && midi === prevAnchor.midi) {
-        reason = `та же клавиша = <b>${writtenName}</b>`;
-      } else if (sp.alter === -2) {
+      if (sp.alter === -2) {
         reason = `${chain} + 𝄫 (2 влево) = <b>${writtenName} → белая ${realKey}</b>`;
       } else if (isEnharmonicWhite) {
         const dirWord = sp.alter < 0 ? 'влево на белую' : 'вправо на белую';
@@ -1263,58 +1260,40 @@
       }
       return `<span class="hint-chip ${cls}">${clef} ${reason}</span>`;
     }
+
     let accHint = '';
-    if (sp.alter === -2) accHint = ' · <b>𝄫</b> (2 шага влево, белая!)';
-    else if (sp.alter === -1 && !isBlack) accHint = ' · <b>♭</b> (смещается влево на белую!)';
+    if (sp.alter === -2) accHint = ' · <b>𝄫</b> (2 влево, белая!)';
+    else if (sp.alter === -1 && !isBlack) accHint = ' · <b>♭</b> (влево на белую!)';
     else if (sp.alter === -1) accHint = ' · <b>♭</b> (чёрная влево)';
-    else if (sp.alter === 1 && !isBlack) accHint = ' · <b>#</b> (смещается вправо на белую!)';
+    else if (sp.alter === 1 && !isBlack) accHint = ' · <b>#</b> (вправо на белую!)';
     else if (sp.alter === 1) accHint = ' · <b>#</b> (чёрная вправо)';
     else if (isNaturalCancel) accHint = ' · <b>♮</b> (бекар, белая!)';
 
-    // Adaptive interval hint from the lowest note of the previous slice in the same staff!
-    if (prevAnchor) {
-      const pSp = getNoteSpellInfo(prevAnchor.midi, prevAnchor.sp);
-      const pD = pSp.oct * 7 + (STEP_TO_IDX[pSp.step] || 0);
-      const pAcc = pSp.alter === -2 ? '𝄫' : (pSp.alter === -1 ? '♭' : (pSp.alter === 1 ? '#' : ''));
-      const pName = DIA_NAMES[STEP_TO_IDX[pSp.step] || 0] + pAcc + pSp.oct;
-      const diff = d - pD;
-      let moveTxt;
-      if (diff === 0) moveTxt = (midi === prevAnchor.midi) ? 'та же =' : 'та же ступень =';
-      else if (diff > 0) moveTxt = `на ${diff} вверх ↑`;
-      else moveTxt = `на ${Math.abs(diff)} вниз ↓`;
-      const showAcc = (diff === 0 && midi === prevAnchor.midi) ? '' : accHint;
-      return `<span class="hint-chip ${cls}">${clef} от <b>${pName}</b> <span class="hint-dir">${moveTxt}</span>${showAcc}</span>`;
+    if (diff === 0) {
+      return `<span class="hint-chip ${cls}">${clef} якорь <b>${anc.name}</b> (${anc.where})${accHint}</span>`;
     }
-
-    // First note of this staff (no previous note yet): count down from nearest line above
-    const lineAboveD = (d % 2 === 0) ? (d + 2) : (d + 1);
-    const stepsDown = lineAboveD - d;
-    const lineName = diatonicToName(lineAboveD);
-    const stepLabel = stepsDown === 1 ? 'на 1 вниз ↓' : `на ${stepsDown} вниз ↓`;
-    return `<span class="hint-chip ${cls}">${clef} линейка выше: <b>${lineName}</b> <span class="hint-dir">${stepLabel}</span>${accHint}</span>`;
+    const moveTxt = diff > 0 ? `на ${diff} вверх ↑` : `на ${Math.abs(diff)} вниз ↓`;
+    return `<span class="hint-chip ${cls}">${clef} от <b>${anc.name}</b> (${anc.where}) <span class="hint-dir">${moveTxt}</span>${accHint}</span>`;
   }
 
   function renderLandmarkHint(items, showAnswer = false, bar = null, offVal = null) {
     if (!hintChipsEl) return;
     lastHintData = { items: items || [], bar, offVal };
     if (!lastHintData.items.length) {
-      hintChipsEl.innerHTML = '<span class="hint-empty">🧭 Выбери ноту или нажми «Следующая →» — покажу, насколько шагнуть от предыдущей ноты</span>';
+      hintChipsEl.innerHTML = '<span class="hint-empty">🧭 Выбери ноту — подскажу от одного из 3 постоянных якорей (До4 · Соль4 · Фа5 / Соль2 · Фа3 · До4)</span>';
       return;
     }
-    const prevTr = (bar !== null) ? findPrevLowestForStaff(bar, offVal, 'treble') : null;
-    const prevBs = (bar !== null) ? findPrevLowestForStaff(bar, offVal, 'bass') : null;
     const uniq = [];
     const seen = new Set();
     lastHintData.items.forEach(it => {
       const k = it.staff + ':' + it.midi;
       if (!seen.has(k)) { seen.add(k); uniq.push(it); }
     });
-    // Order bottom-to-top per staff so it matches counting up from the lowest note
     const bs = uniq.filter(x => x.staff === 'bass').sort((a, b) => a.midi - b.midi);
     const tr = uniq.filter(x => x.staff === 'treble').sort((a, b) => a.midi - b.midi);
     hintChipsEl.innerHTML = [
-      ...bs.map(it => buildLandmarkChip(it, prevBs, showAnswer)),
-      ...tr.map(it => buildLandmarkChip(it, prevTr, showAnswer))
+      ...bs.map(it => buildLandmarkChip(it, showAnswer)),
+      ...tr.map(it => buildLandmarkChip(it, showAnswer))
     ].join('');
   }
 
