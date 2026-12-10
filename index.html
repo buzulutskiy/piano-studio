@@ -498,7 +498,16 @@
   .ps-box.hands-hold { border-color: #BFDBFE; background: #F8FAFC; }
   .ps-box.foot-up { border-color: #F87171; background: #FEF2F2; }
   .ps-box.foot-down { border-color: #22C55E; background: #F0FDF4; }
-  .ps-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .ps-lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .ps-chk { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #E2E8F0; color: #475569; }
+  .ps-chk.ok { background: #DCFCE7; color: #166534; }
+  .ps-live-pill {
+    font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px;
+    background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1;
+  }
+  .ps-live-pill.down { background: #DCFCE7; color: #166534; border-color: #22C55E; }
+  .ps-live-pill.up { background: #FEF2F2; color: #991B1B; border-color: #F87171; }
+  .pill.hit { background: #22C55E !important; color: #fff !important; border-color: #16A34A !important; }
   .ps-act { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
   .foot-row { display: flex; align-items: center; gap: 12px; }
   .foot-svg { width: 135px; height: 74px; flex-shrink: 0; }
@@ -760,17 +769,18 @@
     <div id="pedal-studio">
       <div class="ps-top-info">
         <span id="ps-bar-title">Такт 1</span>
+        <span class="ps-live-pill" id="ps-live-pill">🦶 MIDI педаль: ожидание</span>
         <span style="font-size:13px;color:#64748B;font-weight:700" id="ps-step-info">Шаг 1</span>
       </div>
       <div class="score-box" id="pedal-score-box"></div>
       <div class="ps-stage">
         <div class="ps-box" id="ps-hands-box">
-          <div class="ps-lbl">🖐 Руки</div>
+          <div class="ps-lbl"><span>🖐 Руки</span><span class="ps-chk" id="ps-hands-chk">—</span></div>
           <div class="ps-act" id="ps-hands-act">—</div>
           <div id="ps-hands-keys" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center"></div>
         </div>
         <div class="ps-box" id="ps-foot-box">
-          <div class="ps-lbl">🦶 Правая нога (пятка на полу)</div>
+          <div class="ps-lbl"><span>🦶 Правая нога (пятка на полу)</span><span class="ps-chk" id="ps-foot-chk">—</span></div>
           <div class="foot-row">
             <svg class="foot-svg" viewBox="0 0 155 84" xmlns="http://www.w3.org/2000/svg">
               <line x1="6" y1="76" x2="149" y2="76" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
@@ -1958,6 +1968,10 @@
   let midiCurOrnNotes = new Set();
   let midiInFlow = false;
   let midiPrevAbsQ = null;
+  let midiSustainDown = false;
+  let midiSustainSeen = false;
+  let pedalHandsHit = new Set();
+  let pedalMidiAdvancing = false;
   let midiToastTimer = null;
 
   function showMidiToast(msg, ms = 2600) {
@@ -2097,14 +2111,91 @@
     midiPrevAbsQ = prevQ;
   }
 
+  function updatePedalLiveUi() {
+    const pill = document.getElementById('ps-live-pill');
+    if (pill) {
+      if (!midiEnabled) {
+        pill.className = 'ps-live-pill';
+        pill.textContent = '🔌 Подключи MIDI для проверки педали';
+      } else if (!midiSustainSeen) {
+        pill.className = 'ps-live-pill';
+        pill.textContent = '🦶 Нажми педаль для проверки';
+      } else {
+        pill.className = 'ps-live-pill ' + (midiSustainDown ? 'down' : 'up');
+        pill.textContent = midiSustainDown ? '🦶 Педаль: НАЖАТА ⬇' : '🦶 Педаль: ОТПУЩЕНА ⬆';
+      }
+    }
+    if (midiSustainSeen && document.body.classList.contains('mode-pedal')) {
+      const cls = midiSustainDown ? 'down' : 'up';
+      const fg = document.getElementById('foot-group');
+      const pl = document.getElementById('pedal-lever');
+      if (fg) fg.setAttribute('class', cls);
+      if (pl) pl.setAttribute('class', cls);
+    }
+  }
+
+  function checkPedalMidiAdvance() {
+    if (!midiEnabled || pedalMidiAdvancing || !pedalSteps.length) return;
+    const st = pedalSteps[pedalStepIdx];
+    if (!st) return;
+    const handsOk = (st.handsState === 'hold') || st.midis.every(m => pedalHandsHit.has(m));
+    const footOk = (st.footState === 'down') ? midiSustainDown : !midiSustainDown;
+
+    const hChk = document.getElementById('ps-hands-chk');
+    const fChk = document.getElementById('ps-foot-chk');
+    if (hChk) {
+      hChk.className = 'ps-chk' + (handsOk ? ' ok' : '');
+      hChk.textContent = handsOk ? '✓ Готово' : 'Жду клавиши…';
+    }
+    if (fChk) {
+      fChk.className = 'ps-chk' + (footOk ? ' ok' : '');
+      fChk.textContent = footOk ? '✓ Точно!' : (st.footState === 'down' ? 'Опусти педаль ⬇' : 'Подними педаль ⬆');
+    }
+
+    if (handsOk && footOk) {
+      pedalMidiAdvancing = true;
+      const nextBtn = document.getElementById('ps-next');
+      if (nextBtn) nextBtn.textContent = '✓ Отлично!';
+      setTimeout(() => {
+        if (nextBtn) nextBtn.textContent = 'Дальше →';
+        pedalMidiAdvancing = false;
+        renderPedalStep(pedalStepIdx + 1, false);
+      }, 180);
+    }
+  }
+
   function handleMidiMessage(msg) {
     if (!midiEnabled || !msg.data || msg.data.length < 2) return;
-    if (!document.body.classList.contains('mode-notes')) return;
     const status = msg.data[0] & 0xf0;
     const note = msg.data[1];
     const vel = msg.data.length > 2 ? msg.data[2] : 0;
+
+    // Sustain Pedal (CC 64) works in real time!
+    if (status === 0xB0 && note === 64) {
+      midiSustainSeen = true;
+      midiSustainDown = (vel >= 64);
+      updatePedalLiveUi();
+      if (document.body.classList.contains('mode-pedal')) checkPedalMidiAdvance();
+      return;
+    }
+
     const isNoteOn = (status === 0x90 && vel > 0);
     const isNoteOff = (status === 0x80 || (status === 0x90 && vel === 0));
+
+    // Pedal Coach MIDI Wait-Mode
+    if (document.body.classList.contains('mode-pedal')) {
+      if (isNoteOn && pedalSteps.length && !pedalMidiAdvancing) {
+        const st = pedalSteps[pedalStepIdx];
+        if (st && st.handsState === 'press' && st.midis.includes(note)) {
+          pedalHandsHit.add(note);
+          document.querySelectorAll(`#ps-hands-keys .pill[data-m="${note}"]`).forEach(el => el.classList.add('hit'));
+          checkPedalMidiAdvance();
+        }
+      }
+      return;
+    }
+
+    if (!document.body.classList.contains('mode-notes')) return;
 
     if (isNoteOff) {
       const k = document.querySelector(`.kb-key[data-midi="${note}"]`);
@@ -2837,15 +2928,32 @@
     document.getElementById('ps-hands-box').className = 'ps-box ' + (st.handsState === 'press' ? 'hands-press' : 'hands-hold');
     document.getElementById('ps-foot-box').className = 'ps-box ' + (st.footState === 'up' ? 'foot-up' : 'foot-down');
     document.getElementById('ps-hands-act').textContent = st.handsAct;
+    pedalHandsHit = new Set();
+    pedalMidiAdvancing = false;
     document.getElementById('ps-hands-keys').innerHTML = st.midis.map(m => {
       const isB = [1,3,6,8,10].includes(m % 12);
-      return `<span class="pill ${isB ? 'black' : 'white'}">${midiToRu(m)}</span>`;
+      return `<span class="pill ${isB ? 'black' : 'white'}" data-m="${m}">${midiToRu(m)}</span>`;
     }).join('<span class="plus">+</span>');
 
     document.getElementById('ps-foot-act').textContent = st.footAct;
     document.getElementById('ps-foot-sub').textContent = st.footSub;
-    document.getElementById('foot-group').setAttribute('class', st.footState);
-    document.getElementById('pedal-lever').setAttribute('class', st.footState);
+    if (!midiSustainSeen) {
+      document.getElementById('foot-group').setAttribute('class', st.footState);
+      document.getElementById('pedal-lever').setAttribute('class', st.footState);
+    }
+    updatePedalLiveUi();
+    const hChk = document.getElementById('ps-hands-chk');
+    const fChk = document.getElementById('ps-foot-chk');
+    if (hChk) {
+      const hReady = (st.handsState === 'hold');
+      hChk.className = 'ps-chk' + (hReady ? ' ok' : '');
+      hChk.textContent = midiEnabled ? (hReady ? '✓ Держи' : 'Жду клавиши…') : '—';
+    }
+    if (fChk) {
+      const fReady = midiEnabled && ((st.footState === 'down') ? midiSustainDown : !midiSustainDown);
+      fChk.className = 'ps-chk' + (fReady ? ' ok' : '');
+      fChk.textContent = midiEnabled ? (fReady ? '✓ Точно!' : (st.footState === 'down' ? 'Опусти педаль ⬇' : 'Подними педаль ⬆')) : '—';
+    }
     document.getElementById('ps-tip').innerHTML = st.tip;
     document.getElementById('ps-step-info').textContent = `Шаг ${pedalStepIdx + 1} / ${pedalSteps.length}`;
 
