@@ -1621,6 +1621,11 @@
   let midiSliceShownAt = 0;
   let midiFirstHitAt = 0;
   let midiPrevExpected = new Set();
+  let midiOrnSafeSet = new Set();
+  let midiPrevHadOrn = false;
+  let midiCurHasOrn = false;
+  let midiCurOrnNotes = new Set();
+  let midiInFlow = false;
   let midiPrevAbsQ = null;
   let midiToastTimer = null;
 
@@ -1705,14 +1710,26 @@
 
   function syncMidiTarget(bar, offVal, keepFlow = false) {
     midiPrevExpected = new Set(midiExpected);
+    midiPrevHadOrn = midiCurHasOrn;
+    midiOrnSafeSet = new Set([...midiPrevExpected, ...midiCurOrnNotes]);
     const items = (DATA.timeline[String(bar)] || []).filter(e => Math.abs(e.off - offVal) < 0.02 && matchesStaff(e.staff));
     midiExpected = new Set(items.map(x => x.midi));
+    midiCurHasOrn = items.some(x => !!x.orn);
+    midiCurOrnNotes = new Set();
+    items.forEach(x => {
+      if (x.orn) {
+        midiCurOrnNotes.add(x.midi);
+        if (x.ornMidi) midiCurOrnNotes.add(x.ornMidi);
+        midiCurOrnNotes.add(x.midi + 1); midiCurOrnNotes.add(x.midi + 2);
+        midiCurOrnNotes.add(x.midi - 1); midiCurOrnNotes.add(x.midi - 2);
+      }
+    });
     midiHitSet = new Set();
     midiWrongOnSlice = false;
     midiAdvancing = false;
     midiSliceShownAt = performance.now();
     midiFirstHitAt = 0;
-    if (!keepFlow) midiPrevAbsQ = null;
+    if (!keepFlow) { midiPrevAbsQ = null; midiPrevHadOrn = false; midiOrnSafeSet = new Set(); }
   }
 
   function advanceMidiSlice() {
@@ -1747,7 +1764,9 @@
         return;
     }
     const prevQ = lastLitSlice ? calcAbsQ(lastLitSlice.bar, lastLitSlice.off) : null;
+    midiInFlow = true;
     stepSlice(1, true);
+    midiInFlow = false;
     midiPrevAbsQ = prevQ;
   }
 
@@ -1786,7 +1805,7 @@
         const dtMs = (midiFirstHitAt || performance.now()) - midiSliceShownAt;
         const curAbsQ = calcAbsQ(lastLitSlice.bar, lastLitSlice.off);
         let isFluent = true;
-        if (midiPrevAbsQ !== null && curAbsQ > midiPrevAbsQ) {
+        if (!midiPrevHadOrn && midiPrevAbsQ !== null && curAbsQ > midiPrevAbsQ) {
           const expectedMs = Math.max(0.25, curAbsQ - midiPrevAbsQ) * getQuarterSec() * 1000;
           const limitMs = expectedMs * 1.75 + 550;
           isFluent = (dtMs <= limitMs);
@@ -1826,8 +1845,8 @@
         }, 95);
       }
     } else {
-      // Ignore brief overlap/bounce (< 280ms) from the previous chord when rolling smoothly
-      if (midiPrevExpected.has(note) && (performance.now() - midiSliceShownAt) < 280) return;
+      // Allow free trills/mordents (ornament neighbor notes) and free tremolos (repeating previous chord notes) without error!
+      if (midiOrnSafeSet.has(note) || midiCurOrnNotes.has(note)) return;
       midiWrongOnSlice = true;
       if (k) k.classList.add('midi-wrong');
       if (stepNextBtn && midiExpected.size) {
@@ -1972,7 +1991,7 @@
       document.querySelectorAll(`#ribbon-box .note-hit[data-slice="${key}"]`).forEach(el => el.classList.add('lit'));
       drawBeatCursor(bar, key);
       lastLitSlice = { bar, off: offVal };
-      syncMidiTarget(bar, offVal);
+      syncMidiTarget(bar, offVal, midiInFlow);
       if (autoScroll) scrollRibbonToBar(bar, true);
     }
   }
