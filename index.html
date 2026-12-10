@@ -276,6 +276,11 @@
   body.mode-notes #pedal-studio, body.mode-notes #progress-studio { display: none; }
   body.mode-pedal #notes-studio, body.mode-pedal #progress-studio { display: none; }
   body.mode-progress #notes-studio, body.mode-progress #pedal-studio, body.mode-progress .kb-bottom-dock { display: none; }
+  body.practice-plan #staff-tabs,
+  body.practice-plan #range-from,
+  body.practice-plan #range-to,
+  body.practice-plan .range-dash { display: none; }
+  body.practice-free #lesson-strip { display: none; }
 
   /* Active Lesson Strip inside Ribbon Card */
   .lesson-strip {
@@ -586,6 +591,11 @@
         <button class="seg-tab" id="tab-progress">🗺 План</button>
       </div>
 
+      <div class="seg-pill" id="practice-mode-tabs" title="Режим: идти по плану или свободная игра">
+        <button class="seg-tab active" data-pmode="plan">🎯 По плану</button>
+        <button class="seg-tab" data-pmode="free">🎹 Свободно</button>
+      </div>
+
       <div class="seg-pill" id="staff-tabs" title="Учить вместе или по одному ключу">
         <button class="seg-tab active" data-staff-filter="both">Оба</button>
         <button class="seg-tab" data-staff-filter="treble">𝄞</button>
@@ -594,7 +604,7 @@
 
       <div class="range-dock" title="Выбранные такты играют по кругу">
         <select id="range-from" aria-label="С такта"></select>
-        <span>–</span>
+        <span class="range-dash">–</span>
         <select id="range-to" aria-label="По такт"></select>
         <button class="play-main-btn" id="main-play-btn">▶</button>
       </div>
@@ -951,8 +961,12 @@
   const midiToRu = m => (currentPiece.preferSharps ? RU_SHARP : RU_FLAT)[m % 12] + (Math.floor(m / 12) - 1);
 
   function getPieceState(pid) {
-    if (!allSaved.pieces[pid]) allSaved.pieces[pid] = { rangeFrom: 1, rangeTo: Math.min(4, currentPiece.barsCount), mastery: {}, barExams: {}, barErrors: {}, lessonProgress: {}, activeLessonId: null };
+    if (!allSaved.pieces[pid]) allSaved.pieces[pid] = { rangeFrom: 1, rangeTo: Math.min(4, currentPiece.barsCount), practiceMode: 'plan', freeFrom: 1, freeTo: Math.min(4, currentPiece.barsCount), freeStaff: 'both', mastery: {}, barExams: {}, barErrors: {}, lessonProgress: {}, activeLessonId: null, activeStep: null };
     const ps = allSaved.pieces[pid];
+    if (!ps.practiceMode) ps.practiceMode = 'plan';
+    if (!ps.freeFrom) ps.freeFrom = ps.rangeFrom || 1;
+    if (!ps.freeTo) ps.freeTo = ps.rangeTo || Math.min(4, currentPiece.barsCount);
+    if (!ps.freeStaff) ps.freeStaff = 'both';
     if (!ps.mastery) ps.mastery = {};
     if (!ps.barExams) ps.barExams = {};
     if (!ps.barErrors) ps.barErrors = {};
@@ -1524,16 +1538,67 @@
     return getNextUnfinishedLesson();
   }
 
-  function setStaffFilter(stf) {
+  function setStaffFilter(stf, saveIt = true) {
     staffFilter = stf;
+    if (saveIt) {
+      if (saved.practiceMode === 'plan') saved.activeStep = stf;
+      else saved.freeStaff = stf;
+      persist();
+    }
     document.querySelectorAll('#staff-tabs .seg-tab').forEach(b => b.classList.toggle('active', b.dataset.staffFilter === stf));
     document.body.classList.remove('staff-treble', 'staff-bass');
     if (staffFilter === 'treble') document.body.classList.add('staff-treble');
     if (staffFilter === 'bass') document.body.classList.add('staff-bass');
     clearLit();
+    applyRangeFrame();
     paintMastery();
     renderLessonStrip();
   }
+
+  function applyPracticeMode(mode, silent = false) {
+    saved.practiceMode = (mode === 'free') ? 'free' : 'plan';
+    document.body.classList.toggle('practice-plan', saved.practiceMode === 'plan');
+    document.body.classList.toggle('practice-free', saved.practiceMode === 'free');
+    document.querySelectorAll('#practice-mode-tabs [data-pmode]').forEach(b => {
+      b.classList.toggle('active', b.dataset.pmode === saved.practiceMode);
+    });
+    if (saved.practiceMode === 'plan') {
+      const lesson = getActiveLesson();
+      if (lesson) {
+        saved.activeLessonId = lesson.id;
+        rangeFromEl.value = String(lesson.from);
+        rangeToEl.value = String(lesson.to);
+        saved.rangeFrom = lesson.from; saved.rangeTo = lesson.to;
+        const steps = getLessonSteps(lesson);
+        const prog = (saved.lessonProgress && saved.lessonProgress[lesson.id]) || {};
+        const chosenStep = (saved.activeStep && steps.includes(saved.activeStep))
+          ? saved.activeStep
+          : (steps.find(st => !prog[st]) || steps[steps.length - 1]);
+        saved.activeStep = chosenStep;
+        setStaffFilter(chosenStep, false);
+      }
+    } else {
+      const maxB = currentPiece.barsCount || 40;
+      const ff = Math.max(1, Math.min(maxB, Number(saved.freeFrom) || 1));
+      const ft = Math.max(ff, Math.min(maxB, Number(saved.freeTo) || Math.min(4, maxB)));
+      rangeFromEl.value = String(ff);
+      rangeToEl.value = String(ft);
+      saved.rangeFrom = ff; saved.rangeTo = ft;
+      setStaffFilter(saved.freeStaff || 'both', false);
+    }
+    persist(silent);
+    applyRangeFrame();
+    paintMastery();
+    renderLessonStrip();
+    if (!silent) {
+      const f = Number(rangeFromEl.value) || 1;
+      jumpToBarSilent(f);
+      showMidiToast(saved.practiceMode === 'plan' ? '🎯 Режим: По плану' : '🎹 Режим: Свободная игра');
+    }
+  }
+  document.querySelectorAll('#practice-mode-tabs [data-pmode]').forEach(btn => {
+    btn.addEventListener('click', () => { stopPlayback(); applyPracticeMode(btn.dataset.pmode, false); });
+  });
 
   function renderLessonStrip() {
     const titleEl = document.getElementById('ls-title');
@@ -1558,21 +1623,18 @@
     const all = getAllLessons();
     const lesson = all.find(l => l.id === lessonId) || getNextUnfinishedLesson();
     if (!lesson) return;
+    saved.practiceMode = 'plan';
     saved.activeLessonId = lesson.id;
-    rangeFromEl.value = String(lesson.from);
-    rangeToEl.value = String(lesson.to);
-    getRange();
     const steps = getLessonSteps(lesson);
     const prog = (saved.lessonProgress && saved.lessonProgress[lesson.id]) || {};
     const targetStep = (preferredStep && steps.includes(preferredStep))
       ? preferredStep
       : (steps.find(st => !prog[st]) || steps[steps.length - 1]);
+    saved.activeStep = targetStep;
     setPracticeStage(1, false);
     setAppMode('notes');
-    setStaffFilter(targetStep);
-    applyRangeFrame();
-    paintMastery();
-    renderLessonStrip();
+    applyPracticeMode('plan', true);
+    persist();
     jumpToBarSilent(lesson.from);
     showMidiToast(`🎯 ${lesson.name} · ${STEP_LABELS[targetStep]}`);
   }
@@ -1785,10 +1847,14 @@
         const pct = paintMastery();
         loopHadMistake = false;
         if (pct >= 100) {
-          completeCurrentLessonStep();
-          return;
+          if (saved.practiceMode === 'plan') {
+            completeCurrentLessonStep();
+            return;
+          }
+          showMidiToast(`🎉 Отрезок ${f}–${t} изучен на 100%!`, 3200);
+        } else {
+          showMidiToast(`🔁 Круг пройден! ${STEP_LABELS[staffFilter] || ''}: ${pct}% изучено`);
         }
-        showMidiToast(`🔁 Круг пройден! ${STEP_LABELS[staffFilter] || ''}: ${pct}% изучено`);
         midiPrevAbsQ = null;
         const items = (DATA.timeline[String(first.bar)] || []).filter(e => Math.abs(e.off - first.off) < 0.02 && matchesStaff(e.staff));
         lightSlice(first.bar, first.off, [...new Set(items.filter(x => x.staff === 'treble').map(x => x.midi))], [...new Set(items.filter(x => x.staff === 'bass').map(x => x.midi))], [], false, false);
@@ -1975,9 +2041,7 @@
     saved = getPieceState(currentPiece.id);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(allSaved));
     populateRangeSelects();
-    applyRangeFrame();
-    paintMastery();
-    renderLessonStrip();
+    applyPracticeMode(saved.practiceMode || 'plan', true);
     if (document.body.classList.contains('mode-progress')) renderProgressDashboard();
   }
 
@@ -2687,8 +2751,8 @@
     populateRangeSelects();
     updateKeyboardAccidentals();
     renderLibraryList();
-    renderLessonStrip();
-    persist();
+    applyPracticeMode(saved.practiceMode || 'plan', true);
+    persist(true);
     if (verovioTk) renderRibbonSvg();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     if (document.body.classList.contains('mode-progress')) renderProgressDashboard();
@@ -2731,8 +2795,8 @@
   });
   rangeFromEl.addEventListener('change', () => {
     stopPlayback();
-    const [f] = getRange();
-    setPracticeStage(1, false);
+    const [f, t] = getRange();
+    if (saved.practiceMode === 'free') { saved.freeFrom = f; saved.freeTo = t; persist(); }
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     else jumpToBarSilent(f);
     applyRangeFrame();
@@ -2741,7 +2805,7 @@
   rangeToEl.addEventListener('change', () => {
     stopPlayback();
     const [f, t] = getRange();
-    setPracticeStage(1, false);
+    if (saved.practiceMode === 'free') { saved.freeFrom = f; saved.freeTo = t; persist(); }
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     else scrollRibbonToBar(t, true);
     applyRangeFrame();
@@ -2940,25 +3004,21 @@
     const b = Number(btn.dataset.trainBar);
     const maxB = currentPiece.barsCount || 40;
     const t = Math.min(maxB, b + 1);
-    rangeFromEl.value = String(b);
-    rangeToEl.value = String(t);
-    getRange();
-    setPracticeStage(1, false);
+    saved.freeFrom = b; saved.freeTo = t;
     setAppMode('notes');
-    applyRangeFrame();
-    paintMastery();
+    applyPracticeMode('free', true);
     jumpToBarSilent(b);
-    showMidiToast(`🎯 Тренируем такты ${b}–${t}!`);
+    showMidiToast(`🎹 Свободная тренировка: такты ${b}–${t}!`);
   });
 
   document.querySelectorAll('#staff-tabs [data-staff-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
       stopPlayback();
-      setStaffFilter(btn.dataset.staffFilter);
+      setStaffFilter(btn.dataset.staffFilter, true);
       if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     });
   });
-  renderLessonStrip();
+  applyPracticeMode(saved.practiceMode || 'plan', true);
 
   const setPop = document.getElementById('settings-pop');
   document.getElementById('settings-btn').addEventListener('click', e => { e.stopPropagation(); setPop.classList.toggle('open'); });
