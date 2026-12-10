@@ -226,6 +226,9 @@
     100% { opacity: 0.96; }
   }
   .ghost-wrong { pointer-events: none; animation: ghostPulse 0.45s ease-in-out infinite; }
+  /* Experimental graphic pedal line directly underneath the Bass staff */
+  body:not(.show-pedal-line) #ribbon-box .pedal-line-layer { display: none; }
+  .pedal-line-layer { pointer-events: none; }
 
   /* Clean Score mode */
   body.clean-score .score-box g.accid,
@@ -645,7 +648,6 @@
 
       <div class="seg-pill">
         <button class="seg-tab active" id="tab-notes">🎹 Ноты</button>
-        <button class="seg-tab" id="tab-pedal">🦶 Педаль</button>
         <button class="seg-tab" id="tab-progress">🗺 План</button>
       </div>
 
@@ -690,6 +692,10 @@
           <div class="set-row">
             <span>🔍 Масштаб <b id="zoom-val">100%</b></span>
             <input type="range" id="zoom-slider" min="70" max="155" value="100">
+          </div>
+          <div class="set-row">
+            <span>🧪🦶 Линия педали</span>
+            <input type="checkbox" id="chk-pedal-line" checked>
           </div>
           <div class="set-row">
             <span>🎯 Захват 1-й доли след. такта</span>
@@ -1056,6 +1062,7 @@
   let showKeyboard = !!allSaved.showKeyboard;
   let kbCurtainOn = allSaved.kbCurtainOn !== false;
   let overlapDownbeat = allSaved.overlapDownbeat !== false;
+  let showPedalLine = allSaved.showPedalLine !== false;
   let zoomPct = Number(allSaved.zoom || 100);
   let lastLitSlice = null;
   let isPlaying = false;
@@ -1086,6 +1093,7 @@
       allSaved.showKeyboard = showKeyboard;
       allSaved.kbCurtainOn = kbCurtainOn;
       allSaved.overlapDownbeat = overlapDownbeat;
+      allSaved.showPedalLine = showPedalLine;
       allSaved.zoom = zoomPct;
       allSaved.updatedAt = Date.now();
       allSaved.pieces[currentPiece.id] = saved;
@@ -1107,6 +1115,7 @@
   const hintChipsEl = document.getElementById('hint-chips');
   const hintPeekBtn = document.getElementById('hint-peek-btn');
   const chkOverlap = document.getElementById('chk-overlap');
+  const chkPedalLine = document.getElementById('chk-pedal-line');
   const kbStage = document.getElementById('kb-stage');
   const zoomSlider = document.getElementById('zoom-slider');
   const zoomVal = document.getElementById('zoom-val');
@@ -1152,9 +1161,11 @@
   if (chkShowKb) chkShowKb.checked = showKeyboard;
   if (chkCurtain) chkCurtain.checked = kbCurtainOn;
   if (chkOverlap) chkOverlap.checked = overlapDownbeat;
+  if (chkPedalLine) chkPedalLine.checked = showPedalLine;
   document.body.classList.toggle('clean-score', cleanScore);
   document.body.classList.toggle('show-kb', showKeyboard);
   document.body.classList.toggle('kb-curtain-on', kbCurtainOn);
+  document.body.classList.toggle('show-pedal-line', showPedalLine);
 
   // ==================== LANDMARK SIGHT-READING HINTS (ALWAYS COUNT DOWN FROM LINE ABOVE) ====================
   const DIA_NAMES = ['До', 'Ре', 'Ми', 'Фа', 'Соль', 'Ля', 'Си'];
@@ -3063,6 +3074,130 @@
   }
 
   // ==================== ONE CONTINUOUS HORIZONTAL RIBBON RENDERER ====================
+  function drawPedalLineOnRibbon() {
+    const box = document.getElementById('ribbon-box');
+    if (!box) return;
+    box.querySelectorAll('.pedal-line-layer').forEach(el => el.remove());
+    const firstM = barToMeasureEl.get(1);
+    if (!firstM) return;
+    const bassStf = firstM.querySelector('g.staff.staff-is-bass');
+    if (!bassStf) return;
+    const linePaths = [...bassStf.children].filter(c => c.tagName && c.tagName.toLowerCase() === 'path');
+    if (linePaths.length < 5) return;
+    const ym = (linePaths[4].getAttribute('d') || '').match(/M[\d.-]+\s+([\d.-]+)/);
+    if (!ym) return;
+    const yBot = parseFloat(ym[1]);
+    const pedY = yBot + 520;
+    const peakY = pedY - 210;
+
+    // Expand SVG viewBox height slightly if needed so the pedal line is never clipped
+    const outerSvg = box.querySelector('svg');
+    const defSvg = box.querySelector('svg.definition-scale') || outerSvg;
+    if (defSvg && defSvg.getAttribute('viewBox')) {
+      const vb = defSvg.getAttribute('viewBox').split(/\s+/).map(Number);
+      if (vb.length === 4 && vb[3] < pedY + 260) {
+        const newH = Math.ceil(pedY + 260);
+        defSvg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${newH}`);
+      }
+    }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const layer = document.createElementNS(ns, 'g');
+    layer.setAttribute('class', 'pedal-line-layer');
+
+    const maxB = currentPiece.barsCount || 40;
+    const events = [];
+    let lastEndX = 0;
+    for (let b = 1; b <= maxB; b++) {
+      const mEl = barToMeasureEl.get(b);
+      if (!mEl) continue;
+      const mb = mEl.getBBox();
+      if (!mb || mb.width <= 0) continue;
+      lastEndX = mb.x + mb.width - 60;
+      const peds = (DATA.pedalMap && DATA.pedalMap[String(b)]) || ['hold', 'hold'];
+      const barQ = getBarQ(b);
+      const beatQ = barQ / Math.max(1, peds.length);
+      for (let bt = 0; bt < peds.length; bt++) {
+        const targetOff = bt * beatQ;
+        const k = snapKey(b, targetOff);
+        const hit = mEl.querySelector(`.note-hit[data-slice="${k}"]`);
+        let bx;
+        if (hit) {
+          const hb = hit.getBBox();
+          bx = hb.x + hb.width / 2;
+        } else {
+          const pad = (b === 1) ? mb.width * 0.28 : mb.width * 0.1;
+          bx = mb.x + pad + ((mb.width - pad - 80) * (bt / Math.max(1, peds.length)));
+        }
+        events.push({ x: bx, act: peds[bt] });
+      }
+    }
+
+    let dParts = [];
+    let wasDown = false;
+    const nodXs = [];
+    const startXs = [];
+    events.forEach(ev => {
+      const x = Math.round(ev.x);
+      if (ev.act === 'change') {
+        if (!wasDown) {
+          dParts.push(`M ${x} ${peakY + 40} L ${x} ${pedY}`);
+          startXs.push(x);
+          wasDown = true;
+        } else {
+          dParts.push(`L ${x - 115} ${pedY} L ${x} ${peakY} L ${x + 115} ${pedY}`);
+          nodXs.push(x);
+        }
+      } else if (ev.act === 'hold') {
+        if (!wasDown) {
+          dParts.push(`M ${x} ${peakY + 40} L ${x} ${pedY}`);
+          startXs.push(x);
+          wasDown = true;
+        } else {
+          dParts.push(`L ${x} ${pedY}`);
+        }
+      } else if (ev.act === 'off') {
+        if (wasDown) {
+          dParts.push(`L ${x} ${pedY} L ${x} ${peakY + 40}`);
+          wasDown = false;
+        }
+      }
+    });
+    if (wasDown && lastEndX > 0) {
+      dParts.push(`L ${Math.round(lastEndX)} ${pedY} L ${Math.round(lastEndX)} ${peakY + 40}`);
+    }
+
+    if (dParts.length) {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', dParts.join(' '));
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', '#16A34A');
+      path.setAttribute('stroke-width', '46');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      path.setAttribute('opacity', '0.88');
+      layer.appendChild(path);
+    }
+
+    nodXs.forEach(x => {
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', String(x)); c.setAttribute('cy', String(peakY));
+      c.setAttribute('r', '62'); c.setAttribute('fill', '#F59E0B');
+      c.setAttribute('stroke', '#FFFFFF'); c.setAttribute('stroke-width', '22');
+      layer.appendChild(c);
+    });
+    startXs.forEach(x => {
+      const c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', String(x)); c.setAttribute('cy', String(pedY));
+      c.setAttribute('r', '56'); c.setAttribute('fill', '#16A34A');
+      c.setAttribute('stroke', '#FFFFFF'); c.setAttribute('stroke-width', '20');
+      layer.appendChild(c);
+    });
+
+    const parentLayer = firstM.parentNode;
+    if (parentLayer) parentLayer.appendChild(layer);
+  }
+
   function renderRibbonSvg() {
     if (!verovioTk) return;
     ribbonReady = false;
@@ -3250,6 +3385,7 @@
           scrollRibbonToBar(saved.rangeFrom || 1, false);
         }
         ribbonReady = true;
+        drawPedalLineOnRibbon();
         applyRangeFrame();
         paintMastery();
         if (allSaved.autoMidi && !midiEnabled && navigator.requestMIDIAccess) {
@@ -3366,14 +3502,14 @@
     document.body.classList.remove('mode-notes', 'mode-pedal', 'mode-progress');
     document.body.classList.add('mode-' + mode);
     tabNotes.classList.toggle('active', mode === 'notes');
-    tabPedal.classList.toggle('active', mode === 'pedal');
+    if (tabPedal) tabPedal.classList.toggle('active', mode === 'pedal');
     tabProgress.classList.toggle('active', mode === 'progress');
     document.body.classList.toggle('clean-score', cleanScore);
     if (mode === 'pedal') loadPedalRange(0);
     if (mode === 'progress') renderProgressDashboard();
   }
   tabNotes.addEventListener('click', () => setAppMode('notes'));
-  tabPedal.addEventListener('click', () => setAppMode('pedal'));
+  if (tabPedal) tabPedal.addEventListener('click', () => setAppMode('pedal'));
   tabProgress.addEventListener('click', () => setAppMode('progress'));
 
   function calcStreakDays() {
@@ -3563,6 +3699,11 @@
 
   const setPop = document.getElementById('settings-pop');
   document.getElementById('settings-btn').addEventListener('click', e => { e.stopPropagation(); setPop.classList.toggle('open'); });
+  if (chkPedalLine) chkPedalLine.addEventListener('change', () => {
+    showPedalLine = chkPedalLine.checked;
+    document.body.classList.toggle('show-pedal-line', showPedalLine);
+    persist();
+  });
   if (chkShowKb) chkShowKb.addEventListener('change', () => {
     showKeyboard = chkShowKb.checked;
     document.body.classList.toggle('show-kb', showKeyboard);
