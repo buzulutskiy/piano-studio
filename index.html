@@ -190,6 +190,13 @@
   }
   .score-box g.note.lit-treble { filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.55)); }
   .score-box g.note.lit-bass { filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.6)); }
+  .score-box g.note.lit-hit,
+  .score-box g.note.lit-hit *,
+  .score-box g.note.lit-hit use,
+  .score-box g.note.lit-hit path {
+    fill: #16A34A !important; stroke: #16A34A !important;
+  }
+  .score-box g.note.lit-hit { filter: drop-shadow(0 0 6px rgba(22, 163, 74, 0.55)); }
   /* Held (tied) notes: origin note + tie arc + held note */
   .score-box g.note.held-treble, .score-box g.note.held-treble * { fill: #F59E0B !important; stroke: #F59E0B !important; opacity: 0.75; }
   .score-box g.note.held-bass, .score-box g.note.held-bass * { fill: #60A5FA !important; stroke: #60A5FA !important; opacity: 0.8; }
@@ -1472,8 +1479,8 @@
       el.classList.remove('active-treble', 'active-bass', 'active-both', 'orn-active', 'held-treble', 'held-bass', 'midi-hit', 'midi-wrong');
     });
     document.querySelectorAll('.score-box .held-treble, .score-box .held-bass').forEach(el => el.classList.remove('held-treble', 'held-bass'));
-    document.querySelectorAll('.score-box g.note.lit-treble, .score-box g.note.lit-bass, .score-box .note-hit.lit').forEach(el => {
-      el.classList.remove('lit-treble', 'lit-bass', 'lit');
+    document.querySelectorAll('.score-box g.note.lit-treble, .score-box g.note.lit-bass, .score-box g.note.lit-hit, .score-box .note-hit.lit').forEach(el => {
+      el.classList.remove('lit-treble', 'lit-bass', 'lit-hit', 'lit');
     });
     document.querySelectorAll('#ribbon-box .beat-cursor, #ribbon-box .ghost-wrong').forEach(el => el.remove());
     lastLitSlice = null;
@@ -2289,6 +2296,11 @@
       if (!midiFirstHitAt) midiFirstHitAt = performance.now();
       midiHitSet.add(note);
       if (k) { k.classList.remove('midi-wrong'); k.classList.add('midi-hit'); }
+      // Turn the exact pressed notehead GREEN right on the staff!
+      const curKey = snapKey(lastLitSlice.bar, lastLitSlice.off);
+      (sliceToSvgNotes.get(curKey) || []).forEach(it => {
+        if (it.midi === note && matchesStaff(it.staff)) it.el.classList.add('lit-hit');
+      });
       let allHit = true;
       for (const m of midiExpected) { if (!midiHitSet.has(m)) { allHit = false; break; } }
       if (allHit) {
@@ -2674,37 +2686,37 @@
       for (let ld = topLineD + 2; ld <= d; ld += 2) {
         const ly = yTop + (topLineD - ld) * stepY;
         const lLine = document.createElementNS(ns, 'line');
-        lLine.setAttribute('x1', String(cx - 195)); lLine.setAttribute('x2', String(cx + 195));
+        lLine.setAttribute('x1', String(cx - 175)); lLine.setAttribute('x2', String(cx + 175));
         lLine.setAttribute('y1', String(ly)); lLine.setAttribute('y2', String(ly));
-        lLine.setAttribute('stroke', '#DC2626'); lLine.setAttribute('stroke-width', '34');
-        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.6');
+        lLine.setAttribute('stroke', '#DC2626'); lLine.setAttribute('stroke-width', '24');
+        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.5');
         g.appendChild(lLine);
       }
     } else if (d < botLineD - 1) {
       for (let ld = botLineD - 2; ld >= d; ld -= 2) {
         const ly = yTop + (topLineD - ld) * stepY;
         const lLine = document.createElementNS(ns, 'line');
-        lLine.setAttribute('x1', String(cx - 195)); lLine.setAttribute('x2', String(cx + 195));
+        lLine.setAttribute('x1', String(cx - 175)); lLine.setAttribute('x2', String(cx + 175));
         lLine.setAttribute('y1', String(ly)); lLine.setAttribute('y2', String(ly));
-        lLine.setAttribute('stroke', '#DC2626'); lLine.setAttribute('stroke-width', '34');
-        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.6');
+        lLine.setAttribute('stroke', '#DC2626'); lLine.setAttribute('stroke-width', '24');
+        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.5');
         g.appendChild(lLine);
       }
     }
 
-    // Bold, unmistakable horizontal red bar right on the exact staff line/space (with subtle white halo)
-    const halfW = (d % 2 === 0) ? 245 : 195;
+    // Clean, refined horizontal red bar right on the exact staff line/space
+    const halfW = (d % 2 === 0) ? 215 : 175;
     const halo = document.createElementNS(ns, 'line');
     halo.setAttribute('x1', String(cx - halfW)); halo.setAttribute('x2', String(cx + halfW));
     halo.setAttribute('y1', String(y)); halo.setAttribute('y2', String(y));
-    halo.setAttribute('stroke', '#FFFFFF'); halo.setAttribute('stroke-width', '112');
-    halo.setAttribute('stroke-linecap', 'round'); halo.setAttribute('opacity', '0.85');
+    halo.setAttribute('stroke', '#FFFFFF'); halo.setAttribute('stroke-width', '74');
+    halo.setAttribute('stroke-linecap', 'round'); halo.setAttribute('opacity', '0.78');
     g.appendChild(halo);
 
     const mLine = document.createElementNS(ns, 'line');
     mLine.setAttribute('x1', String(cx - halfW)); mLine.setAttribute('x2', String(cx + halfW));
     mLine.setAttribute('y1', String(y)); mLine.setAttribute('y2', String(y));
-    mLine.setAttribute('stroke', '#DC2626'); mLine.setAttribute('stroke-width', '74');
+    mLine.setAttribute('stroke', '#EF4444'); mLine.setAttribute('stroke-width', '46');
     mLine.setAttribute('stroke-linecap', 'round');
     g.appendChild(mLine);
 
@@ -3326,7 +3338,7 @@
           const heldEls = allNotes.filter(n => endToTie.has(n.id));
           const rawNotes = allNotes.filter(n => !endToTie.has(n.id)).map(nEl => {
             const info = verovioTk.getMIDIValuesForElement(nEl.id);
-            return { el: nEl, x: noteAnchorX(nEl), time: info ? info.time : undefined, staff: getNoteStaff(nEl) };
+            return { el: nEl, x: noteAnchorX(nEl), time: info ? info.time : undefined, pitch: info ? info.pitch : undefined, staff: getNoteStaff(nEl) };
           }).filter(it => it.time !== undefined).sort((a, b) => a.x - b.x);
 
           const xCols = [];
@@ -3364,7 +3376,7 @@
             if (!sliceToSvgNotes.has(key)) sliceToSvgNotes.set(key, []);
             col.items.forEach(it => {
               slices.get(key).notes.push(it.el);
-              sliceToSvgNotes.get(key).push({ el: it.el, staff: it.staff });
+              sliceToSvgNotes.get(key).push({ el: it.el, staff: it.staff, midi: it.pitch });
             });
             if (col.held.length) {
               if (!sliceHeld.has(key)) sliceHeld.set(key, []);
