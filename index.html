@@ -38,7 +38,10 @@
   .dock-bar {
     max-width: 1180px; margin: 0 auto;
     display: flex; align-items: center; justify-content: space-between;
-    gap: 6px; flex-wrap: wrap;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .dock-group {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;
   }
   .seg-pill {
     display: inline-flex; background: #F1F5F9; border-radius: 10px; padding: 2px; gap: 2px;
@@ -54,11 +57,11 @@
   }
   .range-dock {
     display: inline-flex; align-items: center; gap: 4px;
-    background: #F1F5F9; border-radius: 10px; padding: 2px 4px 2px 6px;
+    background: #F1F5F9; border-radius: 10px; padding: 2px;
     font-size: 12.5px; font-weight: 700; color: var(--muted);
   }
   .range-dock select {
-    height: 34px; min-width: 48px; text-align: center;
+    height: 34px; min-width: 46px; text-align: center;
     border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 0 4px;
     font-size: 13.5px; font-weight: 800; color: var(--ink); background: #fff; cursor: pointer;
   }
@@ -70,9 +73,10 @@
   }
   .play-main-btn.playing { background: #EF4444; }
   .speed-cycle-btn {
-    border: 1.5px solid var(--border); background: #F8FAFC; color: var(--ink);
-    min-height: 36px; padding: 0 10px; border-radius: 10px;
+    border: none; background: #fff; color: var(--ink);
+    min-height: 34px; padding: 0 10px; border-radius: 8px;
     font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.08);
   }
   .lib-btn {
     border: 1.5px solid var(--border); background: #fff; color: var(--ink);
@@ -342,7 +346,6 @@
   body.practice-plan #range-to,
   body.practice-plan .range-dash,
   body.practice-plan .step-dock { display: none !important; }
-  body.practice-plan .range-dock { background: transparent; padding: 0; }
   body.practice-free #lesson-strip { display: none !important; }
   .ls-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .ls-right .mastery-pill { min-height: 30px; padding: 0 8px; }
@@ -705,51 +708,57 @@
   <!-- SLIM TOP CONTROL BAR -->
   <header class="top-dock">
     <div class="dock-bar">
-      <button class="lib-btn" id="lib-btn" title="Выбрать партитуру"><span class="lib-ico">📚</span><span id="lib-btn-name">Прелюдия № 8</span><span class="lib-chev">▾</span></button>
-
-      <div class="seg-pill">
-        <button class="seg-tab active" id="tab-notes">🎹 Ноты</button>
-        <button class="seg-tab" id="tab-progress">🗺 План</button>
+      <!-- Left: Piece + Section -->
+      <div class="dock-group dock-left">
+        <button class="lib-btn" id="lib-btn" title="Выбрать партитуру"><span class="lib-ico">📚</span><span id="lib-btn-name">Прелюдия № 8</span><span class="lib-chev">▾</span></button>
+        <div class="seg-pill">
+          <button class="seg-tab active" id="tab-notes">🎹 Ноты</button>
+          <button class="seg-tab" id="tab-progress">🗺 План</button>
+        </div>
       </div>
 
-      <div class="seg-pill" id="practice-mode-tabs" title="Режим: идти по плану или свободная игра">
-        <button class="seg-tab active" data-pmode="plan">🎯 По плану</button>
-        <button class="seg-tab" data-pmode="free">🎹 Свободно</button>
-      </div>
+      <!-- Center: Mode + Unified Playback Pill -->
+      <div class="dock-group dock-center">
+        <div class="seg-pill" id="practice-mode-tabs" title="Режим: идти по плану или свободная игра">
+          <button class="seg-tab active" data-pmode="plan">🎯 По плану</button>
+          <button class="seg-tab" data-pmode="free">🎹 Свободно</button>
+        </div>
 
-      <div class="seg-pill" id="staff-tabs" title="Учить вместе или по одному ключу">
-        <button class="seg-tab active" data-staff-filter="both">Оба</button>
-        <button class="seg-tab" data-staff-filter="treble">𝄞</button>
-        <button class="seg-tab" data-staff-filter="bass">𝄢</button>
-      </div>
+        <div class="seg-pill" id="staff-tabs" title="Учить вместе или по одному ключу">
+          <button class="seg-tab active" data-staff-filter="both">Оба</button>
+          <button class="seg-tab" data-staff-filter="treble">𝄞</button>
+          <button class="seg-tab" data-staff-filter="bass">𝄢</button>
+        </div>
 
-      <div class="range-dock" title="Выбранные такты играют по кругу">
-        <select id="range-from" aria-label="С такта"></select>
-        <span class="range-dash">–</span>
-        <select id="range-to" aria-label="По такт"></select>
-        <button class="play-main-btn" id="main-play-btn">▶</button>
-      </div>
-
-      <div id="speed-wrap">
-        <button class="speed-cycle-btn" id="speed-btn" title="Скорость">🚶 80%</button>
-        <div id="speed-pop">
-          <div class="sp-row">
-            <button class="sp-btn" id="speed-minus">−</button>
-            <span id="speed-val">80%</span>
-            <button class="sp-btn" id="speed-plus">+</button>
-          </div>
-          <input type="range" id="speed-slider" min="10" max="100" step="5" value="80">
-          <div class="sp-presets">
-            <button data-sp="20">20%</button><button data-sp="40">40%</button><button data-sp="60">60%</button><button data-sp="100">100%</button>
+        <div class="range-dock" title="Воспроизведение и темп">
+          <select id="range-from" aria-label="С такта"></select>
+          <span class="range-dash">–</span>
+          <select id="range-to" aria-label="По такт"></select>
+          <button class="play-main-btn" id="main-play-btn">▶</button>
+          <div id="speed-wrap">
+            <button class="speed-cycle-btn" id="speed-btn" title="Скорость">🚶 80%</button>
+            <div id="speed-pop">
+              <div class="sp-row">
+                <button class="sp-btn" id="speed-minus">−</button>
+                <span id="speed-val">80%</span>
+                <button class="sp-btn" id="speed-plus">+</button>
+              </div>
+              <input type="range" id="speed-slider" min="10" max="100" step="5" value="80">
+              <div class="sp-presets">
+                <button data-sp="20">20%</button><button data-sp="40">40%</button><button data-sp="60">60%</button><button data-sp="100">100%</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <button class="midi-btn" id="midi-btn" title="Подключить пианино по USB MIDI (режим «Жду тебя»)">🎹 MIDI</button>
+      <!-- Right: MIDI + Settings -->
+      <div class="dock-group dock-right">
+        <button class="midi-btn" id="midi-btn" title="Подключить пианино по USB MIDI (режим «Жду тебя»)">🎹 MIDI</button>
 
-      <div class="gear-wrap">
-        <button class="gear-btn" id="settings-btn" title="Настройки">⚙️</button>
-        <div id="settings-pop">
+        <div class="gear-wrap">
+          <button class="gear-btn" id="settings-btn" title="Настройки">⚙️</button>
+          <div id="settings-pop">
           <div class="set-row">
             <span>🔍 Масштаб <b id="zoom-val">100%</b></span>
             <input type="range" id="zoom-slider" min="70" max="155" value="100">
@@ -802,6 +811,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </header>
