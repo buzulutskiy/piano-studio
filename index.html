@@ -207,12 +207,119 @@
   body.clean-score .score-box g.trill,
   body.clean-score .score-box g.fermata { display: none !important; }
 
+  /* Selected bar range spotlight & frame directly on SVG */
+  #ribbon-box g.measure.range-out { opacity: 0.34; transition: opacity .18s; }
+  #ribbon-box g.measure.range-in { opacity: 1; transition: opacity .18s; }
+  #ribbon-box .range-frame {
+    fill: rgba(37, 99, 235, 0.045);
+    stroke: #3B82F6;
+    stroke-width: 28px;
+    rx: 90px;
+    pointer-events: none;
+  }
+
+  /* Blind-keyboard mode (Stage 2 & Stage 3: hide orange/blue hints, keep live MIDI green/red!) */
+  body.blind-kb .kb-key.active-treble,
+  body.blind-kb .kb-key.active-bass,
+  body.blind-kb .kb-key.active-both,
+  body.blind-kb .kb-key.orn-active,
+  body.blind-kb .kb-key.held-treble,
+  body.blind-kb .kb-key.held-bass {
+    fill: revert !important; stroke: revert !important;
+  }
+  body.blind-kb .kb-bottom-dock { opacity: 0.72; }
+
   /* Staff filter dimming directly on SVG staves */
   body.staff-treble .score-box g.staff.staff-is-bass { opacity: 0.14; }
   body.staff-bass .score-box g.staff.staff-is-treble { opacity: 0.14; }
 
-  body.mode-notes #pedal-studio { display: none; }
-  body.mode-pedal #notes-studio { display: none; }
+  body.mode-notes #pedal-studio, body.mode-notes #progress-studio { display: none; }
+  body.mode-pedal #notes-studio, body.mode-pedal #progress-studio { display: none; }
+  body.mode-progress #notes-studio, body.mode-progress #pedal-studio, body.mode-progress .kb-bottom-dock { display: none; }
+
+  /* ==================== MODE 3: 📊 PROGRESS & GAMIFICATION ==================== */
+  #progress-studio {
+    width: 100%; max-width: 980px; margin: 0 auto; max-height: 100%; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px;
+  }
+  .pr-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 700px) { .pr-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pr-kpi {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 13px 15px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+  }
+  .pr-kpi-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .pr-kpi-val { font-size: 24px; font-weight: 900; margin-top: 4px; color: var(--ink); }
+  .pr-kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .pr-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 15px 18px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+  }
+  .pr-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+  .pr-barmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+  .pr-bar-tile {
+    height: 36px; border-radius: 9px; border: 1.5px solid #E2E8F0; background: #F8FAFC;
+    color: #64748B; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    transition: transform .1s;
+  }
+  .pr-bar-tile:active { transform: scale(0.95); }
+  .pr-bar-tile.st-weak { background: #FEE2E2; border-color: #EF4444; color: #991B1B; }
+  .pr-bar-tile.st-mid { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+  .pr-bar-tile.st-good { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+  .pr-bar-tile.st-exam { background: #FEF9C3; border-color: #EAB308; color: #854D0E; box-shadow: inset 0 0 0 1px #FACC15; }
+  .pr-two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+  @media (max-width: 720px) { .pr-two-col { grid-template-columns: 1fr; } }
+  .pr-weak-list { display: flex; flex-direction: column; gap: 7px; }
+  .pr-weak-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 11px; border-radius: 11px; background: #F8FAFC; border: 1px solid #E2E8F0;
+    font-size: 13px; font-weight: 700;
+  }
+  .pr-go-btn {
+    border: none; background: var(--blue); color: #fff; font-size: 12px; font-weight: 800;
+    padding: 6px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .pr-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 92px; padding-top: 8px; }
+  .pr-day { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+  .pr-day-bar { width: 100%; max-width: 30px; min-height: 6px; border-radius: 6px 6px 3px 3px; background: #E2E8F0; transition: height .2s; }
+  .pr-day-bar.has { background: linear-gradient(180deg, #3B82F6, #2563EB); }
+  .pr-day-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .stage-chip {
+    border: none; border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; white-space: nowrap; background: #EFF6FF; color: #1D4ED8;
+  }
+  .stage-chip.st2 { background: #FEF3C7; color: #92400E; }
+  .stage-chip.st3 { background: #DCFCE7; color: #166534; }
+
+  /* Exam Passed Celebration Modal */
+  #exam-overlay {
+    position: fixed; inset: 0; z-index: 95;
+    background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #exam-overlay.open { display: flex; }
+  .exam-sheet {
+    width: 100%; max-width: 410px; background: #fff; border-radius: 22px;
+    padding: 24px 22px; text-align: center;
+    box-shadow: 0 24px 60px rgba(15,23,42,0.28);
+  }
+  .exam-stars { font-size: 38px; margin-bottom: 6px; }
+  .exam-sheet h2 { margin: 0 0 6px; font-size: 21px; font-weight: 900; }
+  .exam-sheet p { margin: 0 0 16px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .exam-xp {
+    display: inline-block; background: #FEF9C3; color: #854D0E; border: 1.5px solid #FACC15;
+    border-radius: 99px; padding: 4px 13px; font-size: 13px; font-weight: 800; margin-bottom: 16px;
+  }
+  .exam-actions { display: flex; flex-direction: column; gap: 8px; }
+  .exam-primary {
+    border: none; background: #16A34A; color: #fff; min-height: 48px; border-radius: 13px;
+    font-size: 15.5px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #15803D;
+  }
+  .exam-secondary {
+    border: 1.5px solid var(--border); background: #F8FAFC; color: var(--ink);
+    min-height: 42px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
 
   /* ==================== MODE 2: 🦶 PEDAL STUDIO ==================== */
   #pedal-studio {
@@ -370,6 +477,7 @@
       <div class="seg-pill">
         <button class="seg-tab active" id="tab-notes">🎹 Ноты</button>
         <button class="seg-tab" id="tab-pedal">🦶 Педаль</button>
+        <button class="seg-tab" id="tab-progress">📊 Прогресс</button>
       </div>
 
       <div class="seg-pill" id="staff-tabs" title="Учить вместе или по одному ключу">
@@ -440,7 +548,8 @@
           <button class="step-btn step-sec" id="step-prev" title="Предыдущая нота">←</button>
           <button class="step-btn step-sec" id="step-rep" title="Повторить текущую">🔊</button>
           <button class="step-btn step-next" id="step-next">Следующая →</button>
-          <div class="mastery-pill" id="mastery-pill" title="Изученность отрезка (3 чистых прохода без запинки = 100%)">
+          <div class="mastery-pill" id="mastery-pill" title="Изученность отрезка (Э1 Разбор → Э2 По нотам → Э3 Экзамен)">
+            <button class="stage-chip" id="stage-chip" title="Сменить этап тренировки">Э1 Разбор</button>
             <span class="m-pct" id="mastery-pct">0%</span>
             <span class="m-bar"><i id="mastery-fill"></i></span>
             <button class="m-reset" id="mastery-reset" title="Сбросить прогресс отрезка">↺</button>
@@ -490,6 +599,24 @@
         <button class="big-btn" id="ps-prev">← Назад</button>
         <button class="big-btn" id="ps-repeat">🔊 Ещё раз</button>
         <button class="big-btn go" id="ps-next">Дальше →</button>
+      </div>
+    </div>
+    <!-- Mode 3: 📊 PROGRESS & GAMIFICATION -->
+    <div id="progress-studio">
+      <div class="pr-kpi-grid" id="pr-kpis"></div>
+      <div class="pr-card">
+        <h3><span>🗺 Карта пьесы <small style="font-weight:600;color:#64748B" id="pr-piece-name"></small></span><span style="font-size:12px;color:#64748B;font-weight:700">Нажми на такт → тренировать</span></h3>
+        <div class="pr-barmap" id="pr-barmap"></div>
+      </div>
+      <div class="pr-two-col">
+        <div class="pr-card">
+          <h3><span>🎯 Где чаще запинки</span></h3>
+          <div class="pr-weak-list" id="pr-weak-list"></div>
+        </div>
+        <div class="pr-card">
+          <h3><span>📅 Активность за 7 дней</span><span style="font-size:12px;color:#64748B;font-weight:700" id="pr-week-sum"></span></h3>
+          <div class="pr-days" id="pr-days"></div>
+        </div>
       </div>
     </div>
   </main>
@@ -618,6 +745,19 @@
   </footer>
 
   <div id="midi-toast"></div>
+  <!-- EXAM CELEBRATION MODAL -->
+  <div id="exam-overlay">
+    <div class="exam-sheet">
+      <div class="exam-stars">⭐⭐⭐</div>
+      <h2 id="exam-title">Экзамен сдан!</h2>
+      <p id="exam-desc">Отличная игра по нотам без подсказок и запинок!</p>
+      <div class="exam-xp" id="exam-xp">+50 XP · Отрезок освоен 🏆</div>
+      <div class="exam-actions">
+        <button class="exam-primary" id="exam-next-btn">Дальше →</button>
+        <button class="exam-secondary" id="exam-stay-btn">Ещё раз закрепить</button>
+      </div>
+    </div>
+  </div>
   <!-- LIBRARY PICKER -->
   <div id="lib-overlay">
     <div class="lib-sheet">
@@ -651,20 +791,25 @@
     { mult: 1.0, stepMs: 1300, label: '🎹 1×' },
   ];
 
-  let allSaved = { activeId: LIBRARY[0].id, speedIdx: 2, cleanScore: false, zoom: 100, pieces: {} };
+  let allSaved = { activeId: LIBRARY[0].id, speedIdx: 2, cleanScore: false, zoom: 100, pieces: {}, stats: { xp: 0, days: {} } };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) allSaved = { ...allSaved, ...JSON.parse(raw) };
   } catch(e) {}
+  if (!allSaved.stats) allSaved.stats = { xp: 0, days: {} };
+  if (!allSaved.stats.days) allSaved.stats.days = {};
 
   let currentPiece = LIBRARY.find(p => p.id === allSaved.activeId) || LIBRARY[0];
   let DATA = currentPiece;
   const midiToRu = m => (currentPiece.preferSharps ? RU_SHARP : RU_FLAT)[m % 12] + (Math.floor(m / 12) - 1);
 
   function getPieceState(pid) {
-    if (!allSaved.pieces[pid]) allSaved.pieces[pid] = { rangeFrom: 1, rangeTo: Math.min(4, currentPiece.barsCount), mastery: {} };
-    if (!allSaved.pieces[pid].mastery) allSaved.pieces[pid].mastery = {};
-    return allSaved.pieces[pid];
+    if (!allSaved.pieces[pid]) allSaved.pieces[pid] = { rangeFrom: 1, rangeTo: Math.min(4, currentPiece.barsCount), mastery: {}, barExams: {}, barErrors: {} };
+    const ps = allSaved.pieces[pid];
+    if (!ps.mastery) ps.mastery = {};
+    if (!ps.barExams) ps.barExams = {};
+    if (!ps.barErrors) ps.barErrors = {};
+    return ps;
   }
   let saved = getPieceState(currentPiece.id);
 
@@ -971,6 +1116,135 @@
   const masteryPctEl = document.getElementById('mastery-pct');
   const masteryFillEl = document.getElementById('mastery-fill');
   const masteryResetBtn = document.getElementById('mastery-reset');
+  const stageChip = document.getElementById('stage-chip');
+  const examOverlay = document.getElementById('exam-overlay');
+  const examTitleEl = document.getElementById('exam-title');
+  const examDescEl = document.getElementById('exam-desc');
+  const examXpEl = document.getElementById('exam-xp');
+  const examNextBtn = document.getElementById('exam-next-btn');
+  const examStayBtn = document.getElementById('exam-stay-btn');
+  let practiceStage = 1; // 1: Разбор (with KB hints), 2: По нотам (blind KB), 3: Экзамен (blind KB, 0 errors)
+  let loopHadMistake = false;
+  let lastPracticeTs = 0;
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function recordPractice(clean, bar) {
+    const now = Date.now();
+    const dk = todayKey();
+    if (!allSaved.stats.days[dk]) allSaved.stats.days[dk] = { sec: 0, notes: 0 };
+    const day = allSaved.stats.days[dk];
+    day.notes = (day.notes || 0) + 1;
+    if (lastPracticeTs && (now - lastPracticeTs) < 25000) {
+      day.sec = (day.sec || 0) + (now - lastPracticeTs) / 1000;
+    } else {
+      day.sec = (day.sec || 0) + 2;
+    }
+    lastPracticeTs = now;
+    if (clean) {
+      allSaved.stats.xp = (allSaved.stats.xp || 0) + (practiceStage === 3 ? 4 : (practiceStage === 2 ? 3 : 2));
+    } else if (bar) {
+      saved.barErrors[String(bar)] = (saved.barErrors[String(bar)] || 0) + 1;
+    }
+  }
+
+  function setPracticeStage(st, announce = false) {
+    practiceStage = Math.max(1, Math.min(3, st));
+    loopHadMistake = false;
+    document.body.classList.toggle('blind-kb', practiceStage >= 2);
+    if (stageChip) {
+      stageChip.classList.remove('st2', 'st3');
+      if (practiceStage === 1) stageChip.textContent = 'Э1 Разбор';
+      else if (practiceStage === 2) { stageChip.textContent = 'Э2 По нотам'; stageChip.classList.add('st2'); }
+      else { stageChip.textContent = '🏆 Э3 Экзамен'; stageChip.classList.add('st3'); }
+    }
+    if (announce) {
+      if (practiceStage === 1) showMidiToast('🎹 Этап 1: Разбор — подсказки на клавиатуре включены');
+      else if (practiceStage === 2) showMidiToast('🎯 Этап 2: По нотам! Клавиатура скрыта — играй по нотам!', 3400);
+      else showMidiToast('🏆 Этап 3: Экзамен! Пройди отрезок без ошибок и запинок!', 3400);
+    }
+  }
+  if (stageChip) stageChip.addEventListener('click', () => setPracticeStage((practiceStage % 3) + 1, true));
+
+  function applyRangeFrame() {
+    const f = Number(rangeFromEl.value) || 1;
+    const t = Math.max(f, Number(rangeToEl.value) || f);
+    const box = document.getElementById('ribbon-box');
+    if (!box) return;
+    box.querySelectorAll('.range-frame').forEach(el => el.remove());
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    let parentLayer = null;
+    barToMeasureEl.forEach((mEl, barNum) => {
+      const inR = (barNum >= f && barNum <= t);
+      mEl.classList.toggle('range-in', inR);
+      mEl.classList.toggle('range-out', !inR);
+      if (inR) {
+        const b = mEl.getBBox();
+        if (b && b.width > 0) {
+          minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
+          maxX = Math.max(maxX, b.x + b.width); maxY = Math.max(maxY, b.y + b.height);
+          if (!parentLayer) parentLayer = mEl.parentNode;
+        }
+      }
+    });
+    if (parentLayer && isFinite(minX)) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('class', 'range-frame');
+      rect.setAttribute('x', String(minX - 60));
+      rect.setAttribute('y', String(minY - 120));
+      rect.setAttribute('width', String((maxX - minX) + 120));
+      rect.setAttribute('height', String((maxY - minY) + 240));
+      parentLayer.insertBefore(rect, parentLayer.firstChild);
+    }
+  }
+
+  function openExamCelebration(f, t) {
+    const span = (t - f) + 1;
+    const maxB = currentPiece.barsCount || 40;
+    const nextF = Math.min(maxB, t + 1);
+    const nextT = Math.min(maxB, nextF + span - 1);
+    const hasNext = (t < maxB);
+    if (examTitleEl) examTitleEl.textContent = `Такты ${f}–${t} освоены!`;
+    if (examDescEl) examDescEl.textContent = hasNext
+      ? 'Ты прошёл отрезок по нотам без подсказок, ошибок и запинок. Готов к следующему куску?'
+      : 'Потрясающе! Ты дошёл до самого финала пьесы без ошибок!';
+    if (examXpEl) examXpEl.textContent = '+50 XP · Экзамен сдан 🏆';
+    if (examNextBtn) {
+      examNextBtn.style.display = hasNext ? 'block' : 'none';
+      examNextBtn.textContent = nextF === nextT ? `Дальше: такт ${nextF} →` : `Дальше: такты ${nextF}–${nextT} →`;
+      examNextBtn.dataset.nf = String(nextF);
+      examNextBtn.dataset.nt = String(nextT);
+    }
+    if (examOverlay) examOverlay.classList.add('open');
+  }
+  if (examNextBtn) {
+    examNextBtn.addEventListener('click', () => {
+      const nf = Number(examNextBtn.dataset.nf) || 1;
+      const nt = Number(examNextBtn.dataset.nt) || nf;
+      if (examOverlay) examOverlay.classList.remove('open');
+      rangeFromEl.value = String(nf);
+      rangeToEl.value = String(nt);
+      getRange();
+      setPracticeStage(1, false);
+      applyRangeFrame();
+      paintMastery();
+      jumpToBarSilent(nf);
+      showMidiToast(`🚀 Новый отрезок: такты ${nf}–${nt}! Поехали!`);
+    });
+  }
+  if (examStayBtn) {
+    examStayBtn.addEventListener('click', () => {
+      if (examOverlay) examOverlay.classList.remove('open');
+      loopHadMistake = false;
+    });
+  }
+  if (examOverlay) {
+    examOverlay.addEventListener('click', e => { if (e.target === examOverlay) examOverlay.classList.remove('open'); });
+  }
   let midiAccess = null;
   let midiEnabled = false;
   let midiExpected = new Set();
@@ -1068,10 +1342,25 @@
       const rSlices = getRangeSlices();
       const idx = rSlices.findIndex(sl => sl.bar === lastLitSlice.bar && Math.abs(sl.off - lastLitSlice.off) < 0.02);
       if (idx >= 0 && idx === rSlices.length - 1) {
-        // Finished the range loop! Jump smoothly back to start of range
+        // Finished the range loop! Check stage progression
         const first = rSlices[0];
         const pct = paintMastery();
-        showMidiToast(`🔁 Круг пройден! Такты ${f}–${t}: ${pct}% изучено`);
+        const cleanLoop = !loopHadMistake;
+        loopHadMistake = false;
+        if (practiceStage === 1 && pct >= 85) {
+          setPracticeStage(2, true);
+        } else if (practiceStage === 2 && cleanLoop) {
+          setPracticeStage(3, true);
+        } else if (practiceStage === 3 && cleanLoop) {
+          for (let b = f; b <= t; b++) saved.barExams[String(b)] = true;
+          allSaved.stats.xp = (allSaved.stats.xp || 0) + 50;
+          persist();
+          openExamCelebration(f, t);
+        } else if (practiceStage === 3 && !cleanLoop) {
+          showMidiToast(`🏆 Экзамен: были помарки — попробуй ещё круг чисто! (${pct}%)`, 3000);
+        } else {
+          showMidiToast(`🔁 Круг пройден! Такты ${f}–${t}: ${pct}% изучено`);
+        }
         midiPrevAbsQ = null;
         const items = (DATA.timeline[String(first.bar)] || []).filter(e => Math.abs(e.off - first.off) < 0.02 && matchesStaff(e.staff));
         lightSlice(first.bar, first.off, [...new Set(items.filter(x => x.staff === 'treble').map(x => x.midi))], [...new Set(items.filter(x => x.staff === 'bass').map(x => x.midi))], [], false, false);
@@ -1130,11 +1419,14 @@
         if (!midiWrongOnSlice && isFluent) {
           rec.s = Math.min(3, (rec.s || 0) + 1);
           rec.err = false;
+          recordPractice(true, lastLitSlice.bar);
         } else {
           rec.s = Math.max(0, (rec.s || 0) - 1);
           rec.err = true;
+          loopHadMistake = true;
           btnCls = 'midi-warn';
           btnTxt = midiWrongOnSlice ? '⚠ Была ошибка' : '⏱ Запинка';
+          recordPractice(false, lastLitSlice.bar);
         }
         saved.mastery[key] = rec;
         persist();
@@ -1743,6 +2035,7 @@
           scrollRibbonToBar(saved.rangeFrom || 1, false);
         }
         ribbonReady = true;
+        applyRangeFrame();
         paintMastery();
       });
     } catch (e) {
@@ -1820,15 +2113,19 @@
   rangeFromEl.addEventListener('change', () => {
     stopPlayback();
     const [f] = getRange();
+    setPracticeStage(1, false);
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     else jumpToBarSilent(f);
+    applyRangeFrame();
     paintMastery();
   });
   rangeToEl.addEventListener('change', () => {
     stopPlayback();
     const [f, t] = getRange();
+    setPracticeStage(1, false);
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     else scrollRibbonToBar(t, true);
+    applyRangeFrame();
     paintMastery();
   });
 
@@ -1838,18 +2135,167 @@
 
   const tabNotes = document.getElementById('tab-notes');
   const tabPedal = document.getElementById('tab-pedal');
-  tabNotes.addEventListener('click', () => {
+  const tabProgress = document.getElementById('tab-progress');
+
+  function setAppMode(mode) {
     stopPlayback();
-    document.body.classList.add('mode-notes'); document.body.classList.remove('mode-pedal');
-    tabNotes.classList.add('active'); tabPedal.classList.remove('active');
+    document.body.classList.remove('mode-notes', 'mode-pedal', 'mode-progress');
+    document.body.classList.add('mode-' + mode);
+    tabNotes.classList.toggle('active', mode === 'notes');
+    tabPedal.classList.toggle('active', mode === 'pedal');
+    tabProgress.classList.toggle('active', mode === 'progress');
     document.body.classList.toggle('clean-score', cleanScore);
-  });
-  tabPedal.addEventListener('click', () => {
-    stopPlayback();
-    document.body.classList.remove('mode-notes'); document.body.classList.add('mode-pedal');
-    tabPedal.classList.add('active'); tabNotes.classList.remove('active');
-    document.body.classList.toggle('clean-score', cleanScore);
-    loadPedalRange(0);
+    if (mode === 'pedal') loadPedalRange(0);
+    if (mode === 'progress') renderProgressDashboard();
+  }
+  tabNotes.addEventListener('click', () => setAppMode('notes'));
+  tabPedal.addEventListener('click', () => setAppMode('pedal'));
+  tabProgress.addEventListener('click', () => setAppMode('progress'));
+
+  function calcStreakDays() {
+    const days = allSaved.stats.days || {};
+    let streak = 0;
+    const cur = new Date();
+    for (let i = 0; i < 365; i++) {
+      const k = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
+      if (days[k] && (days[k].notes || 0) > 0) streak++;
+      else if (i > 0) break;
+      cur.setDate(cur.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function renderProgressDashboard() {
+    const kpiEl = document.getElementById('pr-kpis');
+    const mapEl = document.getElementById('pr-barmap');
+    const weakEl = document.getElementById('pr-weak-list');
+    const daysEl = document.getElementById('pr-days');
+    const nameEl = document.getElementById('pr-piece-name');
+    const weekSumEl = document.getElementById('pr-week-sum');
+    if (!kpiEl || !mapEl) return;
+
+    const maxB = currentPiece.barsCount || 40;
+    const mMap = saved.mastery || {};
+    const exams = saved.barExams || {};
+    const errs = saved.barErrors || {};
+
+    let totalSlices = 0, sumScore = 0, examBars = 0;
+    const barStats = [];
+    for (let b = 1; b <= maxB; b++) {
+      const evs = DATA.timeline[String(b)] || [];
+      const keys = [...new Set(evs.map(e => snapKey(b, e.off)))];
+      let bSum = 0, hasErr = false, touched = false;
+      keys.forEach(k => {
+        const rec = mMap[k];
+        if (rec) {
+          touched = true;
+          bSum += Math.min(3, Number(rec.s) || 0);
+          if (rec.err) hasErr = true;
+        }
+      });
+      totalSlices += keys.length;
+      sumScore += bSum;
+      if (exams[String(b)]) examBars++;
+      const bPct = keys.length ? Math.round((bSum / (keys.length * 3)) * 100) : 0;
+      barStats.push({ bar: b, pct: bPct, hasErr, touched, exam: !!exams[String(b)], errCnt: errs[String(b)] || 0 });
+    }
+
+    const piecePct = totalSlices ? Math.round((sumScore / (totalSlices * 3)) * 100) : 0;
+    const xp = allSaved.stats.xp || 0;
+    const lvl = Math.floor(xp / 150) + 1;
+    const ranks = ['Новичок', 'Ученик', 'Исполнитель', 'Пианист', 'Мастер', 'Виртуоз'];
+    const rankName = ranks[Math.min(ranks.length - 1, lvl - 1)];
+    const streak = calcStreakDays();
+    const today = (allSaved.stats.days && allSaved.stats.days[todayKey()]) || { sec: 0, notes: 0 };
+    const todayMin = Math.round((today.sec || 0) / 60);
+
+    kpiEl.innerHTML = `
+      <div class="pr-kpi">
+        <div class="pr-kpi-lbl">🏆 Изучено</div>
+        <div class="pr-kpi-val">${piecePct}%</div>
+        <div class="pr-kpi-sub">Экзамен: ${examBars} / ${maxB} тактов</div>
+      </div>
+      <div class="pr-kpi">
+        <div class="pr-kpi-lbl">🔥 Серия</div>
+        <div class="pr-kpi-val">${streak} дн.</div>
+        <div class="pr-kpi-sub">Играй по чуть-чуть каждый день</div>
+      </div>
+      <div class="pr-kpi">
+        <div class="pr-kpi-lbl">⏱ Сегодня</div>
+        <div class="pr-kpi-val">${todayMin} мин</div>
+        <div class="pr-kpi-sub">${today.notes || 0} нот сыграно</div>
+      </div>
+      <div class="pr-kpi">
+        <div class="pr-kpi-lbl">⚡ Уровень ${lvl}</div>
+        <div class="pr-kpi-val">${xp} XP</div>
+        <div class="pr-kpi-sub">${rankName}</div>
+      </div>
+    `;
+
+    if (nameEl) nameEl.textContent = '· ' + currentPiece.title;
+    mapEl.innerHTML = barStats.map(bs => {
+      let cls = '';
+      if (bs.exam) cls = ' st-exam';
+      else if (bs.pct >= 80) cls = ' st-good';
+      else if (bs.hasErr && bs.pct < 50) cls = ' st-weak';
+      else if (bs.touched) cls = ' st-mid';
+      return `<button class="pr-bar-tile${cls}" data-train-bar="${bs.bar}" title="Такт ${bs.bar} · ${bs.pct}%">${bs.exam ? '⭐' : ''}${bs.bar}</button>`;
+    }).join('');
+
+    const weakBars = barStats
+      .filter(bs => bs.errCnt > 0 || (bs.hasErr && bs.pct < 80))
+      .sort((a, b2) => (b2.errCnt - a.errCnt) || (a.pct - b2.pct))
+      .slice(0, 5);
+    if (weakEl) {
+      if (!weakBars.length) {
+        weakEl.innerHTML = '<div style="font-size:13px;color:#64748B;padding:8px 0">Пока нет проблемных мест — подключи 🎹 MIDI и поиграй выбранный отрезок, здесь появятся такты с запинками!</div>';
+      } else {
+        weakEl.innerHTML = weakBars.map(bs => `
+          <div class="pr-weak-row">
+            <span>Такт ${bs.bar} · <small style="color:#DC2626">${bs.errCnt} запинок</small> · <small style="color:#64748B">${bs.pct}%</small></span>
+            <button class="pr-go-btn" data-train-bar="${bs.bar}">Потренировать →</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    if (daysEl) {
+      const wd = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      const days = allSaved.stats.days || {};
+      const last7 = [];
+      let maxMin = 5, sumMin = 0;
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const m = Math.round(((days[k] && days[k].sec) || 0) / 60);
+        sumMin += m;
+        if (m > maxMin) maxMin = m;
+        last7.push({ lbl: wd[d.getDay()], min: m });
+      }
+      if (weekSumEl) weekSumEl.textContent = sumMin + ' мин за неделю';
+      daysEl.innerHTML = last7.map(d => {
+        const h = d.min > 0 ? Math.max(14, Math.round((d.min / maxMin) * 68)) : 6;
+        return `<div class="pr-day"><div class="pr-day-bar${d.min > 0 ? ' has' : ''}" style="height:${h}px" title="${d.min} мин"></div><span class="pr-day-lbl">${d.lbl}</span></div>`;
+      }).join('');
+    }
+  }
+
+  document.getElementById('progress-studio').addEventListener('click', e => {
+    const btn = e.target.closest('[data-train-bar]');
+    if (!btn) return;
+    const b = Number(btn.dataset.trainBar);
+    const maxB = currentPiece.barsCount || 40;
+    const t = Math.min(maxB, b + 1);
+    rangeFromEl.value = String(b);
+    rangeToEl.value = String(t);
+    getRange();
+    setPracticeStage(1, false);
+    setAppMode('notes');
+    applyRangeFrame();
+    paintMastery();
+    jumpToBarSilent(b);
+    showMidiToast(`🎯 Тренируем такты ${b}–${t}!`);
   });
 
   document.querySelectorAll('#staff-tabs [data-staff-filter]').forEach(btn => {
