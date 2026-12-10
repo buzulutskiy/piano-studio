@@ -648,11 +648,11 @@
 
   /* Interactive Musical Symbol Glossary Popover */
   .sym-hit {
-    fill: transparent; stroke: transparent; stroke-width: 24;
-    cursor: pointer; pointer-events: all; transition: fill .14s, stroke .14s;
+    fill: transparent !important; stroke: none !important; stroke-width: 0 !important;
+    cursor: pointer; pointer-events: all; transition: fill .14s;
   }
-  .sym-hit:hover { fill: rgba(37, 99, 235, 0.11); stroke: rgba(37, 99, 235, 0.35); }
-  .sym-hit.sym-active { fill: rgba(37, 99, 235, 0.18); stroke: #2563EB; stroke-width: 30; }
+  .sym-hit:hover { fill: rgba(37, 99, 235, 0.09) !important; stroke: none !important; }
+  .sym-hit.sym-active { fill: rgba(37, 99, 235, 0.15) !important; stroke: none !important; }
   #sym-pop {
     position: fixed; left: 50%; bottom: 18px;
     transform: translateX(-50%) translateY(14px);
