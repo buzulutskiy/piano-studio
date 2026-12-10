@@ -1213,7 +1213,9 @@
     const d = sp.oct * 7 + (STEP_TO_IDX[sp.step] || 0);
     // On both Treble and Bass staves, all staff & ledger lines have even diatonic index d.
     const lineAboveD = (d % 2 === 0) ? (d + 2) : (d + 1);
+    const stepsDown = lineAboveD - d;
     const lineName = diatonicToName(lineAboveD);
+    const stepLabel = stepsDown === 1 ? 'на 1 вниз ↓' : `на ${stepsDown} вниз ↓`;
 
     let accHint = '';
     if (sp.alter === -2) accHint = ' · <b>𝄫</b> (2 шага влево, белая!)';
@@ -1223,7 +1225,7 @@
     else if (sp.alter === 1) accHint = ' · <b>#</b> (чёрная вправо)';
     else if (isNaturalCancel) accHint = ' · <b>♮</b> (бекар, белая!)';
 
-    return `<span class="hint-chip ${cls}">${clef} линейка выше: <b>${lineName}</b> <span class="hint-dir">вниз ↓</span>${accHint}</span>`;
+    return `<span class="hint-chip ${cls}">${clef} линейка выше: <b>${lineName}</b> <span class="hint-dir">${stepLabel}</span>${accHint}</span>`;
   }
 
   function renderLandmarkHint(items, showAnswer = false) {
