@@ -1615,6 +1615,8 @@
   let midiAdvancing = false;
   let midiWrongOnSlice = false;
   let midiSliceShownAt = 0;
+  let midiFirstHitAt = 0;
+  let midiPrevExpected = new Set();
   let midiPrevAbsQ = null;
   let midiToastTimer = null;
 
@@ -1698,12 +1700,14 @@
   }
 
   function syncMidiTarget(bar, offVal, keepFlow = false) {
+    midiPrevExpected = new Set(midiExpected);
     const items = (DATA.timeline[String(bar)] || []).filter(e => Math.abs(e.off - offVal) < 0.02 && matchesStaff(e.staff));
     midiExpected = new Set(items.map(x => x.midi));
     midiHitSet = new Set();
     midiWrongOnSlice = false;
     midiAdvancing = false;
     midiSliceShownAt = performance.now();
+    midiFirstHitAt = 0;
     if (!keepFlow) midiPrevAbsQ = null;
   }
 
@@ -1767,19 +1771,20 @@
 
     const k = document.querySelector(`.kb-key[data-midi="${note}"]`);
     if (midiExpected.has(note)) {
+      if (!midiFirstHitAt) midiFirstHitAt = performance.now();
       midiHitSet.add(note);
       if (k) { k.classList.remove('midi-wrong'); k.classList.add('midi-hit'); }
       let allHit = true;
       for (const m of midiExpected) { if (!midiHitSet.has(m)) { allHit = false; break; } }
       if (allHit) {
         midiAdvancing = true;
-        const dtMs = performance.now() - midiSliceShownAt;
+        // Measure transition speed from the FIRST note of the chord/roll so expressive arpeggio rolls are never penalized!
+        const dtMs = (midiFirstHitAt || performance.now()) - midiSliceShownAt;
         const curAbsQ = calcAbsQ(lastLitSlice.bar, lastLitSlice.off);
         let isFluent = true;
         if (midiPrevAbsQ !== null && curAbsQ > midiPrevAbsQ) {
           const expectedMs = Math.max(0.25, curAbsQ - midiPrevAbsQ) * getQuarterSec() * 1000;
-          const chordGrace = Math.max(0, midiExpected.size - 1) * 140;
-          const limitMs = expectedMs * 1.6 + 450 + chordGrace;
+          const limitMs = expectedMs * 1.75 + 550;
           isFluent = (dtMs <= limitMs);
         }
         const key = snapKey(lastLitSlice.bar, lastLitSlice.off);
@@ -1814,9 +1819,11 @@
           }
           midiAdvancing = false;
           advanceMidiSlice();
-        }, 155);
+        }, 95);
       }
     } else {
+      // Ignore brief overlap/bounce (< 280ms) from the previous chord when rolling smoothly
+      if (midiPrevExpected.has(note) && (performance.now() - midiSliceShownAt) < 280) return;
       midiWrongOnSlice = true;
       if (k) k.classList.add('midi-wrong');
       if (stepNextBtn && midiExpected.size) {
