@@ -127,6 +127,56 @@
     padding: 6px 24px;
     scrollbar-width: thin;
   }
+  #ribbon-stage {
+    position: relative;
+    display: inline-block;
+    min-width: 100%;
+    padding-top: 84px;
+  }
+  #lookahead-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 82px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .la-col {
+    position: absolute;
+    bottom: 2px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: opacity .12s;
+  }
+  .la-col.step-1 { opacity: 1; }
+  .la-col.step-2 { opacity: 0.88; }
+  .la-col.step-3 { opacity: 0.72; }
+  .la-col::after {
+    content: '';
+    width: 2px;
+    height: 6px;
+    border-radius: 2px;
+    background: #94A3B8;
+    margin-top: 1px;
+  }
+  .la-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    padding: 2px 5px;
+    border-radius: 6px;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.08);
+  }
+  .la-col.compact { gap: 1px; }
+  .la-col.compact .la-badge { font-size: 9px; padding: 1px 4px; line-height: 1.05; }
+  .la-badge.tr { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+  .la-badge.bs { background: #DBEAFE; color: #1E40AF; border: 1px solid #60A5FA; }
+  .la-badge.both { background: #EDE9FE; color: #5B21B6; border: 1px solid #8B5CF6; }
   #ribbon-box {
     display: inline-block; min-width: 100%;
   }
@@ -336,6 +386,10 @@
             <input type="range" id="zoom-slider" min="70" max="155" value="100">
           </div>
           <div class="set-row">
+            <span>👀 Подсказка +3 ноты</span>
+            <input type="checkbox" id="chk-lookahead" checked>
+          </div>
+          <div class="set-row">
             <span>🧪 Упростить ноты</span>
             <input type="checkbox" id="chk-clean">
           </div>
@@ -358,8 +412,11 @@
     <div id="notes-studio">
       <div class="ribbon-card">
         <div id="ribbon-scroller">
-          <div class="score-box" id="ribbon-box">
-            <div class="score-loading">Загрузка нотной ленты…</div>
+          <div id="ribbon-stage">
+            <div id="lookahead-layer"></div>
+            <div class="score-box" id="ribbon-box">
+              <div class="score-loading">Загрузка нотной ленты…</div>
+            </div>
           </div>
         </div>
       </div>
@@ -589,7 +646,9 @@
   let speedPct = Number(allSaved.speedPct) || Math.round(SPEED_PRESETS[speedIdx].mult * 100);
   speedPct = Math.max(10, Math.min(100, speedPct));
   let cleanScore = !!allSaved.cleanScore;
+  let showLookahead = allSaved.showLookahead !== false;
   let zoomPct = Number(allSaved.zoom || 100);
+  let lastLitSlice = null;
   let isPlaying = false;
   let audioCtx = null;
   let activeTimers = [];
@@ -608,6 +667,7 @@
       allSaved.speedIdx = speedIdx;
       allSaved.speedPct = speedPct;
       allSaved.cleanScore = cleanScore;
+      allSaved.showLookahead = showLookahead;
       allSaved.zoom = zoomPct;
       allSaved.pieces[currentPiece.id] = saved;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(allSaved));
@@ -619,6 +679,9 @@
   const mainPlayBtn = document.getElementById('main-play-btn');
   const speedBtn = document.getElementById('speed-btn');
   const chkClean = document.getElementById('chk-clean');
+  const chkLookahead = document.getElementById('chk-lookahead');
+  const lookaheadLayer = document.getElementById('lookahead-layer');
+  const ribbonStage = document.getElementById('ribbon-stage');
   const zoomSlider = document.getElementById('zoom-slider');
   const zoomVal = document.getElementById('zoom-val');
   const ribbonScroller = document.getElementById('ribbon-scroller');
@@ -627,6 +690,7 @@
     const baseH = 245;
     document.documentElement.style.setProperty('--score-h', Math.round(baseH * (zoomPct / 100)) + 'px');
     zoomVal.textContent = zoomPct + '%';
+    if (lastLitSlice) renderLookahead(lastLitSlice.bar, lastLitSlice.off);
   }
   zoomSlider.value = zoomPct;
   applyZoom();
@@ -660,6 +724,7 @@
   }
   refreshSpeedUi();
   chkClean.checked = cleanScore;
+  chkLookahead.checked = showLookahead;
   document.body.classList.toggle('clean-score', cleanScore);
 
   function matchesStaff(stf) { return staffFilter === 'both' || staffFilter === stf; }
@@ -779,6 +844,72 @@
     document.querySelectorAll('.score-box g.note.lit-treble, .score-box g.note.lit-bass, .score-box .note-hit.lit').forEach(el => {
       el.classList.remove('lit-treble', 'lit-bass', 'lit');
     });
+    if (lookaheadLayer) lookaheadLayer.innerHTML = '';
+    lastLitSlice = null;
+  }
+
+  function getNextSlices(curBar, curOff, count = 3) {
+    const res = [];
+    const maxB = currentPiece.barsCount || 40;
+    for (let b = curBar; b <= maxB && res.length < count; b++) {
+      const evs = (DATA.timeline[String(b)] || []).filter(e => matchesStaff(e.staff));
+      if (!evs.length) continue;
+      const byKey = new Map();
+      evs.forEach(e => {
+        const k = snapKey(b, e.off);
+        if (!byKey.has(k)) byKey.set(k, { bar: b, off: e.off, key: k, items: [] });
+        byKey.get(k).items.push(e);
+      });
+      const sorted = [...byKey.values()].sort((a, b2) => a.off - b2.off);
+      for (const sl of sorted) {
+        if (b === curBar && sl.off <= curOff + 0.015) continue;
+        res.push(sl);
+        if (res.length >= count) break;
+      }
+    }
+    return res;
+  }
+
+  function renderLookahead(curBar, curOff) {
+    if (!lookaheadLayer || !ribbonStage) return;
+    lookaheadLayer.innerHTML = '';
+    if (!showLookahead || document.body.classList.contains('mode-pedal')) return;
+    const nextSlices = getNextSlices(curBar, curOff, 3);
+    if (!nextSlices.length) return;
+    const stageRect = ribbonStage.getBoundingClientRect();
+    let minNextX = -Infinity;
+    nextSlices.forEach((sl, idx) => {
+      let anchor = document.querySelector(`#ribbon-box .note-hit[data-slice="${sl.key}"]`);
+      if (!anchor) {
+        const svgNotes = sliceToSvgNotes.get(sl.key);
+        if (svgNotes && svgNotes.length) anchor = svgNotes[0].el;
+      }
+      if (!anchor) return;
+      const r = anchor.getBoundingClientRect();
+      if (!r || r.width <= 0) return;
+      let x = (r.left + r.width / 2) - stageRect.left;
+      if (x < minNextX) x = minNextX;
+      minNextX = x + 46;
+
+      const trSet = new Set(sl.items.filter(i => i.staff === 'treble').map(i => i.midi));
+      const bsSet = new Set(sl.items.filter(i => i.staff === 'bass').map(i => i.midi));
+      const midis = [...new Set(sl.items.map(i => i.midi))].sort((a, b2) => b2 - a);
+
+      const col = document.createElement('div');
+      col.className = `la-col step-${idx + 1}` + (midis.length > 4 ? ' compact' : '');
+      col.style.left = `${Math.round(x)}px`;
+      col.title = `Такт ${sl.bar}`;
+      col.innerHTML = midis.map(m => {
+        const cls = (trSet.has(m) && bsSet.has(m)) ? 'both' : (trSet.has(m) ? 'tr' : 'bs');
+        return `<span class="la-badge ${cls}">${midiToRu(m)}</span>`;
+      }).join('');
+      col.addEventListener('click', e => {
+        e.stopPropagation();
+        if (isPlaying && document.body.classList.contains('mode-notes')) playNotesRangeLoop(sl.bar, sl.off);
+        else playSlice(sl.bar, sl.off);
+      });
+      lookaheadLayer.appendChild(col);
+    });
   }
 
   function lightSlice(bar, offVal, trebleMidis, bassMidis, ornMidis = [], autoScroll = false, inPedal = false) {
@@ -818,6 +949,8 @@
         }
       });
       document.querySelectorAll(`#ribbon-box .note-hit[data-slice="${key}"]`).forEach(el => el.classList.add('lit'));
+      lastLitSlice = { bar, off: offVal };
+      renderLookahead(bar, offVal);
       if (autoScroll) scrollRibbonToBar(bar, true);
     }
   }
@@ -1406,6 +1539,12 @@
 
   const setPop = document.getElementById('settings-pop');
   document.getElementById('settings-btn').addEventListener('click', e => { e.stopPropagation(); setPop.classList.toggle('open'); });
+  chkLookahead.addEventListener('change', () => {
+    showLookahead = chkLookahead.checked;
+    persist();
+    if (lastLitSlice) renderLookahead(lastLitSlice.bar, lastLitSlice.off);
+    else if (lookaheadLayer) lookaheadLayer.innerHTML = '';
+  });
   chkClean.addEventListener('change', () => {
     cleanScore = chkClean.checked;
     document.body.classList.toggle('clean-score', cleanScore);
