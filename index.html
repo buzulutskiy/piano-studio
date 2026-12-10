@@ -2384,20 +2384,25 @@
       return;
     }
     try {
-      // On manual click, always request fresh MIDIAccess so Chrome re-scans USB devices
       if (!silent || !midiAccess) {
-        midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+        midiAccess = await navigator.requestMIDIAccess();
         midiAccess.onstatechange = () => { if (midiEnabled) refreshMidiInputs(true); };
       }
-      midiEnabled = true;
-      allSaved.autoMidi = true;
-      persist(true);
-      refreshMidiInputs(!silent);
-      if (!lastLitSlice) stepSlice(0, true);
-      else syncMidiTarget(lastLitSlice.bar, lastLitSlice.off);
     } catch (e) {
-      if (!silent) showMidiToast('Нет доступа к MIDI: ' + (e.message || 'разрешите доступ в браузере'), 3500);
+      if (!silent) {
+        const msg = (e && (e.name === 'SecurityError' || e.name === 'NotAllowedError'))
+          ? 'Браузер заблокировал MIDI: нажми на иконку настроек слева от адреса сайта → Разрешения → MIDI → Разрешить'
+          : ('Нет доступа к MIDI: ' + (e.message || 'разрешите доступ в браузере'));
+        showMidiToast(msg, 6000);
+      }
+      return;
     }
+    midiEnabled = true;
+    allSaved.autoMidi = true;
+    persist(true);
+    refreshMidiInputs(!silent);
+    if (!lastLitSlice) stepSlice(0, true);
+    else syncMidiTarget(lastLitSlice.bar, lastLitSlice.off);
   }
 
   async function toggleMidi() {
@@ -3248,7 +3253,11 @@
         applyRangeFrame();
         paintMastery();
         if (allSaved.autoMidi && !midiEnabled && navigator.requestMIDIAccess) {
-          connectMidi(true);
+          if (navigator.permissions && navigator.permissions.query) {
+            navigator.permissions.query({ name: 'midi' }).then(p => {
+              if (p.state === 'granted') connectMidi(true);
+            }).catch(() => {});
+          }
         }
       });
     } catch (e) {
