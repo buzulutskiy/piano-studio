@@ -2632,23 +2632,36 @@
     const linePaths = [...staffEl.children].filter(c => c.tagName && c.tagName.toLowerCase() === 'path');
     if (linePaths.length < 5) return;
 
-    const parseY = p => {
-      const m = (p.getAttribute('d') || '').match(/M[\d.-]+\s+([\d.-]+)/);
-      return m ? parseFloat(m[1]) : NaN;
-    };
-    const yTop = parseY(linePaths[0]);
-    const yBot = parseY(linePaths[4]);
-    if (!isFinite(yTop) || !isFinite(yBot)) return;
+    // Measure actual rendered Y of all 5 staff lines directly from getBBox()
+    const lineYs = linePaths.slice(0, 5).map(p => {
+      const b = p.getBBox();
+      return b.y + b.height / 2;
+    }).filter(v => isFinite(v)).sort((a, b) => a - b);
+    if (lineYs.length < 5) return;
+    const yTop = lineYs[0];
+    const yBot = lineYs[4];
     const stepY = (yBot - yTop) / 8;
 
-    const sp = getNoteSpellInfo(midi, null);
+    // Spell white keys naturally on their own white-key line/space (e.g. B stays on B, not Cb)
+    const pc = midi % 12;
+    const natOct = Math.floor(midi / 12) - 1;
+    const sp = (pc === 11) ? { step: 'B', alter: 0, oct: natOct } : getNoteSpellInfo(midi, null);
     const d = sp.oct * 7 + (STEP_TO_IDX[sp.step] || 0);
     const topLineD = (targetStaff === 'bass') ? 26 : 38; // A3 or F5
     const botLineD = topLineD - 8;                       // G2 or E4
     const y = yTop + (topLineD - d) * stepY;
 
-    const hb = hit.getBBox();
-    const cx = hb.x + hb.width / 2;
+    // Center X directly on the active slice's noteheads
+    let cx = hit.getBBox().x + hit.getBBox().width / 2;
+    const svgNotes = (sliceToSvgNotes.get(key) || []).filter(it => it.staff === targetStaff);
+    if (svgNotes.length) {
+      const xs = svgNotes.map(it => {
+        const nh = it.el.querySelector('.notehead') || it.el;
+        const b = nh.getBBox();
+        return b.x + b.width / 2;
+      });
+      cx = xs.reduce((a, b) => a + b, 0) / xs.length;
+    }
     const ns = 'http://www.w3.org/2000/svg';
 
     clearWrongGhostNote(midi);
@@ -2661,30 +2674,37 @@
       for (let ld = topLineD + 2; ld <= d; ld += 2) {
         const ly = yTop + (topLineD - ld) * stepY;
         const lLine = document.createElementNS(ns, 'line');
-        lLine.setAttribute('x1', String(cx - 170)); lLine.setAttribute('x2', String(cx + 170));
+        lLine.setAttribute('x1', String(cx - 195)); lLine.setAttribute('x2', String(cx + 195));
         lLine.setAttribute('y1', String(ly)); lLine.setAttribute('y2', String(ly));
-        lLine.setAttribute('stroke', '#EF4444'); lLine.setAttribute('stroke-width', '20');
-        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.45');
+        lLine.setAttribute('stroke', '#DC2626'); lLine.setAttribute('stroke-width', '34');
+        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.6');
         g.appendChild(lLine);
       }
     } else if (d < botLineD - 1) {
       for (let ld = botLineD - 2; ld >= d; ld -= 2) {
         const ly = yTop + (topLineD - ld) * stepY;
         const lLine = document.createElementNS(ns, 'line');
-        lLine.setAttribute('x1', String(cx - 170)); lLine.setAttribute('x2', String(cx + 170));
+        lLine.setAttribute('x1', String(cx - 195)); lLine.setAttribute('x2', String(cx + 195));
         lLine.setAttribute('y1', String(ly)); lLine.setAttribute('y2', String(ly));
-        lLine.setAttribute('stroke', '#EF4444'); lLine.setAttribute('stroke-width', '20');
-        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.45');
+        lLine.setAttribute('stroke', '#DC2626'); lLine.setAttribute('stroke-width', '34');
+        lLine.setAttribute('stroke-linecap', 'round'); lLine.setAttribute('opacity', '0.6');
         g.appendChild(lLine);
       }
     }
 
-    // Clean horizontal red line right at the pressed note's exact height (no bulky circle!)
-    const halfW = (d % 2 === 0) ? 210 : 165;
+    // Bold, unmistakable horizontal red bar right on the exact staff line/space (with subtle white halo)
+    const halfW = (d % 2 === 0) ? 245 : 195;
+    const halo = document.createElementNS(ns, 'line');
+    halo.setAttribute('x1', String(cx - halfW)); halo.setAttribute('x2', String(cx + halfW));
+    halo.setAttribute('y1', String(y)); halo.setAttribute('y2', String(y));
+    halo.setAttribute('stroke', '#FFFFFF'); halo.setAttribute('stroke-width', '112');
+    halo.setAttribute('stroke-linecap', 'round'); halo.setAttribute('opacity', '0.85');
+    g.appendChild(halo);
+
     const mLine = document.createElementNS(ns, 'line');
     mLine.setAttribute('x1', String(cx - halfW)); mLine.setAttribute('x2', String(cx + halfW));
     mLine.setAttribute('y1', String(y)); mLine.setAttribute('y2', String(y));
-    mLine.setAttribute('stroke', '#EF4444'); mLine.setAttribute('stroke-width', '38');
+    mLine.setAttribute('stroke', '#DC2626'); mLine.setAttribute('stroke-width', '74');
     mLine.setAttribute('stroke-linecap', 'round');
     g.appendChild(mLine);
 
