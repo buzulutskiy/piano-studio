@@ -520,6 +520,10 @@
   .ps-tip {
     background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px;
     padding: 9px 13px; font-size: 13.5px; color: #78350F; margin-bottom: 10px;
+    transition: background .18s, border-color .18s;
+  }
+  .ps-tip.err {
+    background: #FEF2F2; border-color: #EF4444; color: #991B1B; font-weight: 700;
   }
   .ps-btns { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; }
   .big-btn {
@@ -1972,6 +1976,31 @@
   let midiSustainSeen = false;
   let pedalHandsHit = new Set();
   let pedalMidiAdvancing = false;
+  let pedalEnteredDown = false;
+  let pedalEarlyLiftTimer = null;
+  let pedalNodTimer = null;
+
+  function clearPedalTimers() {
+    if (pedalEarlyLiftTimer) { clearTimeout(pedalEarlyLiftTimer); pedalEarlyLiftTimer = null; }
+    if (pedalNodTimer) { clearTimeout(pedalNodTimer); pedalNodTimer = null; }
+  }
+
+  function rollbackPedalStep(reasonMsg, targetIdx) {
+    clearPedalTimers();
+    pedalMidiAdvancing = true;
+    const tipEl = document.getElementById('ps-tip');
+    if (tipEl) {
+      tipEl.classList.add('err');
+      tipEl.innerHTML = '↩ ' + reasonMsg;
+    }
+    showMidiToast('↩ ' + reasonMsg, 2600);
+    setTimeout(() => {
+      if (tipEl) tipEl.classList.remove('err');
+      pedalMidiAdvancing = false;
+      const backIdx = Math.max(0, targetIdx);
+      renderPedalStep(backIdx, false);
+    }, 950);
+  }
   let midiToastTimer = null;
 
   function showMidiToast(msg, ms = 2600) {
@@ -2134,12 +2163,44 @@
     }
   }
 
-  function checkPedalMidiAdvance() {
+  function checkPedalMidiAdvance(fromPedalEvent = false) {
     if (!midiEnabled || pedalMidiAdvancing || !pedalSteps.length) return;
     const st = pedalSteps[pedalStepIdx];
     if (!st) return;
+
+    const isChangeAttack = (st.handsState === 'press' && st.footState === 'up' && pedalStepIdx > 0 && pedalSteps[pedalStepIdx - 1].footState === 'down');
+    const isHoldPedalStep = (st.handsState === 'press' && st.footState === 'down');
+
+    // Rule 1: On a "Держим" step, lifting the pedal early rolls back!
+    if (isHoldPedalStep && midiSustainSeen && !midiSustainDown) {
+      rollbackPedalStep('Рано отпустил педаль ⬆ — держи её нажатой! Давай ещё раз.', Math.max(0, pedalStepIdx - 1));
+      return;
+    }
+
+    // Rule 2: On a syncopated change ("Противоход"), lifting foot BEFORE pressing the chord creates a gap ("дырка")!
+    if (isChangeAttack && fromPedalEvent && pedalEnteredDown && !midiSustainDown && pedalHandsHit.size === 0) {
+      clearTimeout(pedalEarlyLiftTimer);
+      pedalEarlyLiftTimer = setTimeout(() => {
+        if (!pedalMidiAdvancing && pedalHandsHit.size === 0 && !midiSustainDown) {
+          rollbackPedalStep('Рано поднял ногу (дырка в звуке)! Сначала нажми аккорд — потом кивок ⬆. Ещё раз!', Math.max(0, pedalStepIdx - 1));
+        }
+      }, 260);
+    }
+    if (pedalHandsHit.size > 0 && pedalEarlyLiftTimer) {
+      clearTimeout(pedalEarlyLiftTimer); pedalEarlyLiftTimer = null;
+    }
+
     const handsOk = (st.handsState === 'hold') || st.midis.every(m => pedalHandsHit.has(m));
     const footOk = (st.footState === 'down') ? midiSustainDown : !midiSustainDown;
+
+    // Rule 3: On "Противоход", if hands pressed the chord but foot stayed DOWN too long (> 950ms) -> forgot the nod ("грязь")!
+    if (isChangeAttack && handsOk && midiSustainDown && !pedalNodTimer) {
+      pedalNodTimer = setTimeout(() => {
+        if (!pedalMidiAdvancing && midiSustainDown) {
+          rollbackPedalStep('Не было кивка ⬆ — старый звук смешался с новым! Откатываемся, попробуй ещё раз.', Math.max(0, pedalStepIdx - 1));
+        }
+      }, 950);
+    }
 
     const hChk = document.getElementById('ps-hands-chk');
     const fChk = document.getElementById('ps-foot-chk');
@@ -2149,10 +2210,11 @@
     }
     if (fChk) {
       fChk.className = 'ps-chk' + (footOk ? ' ok' : '');
-      fChk.textContent = footOk ? '✓ Точно!' : (st.footState === 'down' ? 'Опусти педаль ⬇' : 'Подними педаль ⬆');
+      fChk.textContent = footOk ? '✓ Точно!' : (st.footState === 'down' ? 'Опусти педаль ⬇' : 'Кивок вверх ⬆!');
     }
 
     if (handsOk && footOk) {
+      clearPedalTimers();
       pedalMidiAdvancing = true;
       const nextBtn = document.getElementById('ps-next');
       if (nextBtn) nextBtn.textContent = '✓ Отлично!';
@@ -2160,7 +2222,7 @@
         if (nextBtn) nextBtn.textContent = 'Дальше →';
         pedalMidiAdvancing = false;
         renderPedalStep(pedalStepIdx + 1, false);
-      }, 180);
+      }, 160);
     }
   }
 
@@ -2175,7 +2237,7 @@
       midiSustainSeen = true;
       midiSustainDown = (vel >= 64);
       updatePedalLiveUi();
-      if (document.body.classList.contains('mode-pedal')) checkPedalMidiAdvance();
+      if (document.body.classList.contains('mode-pedal')) checkPedalMidiAdvance(true);
       return;
     }
 
@@ -2928,8 +2990,12 @@
     document.getElementById('ps-hands-box').className = 'ps-box ' + (st.handsState === 'press' ? 'hands-press' : 'hands-hold');
     document.getElementById('ps-foot-box').className = 'ps-box ' + (st.footState === 'up' ? 'foot-up' : 'foot-down');
     document.getElementById('ps-hands-act').textContent = st.handsAct;
+    clearPedalTimers();
     pedalHandsHit = new Set();
     pedalMidiAdvancing = false;
+    pedalEnteredDown = midiSustainDown;
+    const tipEl = document.getElementById('ps-tip');
+    if (tipEl) tipEl.classList.remove('err');
     document.getElementById('ps-hands-keys').innerHTML = st.midis.map(m => {
       const isB = [1,3,6,8,10].includes(m % 12);
       return `<span class="pill ${isB ? 'black' : 'white'}" data-m="${m}">${midiToRu(m)}</span>`;
