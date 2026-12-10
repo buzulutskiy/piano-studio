@@ -220,6 +220,12 @@
   .beat-cursor { pointer-events: none; }
   .beat-cursor line { stroke: #2563EB; stroke-width: 34px; stroke-linecap: round; opacity: 0.72; }
   .beat-cursor polygon { fill: #2563EB; }
+  @keyframes ghostPulse {
+    0% { opacity: 0.96; }
+    50% { opacity: 0.42; }
+    100% { opacity: 0.96; }
+  }
+  .ghost-wrong { pointer-events: none; animation: ghostPulse 0.45s ease-in-out infinite; }
 
   /* Clean Score mode */
   body.clean-score .score-box g.accid,
@@ -303,7 +309,6 @@
   .hint-chip.tr { background: #FFFBEB; border-color: #FCD34D; color: #78350F; }
   .hint-chip.bs { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; }
   .hint-chip b { font-weight: 900; }
-  .hint-mini-svg { width: 36px; height: 28px; flex-shrink: 0; display: block; }
   .hint-dir {
     display: inline-flex; align-items: center; justify-content: center;
     padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 900;
@@ -1181,20 +1186,6 @@
     }
   }
 
-  function buildMiniStaffSvg(stepsDown, staff) {
-    const accent = staff === 'bass' ? '#2563EB' : '#D97706';
-    const noteY = stepsDown === 1 ? 14 : 21;
-    const midDot = stepsDown === 2 ? `<circle cx="18" cy="14" r="1.7" fill="#94A3B8"/>` : '';
-    return `<svg class="hint-mini-svg" viewBox="0 0 36 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <line x1="3" y1="7" x2="33" y2="7" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>
-      <line x1="3" y1="21" x2="33" y2="21" stroke="#94A3B8" stroke-width="1.3" stroke-linecap="round"/>
-      <circle cx="10" cy="7" r="2.8" fill="#fff" stroke="${accent}" stroke-width="1.8"/>
-      <path d="M 13 9 Q 18 10 22 ${noteY - 2}" fill="none" stroke="${accent}" stroke-width="1.4" stroke-dasharray="2 1.5"/>
-      ${midDot}
-      <ellipse cx="24" cy="${noteY}" rx="4.2" ry="3.1" fill="${accent}"/>
-    </svg>`;
-  }
-
   function buildLandmarkChip(item, showAnswer) {
     const midi = item.midi;
     const staff = item.staff;
@@ -1240,8 +1231,7 @@
     else if (sp.alter === 1) accHint = ' · <b>#</b> (чёрная вправо)';
     else if (isNaturalCancel) accHint = ' · <b>♮</b> (бекар, белая!)';
 
-    const miniSvg = buildMiniStaffSvg(stepsDown, staff);
-    return `<span class="hint-chip ${cls}">${miniSvg}<span>${clef} выше: <b>${lineName}</b> <span class="hint-dir">${stepLabel}</span>${accHint}</span></span>`;
+    return `<span class="hint-chip ${cls}">${clef} линейка выше: <b>${lineName}</b> <span class="hint-dir">${stepLabel}</span>${accHint}</span>`;
   }
 
   function renderLandmarkHint(items, showAnswer = false) {
@@ -1416,7 +1406,7 @@
     document.querySelectorAll('.score-box g.note.lit-treble, .score-box g.note.lit-bass, .score-box .note-hit.lit').forEach(el => {
       el.classList.remove('lit-treble', 'lit-bass', 'lit');
     });
-    document.querySelectorAll('#ribbon-box .beat-cursor').forEach(el => el.remove());
+    document.querySelectorAll('#ribbon-box .beat-cursor, #ribbon-box .ghost-wrong').forEach(el => el.remove());
     lastLitSlice = null;
     renderLandmarkHint([], false);
   }
@@ -2075,6 +2065,7 @@
     if (isNoteOff) {
       const k = document.querySelector(`.kb-key[data-midi="${note}"]`);
       if (k) k.classList.remove('midi-wrong');
+      clearWrongGhostNote(note);
       return;
     }
     if (!isNoteOn) return;
@@ -2134,6 +2125,7 @@
       if (midiOrnSafeSet.has(note) || midiCurOrnNotes.has(note)) return;
       midiWrongOnSlice = true;
       if (k) k.classList.add('midi-wrong');
+      drawWrongGhostNote(note);
       if (stepNextBtn && midiExpected.size) {
         let nearest = null, bestD = 999;
         for (const m of midiExpected) {
@@ -2376,6 +2368,124 @@
     g.appendChild(ln);
     g.appendChild(tri);
     mEl.insertBefore(g, mEl.firstChild);
+  }
+
+  const ghostTimers = new Map();
+
+  function clearWrongGhostNote(midi) {
+    if (ghostTimers.has(midi)) { clearTimeout(ghostTimers.get(midi)); ghostTimers.delete(midi); }
+    document.querySelectorAll(`#ribbon-box .ghost-wrong[data-midi="${midi}"]`).forEach(el => el.remove());
+  }
+
+  function drawWrongGhostNote(midi) {
+    if (!lastLitSlice) return;
+    const bar = lastLitSlice.bar;
+    const key = snapKey(bar, lastLitSlice.off);
+    const mEl = barToMeasureEl.get(Number(bar));
+    const hit = document.querySelector(`#ribbon-box .note-hit[data-slice="${key}"]`);
+    if (!mEl || !hit) return;
+
+    // Pick which staff to draw the red ghost note on
+    let targetStaff = staffFilter === 'bass' ? 'bass' : (staffFilter === 'treble' ? 'treble' : null);
+    if (!targetStaff) {
+      const items = (DATA.timeline[String(bar)] || []).filter(e => Math.abs(e.off - lastLitSlice.off) < 0.02);
+      let bestItem = null, bestDist = 999;
+      items.forEach(it => {
+        const dist = Math.abs(it.midi - midi);
+        if (dist < bestDist) { bestDist = dist; bestItem = it; }
+      });
+      targetStaff = bestItem ? bestItem.staff : (midi < 60 ? 'bass' : 'treble');
+    }
+
+    const staffEl = mEl.querySelector(targetStaff === 'bass' ? 'g.staff.staff-is-bass' : 'g.staff.staff-is-treble');
+    if (!staffEl) return;
+    const linePaths = [...staffEl.children].filter(c => c.tagName && c.tagName.toLowerCase() === 'path');
+    if (linePaths.length < 5) return;
+
+    const parseY = p => {
+      const m = (p.getAttribute('d') || '').match(/M[\d.-]+\s+([\d.-]+)/);
+      return m ? parseFloat(m[1]) : NaN;
+    };
+    const yTop = parseY(linePaths[0]);
+    const yBot = parseY(linePaths[4]);
+    if (!isFinite(yTop) || !isFinite(yBot)) return;
+    const stepY = (yBot - yTop) / 8;
+
+    const sp = getNoteSpellInfo(midi, null);
+    const d = sp.oct * 7 + (STEP_TO_IDX[sp.step] || 0);
+    const topLineD = (targetStaff === 'bass') ? 26 : 38; // A3 or F5
+    const botLineD = topLineD - 8;                       // G2 or E4
+    const y = yTop + (topLineD - d) * stepY;
+
+    const hb = hit.getBBox();
+    const cx = hb.x + hb.width / 2;
+    const ns = 'http://www.w3.org/2000/svg';
+
+    clearWrongGhostNote(midi);
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', 'ghost-wrong');
+    g.setAttribute('data-midi', String(midi));
+
+    // Draw red ledger lines ("засечки") if the pressed note goes outside the 5 staff lines
+    if (d > topLineD + 1) {
+      for (let ld = topLineD + 2; ld <= d; ld += 2) {
+        const ly = yTop + (topLineD - ld) * stepY;
+        const lLine = document.createElementNS(ns, 'line');
+        lLine.setAttribute('x1', String(cx - 190)); lLine.setAttribute('x2', String(cx + 190));
+        lLine.setAttribute('y1', String(ly)); lLine.setAttribute('y2', String(ly));
+        lLine.setAttribute('stroke', '#EF4444'); lLine.setAttribute('stroke-width', '26');
+        lLine.setAttribute('stroke-linecap', 'round');
+        g.appendChild(lLine);
+      }
+    } else if (d < botLineD - 1) {
+      for (let ld = botLineD - 2; ld >= d; ld -= 2) {
+        const ly = yTop + (topLineD - ld) * stepY;
+        const lLine = document.createElementNS(ns, 'line');
+        lLine.setAttribute('x1', String(cx - 190)); lLine.setAttribute('x2', String(cx + 190));
+        lLine.setAttribute('y1', String(ly)); lLine.setAttribute('y2', String(ly));
+        lLine.setAttribute('stroke', '#EF4444'); lLine.setAttribute('stroke-width', '26');
+        lLine.setAttribute('stroke-linecap', 'round');
+        g.appendChild(lLine);
+      }
+    }
+
+    // Subtle red highlight line if sitting on a staff line
+    if (d % 2 === 0 && d >= botLineD && d <= topLineD) {
+      const sLine = document.createElementNS(ns, 'line');
+      sLine.setAttribute('x1', String(cx - 210)); sLine.setAttribute('x2', String(cx + 210));
+      sLine.setAttribute('y1', String(y)); sLine.setAttribute('y2', String(y));
+      sLine.setAttribute('stroke', '#EF4444'); sLine.setAttribute('stroke-width', '30');
+      sLine.setAttribute('stroke-linecap', 'round'); sLine.setAttribute('opacity', '0.7');
+      g.appendChild(sLine);
+    }
+
+    // Red ghost notehead
+    const ell = document.createElementNS(ns, 'ellipse');
+    ell.setAttribute('cx', String(cx)); ell.setAttribute('cy', String(y));
+    ell.setAttribute('rx', '128'); ell.setAttribute('ry', '92');
+    ell.setAttribute('transform', `rotate(-18 ${cx} ${y})`);
+    ell.setAttribute('fill', '#EF4444');
+    ell.setAttribute('stroke', '#FFFFFF'); ell.setAttribute('stroke-width', '26');
+    g.appendChild(ell);
+
+    // Show accidental symbol next to ghost note if it differs from key sig
+    const keySigHasFlat = !currentPiece.preferSharps && sp.step !== 'F';
+    const keySigHasSharp = !!currentPiece.preferSharps && sp.step === 'F';
+    let accTxt = '';
+    if (sp.alter === 0 && (keySigHasFlat || keySigHasSharp)) accTxt = '♮';
+    else if (sp.alter === -1 && !keySigHasFlat) accTxt = '♭';
+    else if (sp.alter === 1 && !keySigHasSharp) accTxt = '#';
+    if (accTxt) {
+      const tEl = document.createElementNS(ns, 'text');
+      tEl.setAttribute('x', String(cx - 215)); tEl.setAttribute('y', String(y + 95));
+      tEl.setAttribute('font-size', '280'); tEl.setAttribute('font-weight', '800');
+      tEl.setAttribute('fill', '#EF4444');
+      tEl.textContent = accTxt;
+      g.appendChild(tEl);
+    }
+
+    mEl.appendChild(g);
+    ghostTimers.set(midi, setTimeout(() => clearWrongGhostNote(midi), 1100));
   }
 
   function lightSlice(bar, offVal, trebleMidis, bassMidis, ornMidis = [], autoScroll = false, inPedal = false) {
