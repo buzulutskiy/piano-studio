@@ -229,14 +229,6 @@
   }
   body.blind-kb .kb-bottom-dock { opacity: 0.72; }
 
-  /* Sight-reading aid: G4 & F3 anchor lines + subtle indigo cue for black-key noteheads */
-  body.sight-aid .score-box g.staff.staff-is-treble > path:nth-of-type(4) { stroke: #F59E0B !important; stroke-width: 22px; }
-  body.sight-aid .score-box g.staff.staff-is-bass > path:nth-of-type(2) { stroke: #3B82F6 !important; stroke-width: 22px; }
-  body.sight-aid .score-box g.note.is-black-key:not(.lit-treble):not(.lit-bass):not(.held-treble):not(.held-bass) .notehead,
-  body.sight-aid .score-box g.note.is-black-key:not(.lit-treble):not(.lit-bass):not(.held-treble):not(.held-bass) .notehead * {
-    fill: #4F46E5 !important;
-  }
-
   /* Keyboard frosted-glass curtain (press & hold to peek!) */
   .kb-stage { position: relative; border-radius: 10px; overflow: hidden; }
   #kb-curtain {
@@ -264,6 +256,70 @@
   body.mode-notes #pedal-studio, body.mode-notes #progress-studio { display: none; }
   body.mode-pedal #notes-studio, body.mode-pedal #progress-studio { display: none; }
   body.mode-progress #notes-studio, body.mode-progress #pedal-studio, body.mode-progress .kb-bottom-dock { display: none; }
+
+  /* Active Lesson Strip inside Ribbon Card */
+  .lesson-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 0 14px 5px; border-bottom: 1px solid #F1F5F9; flex-wrap: wrap;
+  }
+  .ls-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ls-title { font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ls-steps { display: inline-flex; align-items: center; gap: 4px; }
+  .ls-step {
+    border: 1.5px solid #E2E8F0; background: #F8FAFC; color: var(--muted);
+    border-radius: 8px; padding: 3px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .ls-step.active { background: #EFF6FF; border-color: #3B82F6; color: #1D4ED8; }
+  .ls-step.done { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+  .ls-done-btn {
+    border: none; background: #16A34A; color: #fff; border-radius: 8px;
+    padding: 5px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  /* Learning Plan (Curriculum) Cards inside Progress/Plan Tab */
+  .plan-hero {
+    background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #fff;
+    border-radius: 18px; padding: 16px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    box-shadow: 0 10px 26px rgba(37,99,235,0.22);
+  }
+  .plan-hero-kicker { font-size: 11.5px; font-weight: 800; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.04em; }
+  .plan-hero-title { font-size: 18px; font-weight: 900; margin-top: 2px; }
+  .plan-hero-sub { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+  .plan-hero-btn {
+    border: none; background: #fff; color: #1D4ED8;
+    min-height: 44px; padding: 0 18px; border-radius: 12px;
+    font-size: 14.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.16);
+  }
+  .plan-sec {
+    background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    padding: 13px 15px; box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+  }
+  .plan-sec-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 9px;
+  }
+  .plan-sec-title { font-size: 14.5px; font-weight: 900; color: var(--ink); }
+  .plan-sec-pct { font-size: 12px; font-weight: 800; color: #166534; background: #F0FDF4; border: 1px solid #BBF7D0; padding: 2px 8px; border-radius: 99px; }
+  .plan-lessons { display: flex; flex-direction: column; gap: 6px; }
+  .plan-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; border-radius: 12px; border: 1.5px solid #E2E8F0; background: #F8FAFC;
+    cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  .plan-item:hover { border-color: #93C5FD; background: #EFF6FF; }
+  .plan-item.is-cur { border-color: #2563EB; background: #EFF6FF; }
+  .plan-item.is-done { border-color: #86EFAC; background: #F0FDF4; }
+  .plan-item.is-stitch { background: #FFFBEB; border-color: #FDE68A; }
+  .plan-item.is-stitch.is-done { background: #F0FDF4; border-color: #86EFAC; }
+  .plan-item-name { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+  .plan-item-bars { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 1px; }
+  .plan-pills { display: inline-flex; gap: 4px; flex-shrink: 0; }
+  .plan-pill {
+    font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 7px;
+    background: #fff; border: 1px solid #CBD5E1; color: #64748B;
+  }
+  .plan-pill.done { background: #22C55E; border-color: #16A34A; color: #fff; }
 
   /* ==================== MODE 3: 📊 PROGRESS & GAMIFICATION ==================== */
   #progress-studio {
@@ -505,7 +561,7 @@
       <div class="seg-pill">
         <button class="seg-tab active" id="tab-notes">🎹 Ноты</button>
         <button class="seg-tab" id="tab-pedal">🦶 Педаль</button>
-        <button class="seg-tab" id="tab-progress">📊 Прогресс</button>
+        <button class="seg-tab" id="tab-progress">🗺 План</button>
       </div>
 
       <div class="seg-pill" id="staff-tabs" title="Учить вместе или по одному ключу">
@@ -550,10 +606,6 @@
             <input type="checkbox" id="chk-curtain" checked>
           </div>
           <div class="set-row">
-            <span>🎯 Опорные линейки и чёрные</span>
-            <input type="checkbox" id="chk-sight" checked>
-          </div>
-          <div class="set-row">
             <span>🧪 Упростить ноты</span>
             <input type="checkbox" id="chk-clean">
           </div>
@@ -575,6 +627,13 @@
     <!-- Mode 1: ONE SEAMLESS CONTINUOUS HORIZONTAL RIBBON -->
     <div id="notes-studio">
       <div class="ribbon-card">
+        <div class="lesson-strip" id="lesson-strip">
+          <div class="ls-left">
+            <span class="ls-title" id="ls-title">Урок 1.1 · Такты 1–2</span>
+            <div class="ls-steps" id="ls-steps"></div>
+          </div>
+          <button class="ls-done-btn" id="ls-done-btn" title="Отметить текущий шаг пройденным и перейти дальше">✓ Дальше →</button>
+        </div>
         <div id="ribbon-scroller">
           <div class="score-box" id="ribbon-box">
             <div class="score-loading">Загрузка нотной ленты…</div>
@@ -637,13 +696,18 @@
         <button class="big-btn go" id="ps-next">Дальше →</button>
       </div>
     </div>
-    <!-- Mode 3: 📊 PROGRESS & GAMIFICATION -->
+    <!-- Mode 3: 🗺 LEARNING PLAN & PROGRESS -->
     <div id="progress-studio">
-      <div class="pr-kpi-grid" id="pr-kpis"></div>
-      <div class="pr-card">
-        <h3><span>🗺 Карта пьесы <small style="font-weight:600;color:#64748B" id="pr-piece-name"></small></span><span style="font-size:12px;color:#64748B;font-weight:700">Нажми на такт → тренировать</span></h3>
-        <div class="pr-barmap" id="pr-barmap"></div>
+      <div class="plan-hero" id="plan-hero">
+        <div>
+          <div class="plan-hero-kicker" id="plan-hero-kicker">Траектория обучения</div>
+          <div class="plan-hero-title" id="plan-hero-title">Продолжить обучение</div>
+          <div class="plan-hero-sub" id="plan-hero-sub">—</div>
+        </div>
+        <button class="plan-hero-btn" id="plan-hero-btn">▶ Играть сейчас</button>
       </div>
+      <div class="pr-kpi-grid" id="pr-kpis"></div>
+      <div id="plan-sections" style="display:flex;flex-direction:column;gap:10px"></div>
       <div class="pr-two-col">
         <div class="pr-card">
           <h3><span>🎯 Где чаще запинки</span></h3>
@@ -843,11 +907,12 @@
   const midiToRu = m => (currentPiece.preferSharps ? RU_SHARP : RU_FLAT)[m % 12] + (Math.floor(m / 12) - 1);
 
   function getPieceState(pid) {
-    if (!allSaved.pieces[pid]) allSaved.pieces[pid] = { rangeFrom: 1, rangeTo: Math.min(4, currentPiece.barsCount), mastery: {}, barExams: {}, barErrors: {} };
+    if (!allSaved.pieces[pid]) allSaved.pieces[pid] = { rangeFrom: 1, rangeTo: Math.min(4, currentPiece.barsCount), mastery: {}, barExams: {}, barErrors: {}, lessonProgress: {}, activeLessonId: null };
     const ps = allSaved.pieces[pid];
     if (!ps.mastery) ps.mastery = {};
     if (!ps.barExams) ps.barExams = {};
     if (!ps.barErrors) ps.barErrors = {};
+    if (!ps.lessonProgress) ps.lessonProgress = {};
     return ps;
   }
   let saved = getPieceState(currentPiece.id);
@@ -860,7 +925,6 @@
   speedPct = Math.max(10, Math.min(100, speedPct));
   let cleanScore = !!allSaved.cleanScore;
   let kbCurtainOn = allSaved.kbCurtainOn !== false;
-  let sightAidOn = allSaved.sightAidOn !== false;
   let zoomPct = Number(allSaved.zoom || 100);
   let lastLitSlice = null;
   let isPlaying = false;
@@ -884,7 +948,6 @@
       allSaved.speedPct = speedPct;
       allSaved.cleanScore = cleanScore;
       allSaved.kbCurtainOn = kbCurtainOn;
-      allSaved.sightAidOn = sightAidOn;
       allSaved.zoom = zoomPct;
       allSaved.pieces[currentPiece.id] = saved;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(allSaved));
@@ -897,7 +960,6 @@
   const speedBtn = document.getElementById('speed-btn');
   const chkClean = document.getElementById('chk-clean');
   const chkCurtain = document.getElementById('chk-curtain');
-  const chkSight = document.getElementById('chk-sight');
   const kbStage = document.getElementById('kb-stage');
   const zoomSlider = document.getElementById('zoom-slider');
   const zoomVal = document.getElementById('zoom-val');
@@ -941,10 +1003,8 @@
   refreshSpeedUi();
   chkClean.checked = cleanScore;
   if (chkCurtain) chkCurtain.checked = kbCurtainOn;
-  if (chkSight) chkSight.checked = sightAidOn;
   document.body.classList.toggle('clean-score', cleanScore);
   document.body.classList.toggle('kb-curtain-on', kbCurtainOn);
-  document.body.classList.toggle('sight-aid', sightAidOn);
 
   // Press-and-hold peek on frosted keyboard curtain
   if (kbStage) {
@@ -1262,38 +1322,225 @@
     }
   }
 
-  function openExamCelebration(f, t) {
-    const span = (t - f) + 1;
+  // ==================== STRUCTURED MUSICAL LEARNING PLAN ====================
+  const CURRICULUM = {
+    'bach-bwv853-prelude': [
+      { title: 'Раздел 1. Вступление: главная тема (такты 1–8)', lessons: [
+        { id: 'b1_1', name: 'Фраза 1.1 · Первое дыхание', from: 1, to: 2 },
+        { id: 'b1_2', name: 'Фраза 1.2 · Вход баса', from: 3, to: 4 },
+        { id: 'b1_s1', name: '🔗 Сшивка 1–4 · Первое предложение', from: 1, to: 4, stitch: true },
+        { id: 'b1_3', name: 'Фраза 1.3 · Аккорды-веера', from: 5, to: 6 },
+        { id: 'b1_4', name: 'Фраза 1.4 · Каденция', from: 7, to: 8 },
+        { id: 'b1_s2', name: '🔗 Сшивка 5–8 · Второе предложение', from: 5, to: 8, stitch: true },
+        { id: 'b1_all', name: '🏆 Итог раздела 1 · Такты 1–8', from: 1, to: 8, stitch: true },
+      ]},
+      { title: 'Раздел 2. Подъём к соль-бемоль мажору (такты 9–15)', lessons: [
+        { id: 'b2_1', name: 'Фраза 2.1 · Высокие арпеджио', from: 9, to: 10 },
+        { id: 'b2_2', name: 'Фраза 2.2 · Переход в светлый лад', from: 11, to: 12 },
+        { id: 'b2_3', name: 'Фраза 2.3 · Каденция с трелью', from: 13, to: 15 },
+        { id: 'b2_all', name: '🏆 Итог раздела 2 · Такты 9–15', from: 9, to: 15, stitch: true },
+      ]},
+      { title: 'Раздел 3. Лирическая середина (такты 16–24)', lessons: [
+        { id: 'b3_1', name: 'Фраза 3.1 · Поющий бас', from: 16, to: 18 },
+        { id: 'b3_2', name: 'Фраза 3.2 · Перекличка голосов', from: 19, to: 21 },
+        { id: 'b3_3', name: 'Фраза 3.3 · Подход к кульминации', from: 22, to: 24 },
+        { id: 'b3_all', name: '🏆 Итог раздела 3 · Такты 16–24', from: 16, to: 24, stitch: true },
+      ]},
+      { title: 'Раздел 4. Драматическая кульминация (такты 25–32)', lessons: [
+        { id: 'b4_1', name: 'Фраза 4.1 · Пассаж и веер в 26-м', from: 25, to: 26 },
+        { id: 'b4_2', name: 'Фраза 4.2 · Вершина напряжения', from: 27, to: 28 },
+        { id: 'b4_3', name: 'Фраза 4.3 · Задержания в 29–30', from: 29, to: 30 },
+        { id: 'b4_4', name: 'Фраза 4.4 · Переход к финалу', from: 31, to: 32 },
+        { id: 'b4_all', name: '🏆 Итог раздела 4 · Такты 25–32', from: 25, to: 32, stitch: true },
+      ]},
+      { title: 'Раздел 5. Финал и сборка (такты 33–40)', lessons: [
+        { id: 'b5_1', name: 'Фраза 5.1 · Пассажи в басу', from: 33, to: 35 },
+        { id: 'b5_2', name: 'Фраза 5.2 · Затихание', from: 36, to: 37 },
+        { id: 'b5_3', name: 'Фраза 5.3 · Кода и финал', from: 38, to: 40 },
+        { id: 'b5_all', name: '🏆 Итог раздела 5 · Такты 33–40', from: 33, to: 40, stitch: true },
+        { id: 'b_full', name: '👑 Вся прелюдия целиком · 1–40', from: 1, to: 40, stitch: true },
+      ]},
+    ],
+    'tariverdiev-boys-and-the-sea': [
+      { title: 'Раздел 1. Главная тема (такты 1–8)', lessons: [
+        { id: 't1_1', name: 'Фраза 1.1 · Мягкое начало', from: 1, to: 4 },
+        { id: 't1_2', name: 'Фраза 1.2 · Ответ и украшение в 7-м', from: 5, to: 8 },
+        { id: 't1_all', name: '🏆 Итог раздела 1 · Такты 1–8', from: 1, to: 8, stitch: true },
+      ]},
+      { title: 'Раздел 2. Развитие темы (такты 9–16)', lessons: [
+        { id: 't2_1', name: 'Фраза 2.1 · Новая гармония', from: 9, to: 12 },
+        { id: 't2_2', name: 'Фраза 2.2 · Завершение периода', from: 13, to: 16 },
+        { id: 't2_all', name: '🏆 Итог раздела 2 · Такты 9–16', from: 9, to: 16, stitch: true },
+      ]},
+      { title: 'Раздел 3. Повтор с развитием (такты 17–24)', lessons: [
+        { id: 't3_1', name: 'Фраза 3.1 · Тема с 32-ми в 19-м', from: 17, to: 20 },
+        { id: 't3_2', name: 'Фраза 3.2 · Насыщенный аккомпанемент', from: 21, to: 24 },
+        { id: 't3_all', name: '🏆 Итог раздела 3 · Такты 17–24', from: 17, to: 24, stitch: true },
+      ]},
+      { title: 'Раздел 4. Кульминация и финал (такты 25–37)', lessons: [
+        { id: 't4_1', name: 'Фраза 4.1 · Кульминация', from: 25, to: 28 },
+        { id: 't4_2', name: 'Фраза 4.2 · Спад напряжения', from: 29, to: 32 },
+        { id: 't4_3', name: 'Фраза 4.3 · Тихий финал', from: 33, to: 37 },
+        { id: 't4_all', name: '🏆 Итог раздела 4 · Такты 25–37', from: 25, to: 37, stitch: true },
+        { id: 't_full', name: '👑 Вся пьеса целиком · 1–37', from: 1, to: 37, stitch: true },
+      ]},
+    ],
+  };
+
+  const STEP_LABELS = { treble: '𝄞 Правая', bass: '𝄢 Левая', both: '👐 Обе' };
+
+  function getPieceSections() {
+    if (CURRICULUM[currentPiece.id]) return CURRICULUM[currentPiece.id];
     const maxB = currentPiece.barsCount || 40;
-    const nextF = Math.min(maxB, t + 1);
-    const nextT = Math.min(maxB, nextF + span - 1);
-    const hasNext = (t < maxB);
-    if (examTitleEl) examTitleEl.textContent = `Такты ${f}–${t} освоены!`;
-    if (examDescEl) examDescEl.textContent = hasNext
-      ? 'Ты прошёл отрезок по нотам без подсказок, ошибок и запинок. Готов к следующему куску?'
-      : 'Потрясающе! Ты дошёл до самого финала пьесы без ошибок!';
-    if (examXpEl) examXpEl.textContent = '+50 XP · Экзамен сдан 🏆';
+    const ls = [];
+    for (let b = 1; b <= maxB; b += 2) ls.push({ id: 'auto_' + b, name: `Такты ${b}–${Math.min(maxB, b + 1)}`, from: b, to: Math.min(maxB, b + 1) });
+    return [{ title: 'План обучения', lessons: ls }];
+  }
+  function getAllLessons() {
+    return getPieceSections().flatMap(s => s.lessons);
+  }
+  function getLessonSteps(lesson) {
+    if (lesson.stitch) return ['both'];
+    let hasTr = false, hasBs = false;
+    for (let b = lesson.from; b <= lesson.to; b++) {
+      for (const e of (DATA.timeline[String(b)] || [])) {
+        if (e.staff === 'treble') hasTr = true;
+        if (e.staff === 'bass') hasBs = true;
+      }
+    }
+    const steps = [];
+    if (hasTr) steps.push('treble');
+    if (hasBs) steps.push('bass');
+    if (hasTr && hasBs) steps.push('both');
+    return steps.length ? steps : ['both'];
+  }
+  function isLessonDone(lesson) {
+    const p = (saved.lessonProgress && saved.lessonProgress[lesson.id]) || {};
+    return getLessonSteps(lesson).every(st => !!p[st]);
+  }
+  function getNextUnfinishedLesson() {
+    const all = getAllLessons();
+    return all.find(l => !isLessonDone(l)) || all[all.length - 1];
+  }
+  function getActiveLesson() {
+    const all = getAllLessons();
+    if (saved.activeLessonId) {
+      const found = all.find(l => l.id === saved.activeLessonId);
+      if (found) return found;
+    }
+    return getNextUnfinishedLesson();
+  }
+
+  function setStaffFilter(stf) {
+    staffFilter = stf;
+    document.querySelectorAll('#staff-tabs .seg-tab').forEach(b => b.classList.toggle('active', b.dataset.staffFilter === stf));
+    document.body.classList.remove('staff-treble', 'staff-bass');
+    if (staffFilter === 'treble') document.body.classList.add('staff-treble');
+    if (staffFilter === 'bass') document.body.classList.add('staff-bass');
+    clearLit();
+    paintMastery();
+    renderLessonStrip();
+  }
+
+  function renderLessonStrip() {
+    const titleEl = document.getElementById('ls-title');
+    const stepsEl = document.getElementById('ls-steps');
+    if (!titleEl || !stepsEl) return;
+    const lesson = getActiveLesson();
+    if (!lesson) return;
+    const steps = getLessonSteps(lesson);
+    const prog = (saved.lessonProgress && saved.lessonProgress[lesson.id]) || {};
+    titleEl.textContent = `${lesson.name} (${lesson.from}–${lesson.to})`;
+    stepsEl.innerHTML = steps.map(st => {
+      const isDone = !!prog[st];
+      const isAct = (staffFilter === st);
+      return `<button class="ls-step${isDone ? ' done' : ''}${isAct ? ' active' : ''}" data-ls-step="${st}">${isDone ? '✓ ' : ''}${STEP_LABELS[st]}</button>`;
+    }).join('');
+  }
+
+  function startLesson(lessonId, preferredStep = null) {
+    const all = getAllLessons();
+    const lesson = all.find(l => l.id === lessonId) || getNextUnfinishedLesson();
+    if (!lesson) return;
+    saved.activeLessonId = lesson.id;
+    rangeFromEl.value = String(lesson.from);
+    rangeToEl.value = String(lesson.to);
+    getRange();
+    const steps = getLessonSteps(lesson);
+    const prog = (saved.lessonProgress && saved.lessonProgress[lesson.id]) || {};
+    const targetStep = (preferredStep && steps.includes(preferredStep))
+      ? preferredStep
+      : (steps.find(st => !prog[st]) || steps[steps.length - 1]);
+    setPracticeStage(1, false);
+    setAppMode('notes');
+    setStaffFilter(targetStep);
+    applyRangeFrame();
+    paintMastery();
+    renderLessonStrip();
+    jumpToBarSilent(lesson.from);
+    showMidiToast(`🎯 ${lesson.name} · ${STEP_LABELS[targetStep]}`);
+  }
+
+  function completeCurrentLessonStep() {
+    const lesson = getActiveLesson();
+    if (!lesson) return;
+    const steps = getLessonSteps(lesson);
+    const curStep = steps.includes(staffFilter) ? staffFilter : steps[0];
+    if (!saved.lessonProgress) saved.lessonProgress = {};
+    if (!saved.lessonProgress[lesson.id]) saved.lessonProgress[lesson.id] = {};
+    saved.lessonProgress[lesson.id][curStep] = true;
+    allSaved.stats.xp = (allSaved.stats.xp || 0) + 25;
+    persist();
+    renderLessonStrip();
+
+    const nextStep = steps.find(st => !saved.lessonProgress[lesson.id][st]);
+    if (nextStep) {
+      setPracticeStage(1, false);
+      setStaffFilter(nextStep);
+      jumpToBarSilent(lesson.from);
+      showMidiToast(`✅ ${STEP_LABELS[curStep]} готова! Теперь: ${STEP_LABELS[nextStep]}`, 3200);
+      return;
+    }
+    // Entire lesson completed!
+    for (let b = lesson.from; b <= lesson.to; b++) saved.barExams[String(b)] = true;
+    allSaved.stats.xp = (allSaved.stats.xp || 0) + 50;
+    persist();
+    const all = getAllLessons();
+    const idx = all.findIndex(l => l.id === lesson.id);
+    const nextLesson = (idx >= 0 && idx + 1 < all.length) ? all[idx + 1] : null;
+    if (examTitleEl) examTitleEl.textContent = `${lesson.name} — готово!`;
+    if (examDescEl) examDescEl.textContent = nextLesson
+      ? `Отличная работа! Следующий шаг по плану: «${nextLesson.name}» (такты ${nextLesson.from}–${nextLesson.to}).`
+      : 'Поздравляю! Весь план обучения по этой пьесе полностью пройден!';
+    if (examXpEl) examXpEl.textContent = '+75 XP · Урок закрыт 🏆';
     if (examNextBtn) {
-      examNextBtn.style.display = hasNext ? 'block' : 'none';
-      examNextBtn.textContent = nextF === nextT ? `Дальше: такт ${nextF} →` : `Дальше: такты ${nextF}–${nextT} →`;
-      examNextBtn.dataset.nf = String(nextF);
-      examNextBtn.dataset.nt = String(nextT);
+      examNextBtn.style.display = nextLesson ? 'block' : 'none';
+      if (nextLesson) {
+        examNextBtn.textContent = `Дальше: ${nextLesson.name} →`;
+        examNextBtn.dataset.nextLessonId = nextLesson.id;
+      }
     }
     if (examOverlay) examOverlay.classList.add('open');
   }
+
+  document.getElementById('ls-steps').addEventListener('click', e => {
+    const btn = e.target.closest('[data-ls-step]');
+    if (!btn) return;
+    setStaffFilter(btn.dataset.lsStep);
+    const l = getActiveLesson();
+    if (l) jumpToBarSilent(l.from);
+  });
+  document.getElementById('ls-done-btn').addEventListener('click', completeCurrentLessonStep);
+
+  function openExamCelebration(f, t) {
+    completeCurrentLessonStep();
+  }
   if (examNextBtn) {
     examNextBtn.addEventListener('click', () => {
-      const nf = Number(examNextBtn.dataset.nf) || 1;
-      const nt = Number(examNextBtn.dataset.nt) || nf;
       if (examOverlay) examOverlay.classList.remove('open');
-      rangeFromEl.value = String(nf);
-      rangeToEl.value = String(nt);
-      getRange();
-      setPracticeStage(1, false);
-      applyRangeFrame();
-      paintMastery();
-      jumpToBarSilent(nf);
-      showMidiToast(`🚀 Новый отрезок: такты ${nf}–${nt}! Поехали!`);
+      if (examNextBtn.dataset.nextLessonId) {
+        startLesson(examNextBtn.dataset.nextLessonId);
+      }
     });
   }
   if (examStayBtn) {
@@ -1849,10 +2096,8 @@
       box.innerHTML = verovioTk.renderToSVG(1);
       simplifyRestsInSvg(box);
       let maxEnd = 0;
-      const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
       box.querySelectorAll('g.note').forEach(n => {
         const info = verovioTk.getMIDIValuesForElement(n.id);
-        if (info && info.pitch !== undefined && BLACK_PCS.has(info.pitch % 12)) n.classList.add('is-black-key');
         if (info && info.time !== undefined) maxEnd = Math.max(maxEnd, info.time + (info.duration || 0));
       });
       const msPerQ = (maxEnd > 0 ? maxEnd : 2000) / getBarQ(b);
@@ -2000,11 +2245,9 @@
         return { el: E, staff, origins, ties, midi };
       }
 
-      const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
       let maxEndMs = 0, midiOkCount = 0;
       box.querySelectorAll('g.note').forEach(nEl => {
         const info = verovioTk.getMIDIValuesForElement(nEl.id);
-        if (info && info.pitch !== undefined && BLACK_PCS.has(info.pitch % 12)) nEl.classList.add('is-black-key');
         if (info && info.time !== undefined) {
           midiOkCount++;
           maxEndMs = Math.max(maxEndMs, info.time + (info.duration || 0));
@@ -2147,9 +2390,11 @@
     populateRangeSelects();
     updateKeyboardAccidentals();
     renderLibraryList();
+    renderLessonStrip();
     persist();
     if (verovioTk) renderRibbonSvg();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
+    if (document.body.classList.contains('mode-progress')) renderProgressDashboard();
     libOverlay.classList.remove('open');
   }
   document.getElementById('lib-btn').addEventListener('click', () => { renderLibraryList(); libOverlay.classList.add('open'); });
@@ -2244,40 +2489,38 @@
 
   function renderProgressDashboard() {
     const kpiEl = document.getElementById('pr-kpis');
-    const mapEl = document.getElementById('pr-barmap');
+    const secEl = document.getElementById('plan-sections');
     const weakEl = document.getElementById('pr-weak-list');
     const daysEl = document.getElementById('pr-days');
-    const nameEl = document.getElementById('pr-piece-name');
     const weekSumEl = document.getElementById('pr-week-sum');
-    if (!kpiEl || !mapEl) return;
+    if (!kpiEl || !secEl) return;
 
-    const maxB = currentPiece.barsCount || 40;
-    const mMap = saved.mastery || {};
-    const exams = saved.barExams || {};
-    const errs = saved.barErrors || {};
+    const sections = getPieceSections();
+    const allLessons = getAllLessons();
+    let totalSteps = 0, doneSteps = 0;
+    allLessons.forEach(l => {
+      const steps = getLessonSteps(l);
+      const p = (saved.lessonProgress && saved.lessonProgress[l.id]) || {};
+      totalSteps += steps.length;
+      steps.forEach(st => { if (p[st]) doneSteps++; });
+    });
+    const planPct = totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0;
 
-    let totalSlices = 0, sumScore = 0, examBars = 0;
-    const barStats = [];
-    for (let b = 1; b <= maxB; b++) {
-      const evs = DATA.timeline[String(b)] || [];
-      const keys = [...new Set(evs.map(e => snapKey(b, e.off)))];
-      let bSum = 0, hasErr = false, touched = false;
-      keys.forEach(k => {
-        const rec = mMap[k];
-        if (rec) {
-          touched = true;
-          bSum += Math.min(3, Number(rec.s) || 0);
-          if (rec.err) hasErr = true;
-        }
-      });
-      totalSlices += keys.length;
-      sumScore += bSum;
-      if (exams[String(b)]) examBars++;
-      const bPct = keys.length ? Math.round((bSum / (keys.length * 3)) * 100) : 0;
-      barStats.push({ bar: b, pct: bPct, hasErr, touched, exam: !!exams[String(b)], errCnt: errs[String(b)] || 0 });
-    }
+    // Hero CTA
+    const nextL = getNextUnfinishedLesson();
+    const nextSteps = nextL ? getLessonSteps(nextL) : ['both'];
+    const nextProg = (nextL && saved.lessonProgress && saved.lessonProgress[nextL.id]) || {};
+    const nextSt = nextSteps.find(st => !nextProg[st]) || nextSteps[nextSteps.length - 1];
+    document.getElementById('plan-hero-kicker').textContent = `${currentPiece.title} · Пройдено ${planPct}%`;
+    document.getElementById('plan-hero-title').textContent = nextL ? nextL.name : 'Пьеса освоена!';
+    document.getElementById('plan-hero-sub').textContent = nextL
+      ? `Такты ${nextL.from}–${nextL.to} · Следующий шаг: ${STEP_LABELS[nextSt]}`
+      : 'Все разделы и сшивки пройдены!';
+    const heroBtn = document.getElementById('plan-hero-btn');
+    heroBtn.dataset.startLesson = nextL ? nextL.id : '';
+    heroBtn.dataset.startStep = nextSt;
 
-    const piecePct = totalSlices ? Math.round((sumScore / (totalSlices * 3)) * 100) : 0;
+    // KPIs
     const xp = allSaved.stats.xp || 0;
     const lvl = Math.floor(xp / 150) + 1;
     const ranks = ['Новичок', 'Ученик', 'Исполнитель', 'Пианист', 'Мастер', 'Виртуоз'];
@@ -2288,14 +2531,14 @@
 
     kpiEl.innerHTML = `
       <div class="pr-kpi">
-        <div class="pr-kpi-lbl">🏆 Изучено</div>
-        <div class="pr-kpi-val">${piecePct}%</div>
-        <div class="pr-kpi-sub">Экзамен: ${examBars} / ${maxB} тактов</div>
+        <div class="pr-kpi-lbl">🗺 План</div>
+        <div class="pr-kpi-val">${planPct}%</div>
+        <div class="pr-kpi-sub">${doneSteps} / ${totalSteps} шагов</div>
       </div>
       <div class="pr-kpi">
         <div class="pr-kpi-lbl">🔥 Серия</div>
         <div class="pr-kpi-val">${streak} дн.</div>
-        <div class="pr-kpi-sub">Играй по чуть-чуть каждый день</div>
+        <div class="pr-kpi-sub">Каждый день по чуть-чуть</div>
       </div>
       <div class="pr-kpi">
         <div class="pr-kpi-lbl">⏱ Сегодня</div>
@@ -2309,33 +2552,63 @@
       </div>
     `;
 
-    if (nameEl) nameEl.textContent = '· ' + currentPiece.title;
-    mapEl.innerHTML = barStats.map(bs => {
-      let cls = '';
-      if (bs.exam) cls = ' st-exam';
-      else if (bs.pct >= 80) cls = ' st-good';
-      else if (bs.hasErr && bs.pct < 50) cls = ' st-weak';
-      else if (bs.touched) cls = ' st-mid';
-      return `<button class="pr-bar-tile${cls}" data-train-bar="${bs.bar}" title="Такт ${bs.bar} · ${bs.pct}%">${bs.exam ? '⭐' : ''}${bs.bar}</button>`;
+    // Curriculum sections
+    const curL = getActiveLesson();
+    secEl.innerHTML = sections.map(sec => {
+      let sTot = 0, sDone = 0;
+      const rows = sec.lessons.map(l => {
+        const steps = getLessonSteps(l);
+        const p = (saved.lessonProgress && saved.lessonProgress[l.id]) || {};
+        sTot += steps.length;
+        let lDone = 0;
+        steps.forEach(st => { if (p[st]) { sDone++; lDone++; } });
+        const allDone = lDone === steps.length;
+        const isCur = curL && curL.id === l.id;
+        const pills = steps.map(st => `<span class="plan-pill${p[st] ? ' done' : ''}">${p[st] ? '✓ ' : ''}${STEP_LABELS[st]}</span>`).join('');
+        return `
+          <div class="plan-item${allDone ? ' is-done' : ''}${isCur ? ' is-cur' : ''}${l.stitch ? ' is-stitch' : ''}" data-start-lesson="${l.id}">
+            <div>
+              <div class="plan-item-name">${l.name}</div>
+              <div class="plan-item-bars">Такты ${l.from}–${l.to}</div>
+            </div>
+            <div class="plan-pills">${pills}</div>
+          </div>
+        `;
+      }).join('');
+      const sPct = sTot ? Math.round((sDone / sTot) * 100) : 0;
+      return `
+        <div class="plan-sec">
+          <div class="plan-sec-head">
+            <span class="plan-sec-title">${sec.title}</span>
+            <span class="plan-sec-pct">${sPct}%</span>
+          </div>
+          <div class="plan-lessons">${rows}</div>
+        </div>
+      `;
     }).join('');
 
-    const weakBars = barStats
-      .filter(bs => bs.errCnt > 0 || (bs.hasErr && bs.pct < 80))
-      .sort((a, b2) => (b2.errCnt - a.errCnt) || (a.pct - b2.pct))
-      .slice(0, 5);
+    // Weak bars
+    const maxB = currentPiece.barsCount || 40;
+    const errs = saved.barErrors || {};
+    const weakBars = [];
+    for (let b = 1; b <= maxB; b++) {
+      if (errs[String(b)] > 0) weakBars.push({ bar: b, errCnt: errs[String(b)] });
+    }
+    weakBars.sort((a, b2) => b2.errCnt - a.errCnt);
     if (weakEl) {
       if (!weakBars.length) {
-        weakEl.innerHTML = '<div style="font-size:13px;color:#64748B;padding:8px 0">Пока нет проблемных мест — подключи 🎹 MIDI и поиграй выбранный отрезок, здесь появятся такты с запинками!</div>';
+        weakEl.innerHTML = '<div style="font-size:13px;color:#64748B;padding:8px 0">Пока нет запинок — нажми «Играть сейчас» и подключи 🎹 MIDI!</div>';
       } else {
-        weakEl.innerHTML = weakBars.map(bs => `
+        weakEl.innerHTML = weakBars.slice(0, 5).map(bs => `
           <div class="pr-weak-row">
-            <span>Такт ${bs.bar} · <small style="color:#DC2626">${bs.errCnt} запинок</small> · <small style="color:#64748B">${bs.pct}%</small></span>
+            <span>Такт ${bs.bar} · <small style="color:#DC2626">${bs.errCnt} запинок</small></span>
             <button class="pr-go-btn" data-train-bar="${bs.bar}">Потренировать →</button>
           </div>
         `).join('');
       }
     }
 
+    // 7-day activity
     if (daysEl) {
       const wd = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
       const days = allSaved.stats.days || {};
@@ -2359,6 +2632,11 @@
   }
 
   document.getElementById('progress-studio').addEventListener('click', e => {
+    const lBtn = e.target.closest('[data-start-lesson]');
+    if (lBtn && lBtn.dataset.startLesson) {
+      startLesson(lBtn.dataset.startLesson, lBtn.dataset.startStep || null);
+      return;
+    }
     const btn = e.target.closest('[data-train-bar]');
     if (!btn) return;
     const b = Number(btn.dataset.trainBar);
@@ -2378,18 +2656,11 @@
   document.querySelectorAll('#staff-tabs [data-staff-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
       stopPlayback();
-      staffFilter = btn.dataset.staffFilter;
-      document.querySelectorAll('#staff-tabs .seg-tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.body.classList.remove('staff-treble', 'staff-bass');
-      if (staffFilter === 'treble') document.body.classList.add('staff-treble');
-      if (staffFilter === 'bass') document.body.classList.add('staff-bass');
-      document.body.classList.toggle('clean-score', cleanScore);
-      clearLit();
-      paintMastery();
+      setStaffFilter(btn.dataset.staffFilter);
       if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     });
   });
+  renderLessonStrip();
 
   const setPop = document.getElementById('settings-pop');
   document.getElementById('settings-btn').addEventListener('click', e => { e.stopPropagation(); setPop.classList.toggle('open'); });
@@ -2397,11 +2668,6 @@
     kbCurtainOn = chkCurtain.checked;
     document.body.classList.toggle('kb-curtain-on', kbCurtainOn);
     if (!kbCurtainOn && kbStage) kbStage.classList.remove('peeking');
-    persist();
-  });
-  if (chkSight) chkSight.addEventListener('change', () => {
-    sightAidOn = chkSight.checked;
-    document.body.classList.toggle('sight-aid', sightAidOn);
     persist();
   });
   chkClean.addEventListener('change', () => {
