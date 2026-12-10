@@ -645,6 +645,50 @@
     margin-top: 14px; padding: 11px 14px; border-radius: 12px;
     background: #F8FAFC; border: 1.5px dashed #CBD5E1; font-size: 13px; color: var(--muted); text-align: center;
   }
+
+  /* Interactive Musical Symbol Glossary Popover */
+  .sym-hit {
+    fill: transparent; stroke: transparent; stroke-width: 24;
+    cursor: pointer; pointer-events: all; transition: fill .14s, stroke .14s;
+  }
+  .sym-hit:hover { fill: rgba(37, 99, 235, 0.11); stroke: rgba(37, 99, 235, 0.35); }
+  .sym-hit.sym-active { fill: rgba(37, 99, 235, 0.18); stroke: #2563EB; stroke-width: 30; }
+  #sym-pop {
+    position: fixed; left: 50%; bottom: 18px;
+    transform: translateX(-50%) translateY(14px);
+    z-index: 85; width: min(460px, calc(100vw - 24px));
+    background: #FFFFFF; color: var(--ink);
+    border: 1.5px solid #BFDBFE; border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: 0 16px 42px rgba(15, 23, 42, 0.22);
+    opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    display: flex; align-items: flex-start; gap: 13px;
+  }
+  #sym-pop.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .sym-pop-glyph {
+    flex-shrink: 0; min-width: 48px; height: 48px; padding: 0 8px;
+    border-radius: 13px; background: #EFF6FF; border: 1.5px solid #BFDBFE;
+    color: #1D4ED8; font-size: 26px; font-weight: 800; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sym-pop-body { flex: 1; min-width: 0; }
+  .sym-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .sym-pop-title { font-size: 15px; font-weight: 800; color: #0F172A; line-height: 1.25; }
+  .sym-pop-tag {
+    font-size: 11px; font-weight: 700; color: #1D4ED8; background: #DBEAFE;
+    padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+  }
+  .sym-pop-desc { font-size: 13.5px; line-height: 1.45; color: #334155; }
+  .sym-pop-tip {
+    margin-top: 6px; padding-top: 6px; border-top: 1px solid #E2E8F0;
+    font-size: 12.5px; line-height: 1.4; color: #1E40AF; font-weight: 600;
+  }
+  .sym-pop-close {
+    flex-shrink: 0; border: none; background: #F1F5F9; color: #475569;
+    width: 30px; height: 30px; border-radius: 9px; font-size: 14px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
 </style>
 </head>
 <body class="mode-notes">
@@ -986,6 +1030,19 @@
   </footer>
 
   <div id="midi-toast"></div>
+  <!-- MUSICAL SYMBOL GLOSSARY POPOVER -->
+  <div id="sym-pop" role="dialog" aria-live="polite">
+    <div class="sym-pop-glyph" id="sym-pop-glyph">𝄿</div>
+    <div class="sym-pop-body">
+      <div class="sym-pop-head">
+        <span class="sym-pop-title" id="sym-pop-title">Значок</span>
+        <span class="sym-pop-tag" id="sym-pop-tag">Справка</span>
+      </div>
+      <div class="sym-pop-desc" id="sym-pop-desc"></div>
+      <div class="sym-pop-tip" id="sym-pop-tip"></div>
+    </div>
+    <button class="sym-pop-close" id="sym-pop-close" title="Закрыть">✕</button>
+  </div>
   <!-- EXAM CELEBRATION MODAL -->
   <div id="exam-overlay">
     <div class="exam-sheet">
@@ -3208,6 +3265,15 @@
       path.setAttribute('stroke-linecap', 'round');
       path.setAttribute('stroke-linejoin', 'round');
       path.setAttribute('opacity', '0.88');
+      path.style.cursor = 'pointer';
+      path.addEventListener('click', e => {
+        e.stopPropagation();
+        showSymbolInfo({
+          glyph: '──', tag: 'Педаль', title: 'Держим правую педаль',
+          desc: 'Зелёная линия означает, что правая педаль нажата — ноты звучат связно и не обрываются.',
+          tip: 'Держи пятку на полу и спокойно прижимай педаль носком.'
+        }, path);
+      });
       layer.appendChild(path);
     }
 
@@ -3216,6 +3282,15 @@
       c.setAttribute('cx', String(x)); c.setAttribute('cy', String(peakY));
       c.setAttribute('r', '62'); c.setAttribute('fill', '#F59E0B');
       c.setAttribute('stroke', '#FFFFFF'); c.setAttribute('stroke-width', '22');
+      c.style.cursor = 'pointer';
+      c.addEventListener('click', e => {
+        e.stopPropagation();
+        showSymbolInfo({
+          glyph: '∧', tag: 'Педаль', title: 'Кивок педали (смена)',
+          desc: 'В этом месте меняется гармония. Нужно обновить педаль, чтобы старый аккорд не смешался с новым в «грязь».',
+          tip: 'Сначала нажми новые клавиши и в ту же долю секунды быстро приподними и снова опусти ногу.'
+        }, c);
+      });
       layer.appendChild(c);
     });
     startXs.forEach(x => {
@@ -3223,11 +3298,287 @@
       c.setAttribute('cx', String(x)); c.setAttribute('cy', String(pedY));
       c.setAttribute('r', '56'); c.setAttribute('fill', '#16A34A');
       c.setAttribute('stroke', '#FFFFFF'); c.setAttribute('stroke-width', '20');
+      c.style.cursor = 'pointer';
+      c.addEventListener('click', e => {
+        e.stopPropagation();
+        showSymbolInfo({
+          glyph: '└', tag: 'Педаль', title: 'Нажать педаль',
+          desc: 'Начало педального отрезка — плавно нажимаем правую педаль до упора.',
+          tip: 'Нажимай педаль сразу после того, как пальцы взяли первую ноту или аккорд.'
+        }, c);
+      });
       layer.appendChild(c);
     });
 
     const parentLayer = firstM.parentNode;
     if (parentLayer) parentLayer.appendChild(layer);
+  }
+
+  // ---- Interactive Musical Symbol Glossary ----
+  const symPopEl = document.getElementById('sym-pop');
+  const symPopGlyph = document.getElementById('sym-pop-glyph');
+  const symPopTitle = document.getElementById('sym-pop-title');
+  const symPopTag = document.getElementById('sym-pop-tag');
+  const symPopDesc = document.getElementById('sym-pop-desc');
+  const symPopTip = document.getElementById('sym-pop-tip');
+  let activeSymHit = null;
+
+  function hideSymbolInfo() {
+    if (symPopEl) symPopEl.classList.remove('open');
+    if (activeSymHit) {
+      activeSymHit.classList.remove('sym-active');
+      activeSymHit = null;
+    }
+  }
+  function showSymbolInfo(info, hitEl) {
+    if (!symPopEl || !info) return;
+    if (activeSymHit && activeSymHit !== hitEl) activeSymHit.classList.remove('sym-active');
+    activeSymHit = hitEl || null;
+    if (activeSymHit && activeSymHit.classList.contains('sym-hit')) activeSymHit.classList.add('sym-active');
+    symPopGlyph.textContent = info.glyph || '♪';
+    symPopTitle.textContent = info.title || 'Музыкальный знак';
+    symPopTag.textContent = info.tag || 'Справка';
+    symPopDesc.textContent = info.desc || '';
+    if (info.tip) {
+      symPopTip.textContent = '💡 ' + info.tip;
+      symPopTip.style.display = 'block';
+    } else {
+      symPopTip.style.display = 'none';
+    }
+    symPopEl.classList.add('open');
+  }
+  document.getElementById('sym-pop-close').addEventListener('click', e => { e.stopPropagation(); hideSymbolInfo(); });
+  document.addEventListener('click', e => {
+    if (symPopEl && symPopEl.classList.contains('open') && !symPopEl.contains(e.target)) hideSymbolInfo();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSymbolInfo(); });
+
+  function describeSvgSymbol(el, kind) {
+    let attr = {};
+    try { if (el.id && verovioTk) attr = verovioTk.getElementAttr(el.id) || {}; } catch (_) {}
+    if (kind === 'mRest') {
+      return {
+        glyph: '𝄻', tag: 'Пауза', title: 'Целая пауза (весь такт)',
+        desc: 'Эта рука молчит целый такт. Выглядит как чёрный прямоугольник, подвешенный под 4-й линейкой.',
+        tip: 'Просто дай этой руке отдохнуть до следующего такта.'
+      };
+    }
+    if (kind === 'rest') {
+      const dur = String(attr.dur || '');
+      const REST_MAP = {
+        '1': { glyph: '𝄻', title: 'Целая пауза', desc: 'Тишина на целый такт (или 4 четверти). Чёрный кирпичик висит под 4-й линейкой.', tip: 'Рука полностью отдыхает, клавиши не нажимаем.' },
+        '2': { glyph: '𝄼', title: 'Половинная пауза', desc: 'Тишина длиной в половинную ноту (2 четверти). Выглядит как «шляпка» на 3-й линейке.', tip: 'Выдержи спокойную паузу — это рука пока не вступает.' },
+        '4': { glyph: '𝄽', title: 'Четвертная пауза', desc: 'Тишина длиной в одну четверть (как один шаг пульса). Зигзагообразный значок.', tip: 'Пропусти один шаг и переходи к следующей ноте.' },
+        '8': { glyph: '𝄾', title: 'Восьмая пауза', desc: 'Короткая тишина на полчетверти. Палочка с одним флажком-крючком.', tip: 'Очень короткий вдох перед следующей нотой.' },
+        '16': { glyph: '𝄿', title: 'Шестнадцатая пауза', desc: 'Очень короткая тишина (четверть от четверти). Палочка с двумя крючками.', tip: 'Обычно стоит прямо перед быстрым вступлением ноты на слабую долю.' },
+        '32': { glyph: '𝅀', title: 'Тридцать вторая пауза', desc: 'Мгновенная микропауза с тремя крючками.', tip: 'Едва заметная задержка перед следующей нотой.' }
+      };
+      const r = REST_MAP[dur] || { glyph: '𝄽', title: 'Пауза', desc: 'Знак тишины: в этот момент рука не играет и ждёт следующей ноты.', tip: 'Не нажимай лишних клавиш, просто переходи дальше.' };
+      return { tag: 'Пауза', ...r };
+    }
+    if (kind === 'clef') {
+      if (attr.shape === 'F') {
+        return {
+          glyph: '𝄢', tag: 'Ключ', title: 'Басовый ключ (левая рука)',
+          desc: 'Обозначает нижний регистр — обычно играется левой рукой. Две точки ключа обнимают 4-ю линейку снизу.',
+          tip: 'Эта 4-я линейка между точками — твой главный якорь Фа3!'
+        };
+      }
+      return {
+        glyph: '𝄞', tag: 'Ключ', title: 'Скрипичный ключ (правая рука)',
+        desc: 'Обозначает верхний регистр — обычно играется правой рукой. Внутренний завиток ключа обхватывает 2-ю линейку снизу.',
+        tip: 'Эта 2-я линейка в центре завитка — твой главный якорь Соль4!'
+      };
+    }
+    if (kind === 'keySig') {
+      const sig = String(attr.sig || '');
+      if (sig === '6f') {
+        return {
+          glyph: '♭×6', tag: 'Тональность', title: '6 бемолей при ключе (Ми-бемоль минор)',
+          desc: 'Действуют на ВСЮ пьесу: все Си, Ми, Ля, Ре, Соль и До автоматически сдвигаются на полтона влево (кроме мест с бекаром ♮).',
+          tip: 'Помни про ловушку: До♭ — это белая клавиша Си (соседка слева от До)!'
+        };
+      }
+      if (sig === '1s') {
+        return {
+          glyph: '#×1', tag: 'Тональность', title: '1 диез при ключе (Ми минор)',
+          desc: 'Действует на ВСЮ пьесу: каждая нота Фа автоматически играется как Фа# (чёрная клавиша справа от Фа), если не стоит бекар ♮.',
+          tip: 'Все остальные ноты в этой пьесе — обычные белые, если перед ними нет отдельного знака.'
+        };
+      }
+      const m = sig.match(/^(\d+)([sf])$/);
+      if (m) {
+        const isS = m[2] === 's';
+        return {
+          glyph: (isS ? '#' : '♭') + '×' + m[1], tag: 'Тональность',
+          title: `Знаки при ключе (${m[1]} ${isS ? 'диез(а/ов)' : 'бемоль(я/ей)'})`,
+          desc: 'Эти знаки действуют на все соответствующие ноты на протяжении всего произведения, если их не отменяет бекар ♮.',
+          tip: 'Диез (#) — сдвиг на клавишу вправо, бемоль (♭) — на клавишу влево.'
+        };
+      }
+      return { glyph: '♭#', tag: 'Тональность', title: 'Знаки при ключе', desc: 'Показывают, какие ноты автоматически повышаются или понижаются во всей пьесе.', tip: '' };
+    }
+    if (kind === 'meterSig') {
+      const c = String(attr.count || ''), u = String(attr.unit || '');
+      if (c === '3' && u === '2') {
+        return {
+          glyph: '3/2', tag: 'Размер', title: 'Размер 3/2 (три половинных в такте)',
+          desc: 'В каждом такте 3 широких, певучих шага — каждый длиной в половинную ноту.',
+          tip: 'Удобно считать вслух: «Раз-и, Два-и, Три-и».'
+        };
+      }
+      if (c === '2' && u === '4') {
+        return {
+          glyph: '2/4', tag: 'Размер', title: 'Размер 2/4 (две четверти в такте)',
+          desc: 'В каждом такте 2 чётких шага по четвертной ноте.',
+          tip: 'Считай ровно: «Раз-и, Два-и».'
+        };
+      }
+      if (c === '1' && u === '4') {
+        return {
+          glyph: '1/4', tag: 'Размер', title: 'Размер 1/4 (короткий такт-переход)',
+          desc: 'В этом такте всего 1 четверть вместо двух — короткая связка перед возвращением основной темы.',
+          tip: 'Не жди вторую долю: сразу после первой переходи в следующий такт.'
+        };
+      }
+      return {
+        glyph: (c && u) ? `${c}/${u}` : '4/4', tag: 'Размер',
+        title: (c && u) ? `Размер такта ${c}/${u}` : 'Размер такта',
+        desc: 'Верхняя цифра показывает, сколько долей в такте, нижняя — какой они длительности.',
+        tip: ''
+      };
+    }
+    if (kind === 'accid') {
+      let a = String(attr.accid || attr['accid.ges'] || '');
+      if (!a) {
+        const useEl = el.querySelector('use');
+        const href = useEl ? (useEl.getAttribute('xlink:href') || useEl.getAttribute('href') || '') : '';
+        if (href.includes('E261')) a = 'n';
+        else if (href.includes('E260')) a = 'f';
+        else if (href.includes('E262')) a = 's';
+        else if (href.includes('E264')) a = 'ff';
+        else if (href.includes('E263')) a = 'ss';
+      }
+      if (a === 'n') return {
+        glyph: '♮', tag: 'Знак у ноты', title: 'Бекар (отмена знака)',
+        desc: 'Отменяет бемоль или диез (даже тот, что стоит при ключе) до конца этого такта.',
+        tip: 'Играй обычную «чистую» белую клавишу этой ноты.'
+      };
+      if (a === 'ff') return {
+        glyph: '𝄫', tag: 'Знак у ноты', title: 'Дубль-бемоль (понижение на 2 полутона)',
+        desc: 'Сдвигает ноту сразу на две соседние клавиши влево (на целый тон). Действует до конца такта.',
+        tip: 'Например, Си𝄫 нажимается как обычная белая клавиша Ля.'
+      };
+      if (a === 'f') return {
+        glyph: '♭', tag: 'Знак у ноты', title: 'Бемоль (на полтона ниже)',
+        desc: 'Понижает ноту на полтона — нажимаем ближайшую клавишу слева (обычно чёрную). Действует до конца такта.',
+        tip: 'Если слева от белой нет чёрной (у До и Фа), нажимаем соседнюю белую слева.'
+      };
+      if (a === 'ss' || a === 'x') return {
+        glyph: '𝄪', tag: 'Знак у ноты', title: 'Дубль-диез (повышение на 2 полутона)',
+        desc: 'Сдвигает ноту сразу на две соседние клавиши вправо (на целый тон). Действует до конца такта.',
+        tip: ''
+      };
+      if (a === 's') return {
+        glyph: '#', tag: 'Знак у ноты', title: 'Диез (на полтона выше)',
+        desc: 'Повышает ноту на полтона — нажимаем ближайшую клавишу справа (обычно чёрную). Действует до конца такта.',
+        tip: 'Если справа от белой нет чёрной (у Ми и Си), нажимаем соседнюю белую справа.'
+      };
+      return { glyph: '♮', tag: 'Знак у ноты', title: 'Знак альтерации', desc: 'Временно меняет высоту этой ноты до конца такта.', tip: '' };
+    }
+    if (kind === 'dots') {
+      return {
+        glyph: '•', tag: 'Длительность', title: 'Точка справа от ноты',
+        desc: 'Увеличивает длительность ноты ровно наполовину (+50%). Например, половинная с точкой звучит как 3 четверти.',
+        tip: 'Просто держи эту ноту в полтора раза дольше обычного.'
+      };
+    }
+    if (kind === 'tie') {
+      return {
+        glyph: '⌒', tag: 'Связка', title: 'Лига (залигованная нота)',
+        desc: 'Дуга соединяет две одинаковые ноты в одну длинную. Вторую ноту заново нажимать НЕ нужно.',
+        tip: 'Просто продолжай удерживать клавишу с первого нажатия.'
+      };
+    }
+    if (kind === 'arpeg') {
+      return {
+        glyph: '∿', tag: 'Приём игры', title: 'Арпеджио («веер»)',
+        desc: 'Вертикальная волнистая линия у аккорда: ноты берутся не одновременно ударом, а быстро перебираются снизу вверх.',
+        tip: 'Играй мягким «веером» в своём темпе — приложение засчитает аккорд без ошибки!'
+      };
+    }
+    if (kind === 'mordent') {
+      return {
+        glyph: '𝆝', tag: 'Украшение', title: 'Мордент (быстрый перебор)',
+        desc: 'Короткое украшение в стиле барокко: быстро нажимаешь основную ноту → соседнюю → обратно на основную.',
+        tip: 'В MIDI-режиме можно украшать свободно или просто сыграть основную ноту — штрафа не будет.'
+      };
+    }
+    if (kind === 'trill') {
+      return {
+        glyph: 'tr', tag: 'Украшение', title: 'Трель',
+        desc: 'Быстрое многократное чередование основной ноты и соседней верхней на всё время её звучания.',
+        tip: 'Делай столько переборов и в той скорости, как тебе удобно — трель засчитывается свободно.'
+      };
+    }
+    if (kind === 'fermata') {
+      return {
+        glyph: '𝄐', tag: 'Выразительность', title: 'Фермата («глазок»)',
+        desc: 'Знак остановки и продления: держи эту ноту или аккорд заметно дольше, чем написано, пока звук красиво не растворится.',
+        tip: 'Не спеши отпускать клавиши и педаль — это торжественная точка в конце фразы.'
+      };
+    }
+    if (kind === 'grpSym') {
+      return {
+        glyph: '{', tag: 'Система', title: 'Акколада (фигурная скобка)',
+        desc: 'Объединяет верхнюю строчку (правая рука) и нижнюю строчку (левая рука), чтобы было видно, что они играются вместе.',
+        tip: ''
+      };
+    }
+    return null;
+  }
+
+  function attachSymbolTooltips(box) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const specs = [
+      { sel: 'g.rest', kind: 'rest', pad: 70 },
+      { sel: 'g.mRest', kind: 'mRest', pad: 80 },
+      { sel: 'g.arpeg', kind: 'arpeg', pad: 75 },
+      { sel: 'g.mordent', kind: 'mordent', pad: 85 },
+      { sel: 'g.trill', kind: 'trill', pad: 85 },
+      { sel: 'g.fermata', kind: 'fermata', pad: 85 },
+      { sel: 'g.tie', kind: 'tie', pad: 45 },
+      { sel: 'g.clef', kind: 'clef', pad: 65 },
+      { sel: 'g.keySig', kind: 'keySig', pad: 55 },
+      { sel: 'g.meterSig', kind: 'meterSig', pad: 65 },
+      { sel: 'g.grpSym', kind: 'grpSym', pad: 55 },
+      { sel: 'g.accid', kind: 'accid', pad: 22 },
+      { sel: 'g.dots', kind: 'dots', pad: 24 }
+    ];
+    specs.forEach(({ sel, kind, pad }) => {
+      box.querySelectorAll(sel).forEach(el => {
+        let b;
+        try { b = el.getBBox(); } catch (_) { return; }
+        if (!b || b.width <= 0 || b.height <= 0) return;
+        const info = describeSvgSymbol(el, kind);
+        if (!info) return;
+        const host = el.closest('g.measure') || el.parentNode;
+        if (!host) return;
+        const hit = document.createElementNS(ns, 'rect');
+        hit.setAttribute('class', 'sym-hit');
+        hit.setAttribute('data-sym-kind', kind);
+        hit.setAttribute('x', String(b.x - pad));
+        hit.setAttribute('y', String(b.y - pad));
+        hit.setAttribute('width', String(b.width + pad * 2));
+        hit.setAttribute('height', String(b.height + pad * 2));
+        hit.setAttribute('rx', String(Math.min(70, pad + 20)));
+        hit.addEventListener('click', e => {
+          e.stopPropagation();
+          showSymbolInfo(info, hit);
+        });
+        host.appendChild(hit);
+      });
+    });
   }
 
   function renderRibbonSvg() {
@@ -3404,12 +3755,14 @@
           hit.setAttribute('rx', '80');
           hit.addEventListener('click', e => {
             e.stopPropagation();
+            hideSymbolInfo();
             if (isPlaying && document.body.classList.contains('mode-notes')) playNotesRangeLoop(barNum, offVal);
             else playSlice(barNum, offVal);
           });
           mEl.appendChild(hit);
         });
       });
+      attachSymbolTooltips(box);
       requestAnimationFrame(() => {
         if (typeof saved.scrollRatio === 'number' && saved.scrollRatio >= 0 && ribbonScroller.scrollWidth > ribbonScroller.clientWidth) {
           ribbonScroller.scrollLeft = Math.round(saved.scrollRatio * ribbonScroller.scrollWidth);
