@@ -2339,33 +2339,43 @@
     }
   }
 
+  let midiConnectedCount = 0;
+
   function refreshMidiInputs(announce = false) {
     if (!midiAccess) return;
     const names = [];
     for (const input of midiAccess.inputs.values()) {
-      if (input.state === 'connected') {
-        input.onmidimessage = midiEnabled ? handleMidiMessage : null;
+      if (input.state !== 'disconnected') {
+        if (midiEnabled) {
+          try { if (input.connection !== 'open' && typeof input.open === 'function') input.open().catch(() => {}); } catch (_) {}
+          input.onmidimessage = handleMidiMessage;
+        } else {
+          input.onmidimessage = null;
+        }
         names.push(input.name || 'MIDI');
       }
     }
+    midiConnectedCount = names.length;
     midiBtn.classList.remove('connected', 'waiting');
     if (!midiEnabled) {
       midiBtn.textContent = '🎹 MIDI';
       paintMastery();
+      updatePedalLiveUi();
       return;
     }
     if (names.length) {
       midiBtn.classList.add('connected');
       midiBtn.textContent = '🎹 MIDI ●';
       midiBtn.title = 'Подключено: ' + names.join(', ');
-      if (announce) showMidiToast('🎹 Подключено: ' + names[0] + ' — играйте выбранные такты!');
+      if (announce) showMidiToast('🎹 Подключено: ' + names[0] + ' — играйте!');
     } else {
       midiBtn.classList.add('waiting');
       midiBtn.textContent = '🎹 MIDI …';
-      midiBtn.title = 'Ожидание подключения USB MIDI пианино';
-      if (announce) showMidiToast('🔌 Подключите пианино по USB — MIDI подхватится автоматически', 3500);
+      midiBtn.title = 'Ожидание USB MIDI — нажмите для повтора';
+      if (announce) showMidiToast('🔌 Устройство не найдено — проверь USB-кабель и нажми 🎹 MIDI ещё раз', 3500);
     }
     paintMastery();
+    updatePedalLiveUi();
   }
 
   async function connectMidi(silent = false) {
@@ -2374,7 +2384,8 @@
       return;
     }
     try {
-      if (!midiAccess) {
+      // On manual click, always request fresh MIDIAccess so Chrome re-scans USB devices
+      if (!silent || !midiAccess) {
         midiAccess = await navigator.requestMIDIAccess({ sysex: false });
         midiAccess.onstatechange = () => { if (midiEnabled) refreshMidiInputs(true); };
       }
@@ -2390,11 +2401,17 @@
   }
 
   async function toggleMidi() {
+    // If waiting with 0 devices connected, tap forces a fresh USB reconnect instead of turning off!
+    if (midiEnabled && midiConnectedCount === 0) {
+      await connectMidi(false);
+      return;
+    }
     if (midiEnabled) {
       midiEnabled = false;
       allSaved.autoMidi = false;
       persist(true);
       refreshMidiInputs(false);
+      midiAccess = null;
       showMidiToast('MIDI отключён');
       return;
     }
