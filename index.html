@@ -118,65 +118,77 @@
     width: 100%; max-width: 100%;
     background: #fff; border: 1px solid var(--border); border-radius: 18px;
     box-shadow: 0 6px 24px rgba(15,23,42,0.05);
-    padding: 14px 0; overflow: hidden;
-    display: flex; flex-direction: column; justify-content: center;
+    padding: 8px 0 10px; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
   }
+  /* Bar Progress Mini-Map */
+  .minimap-wrap {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 14px 4px; border-bottom: 1px solid #F1F5F9;
+  }
+  .minimap-grid {
+    flex: 1 1 auto; display: flex; align-items: center; gap: 3px;
+    overflow-x: auto; scrollbar-width: none; padding: 2px 0;
+  }
+  .minimap-grid::-webkit-scrollbar { display: none; }
+  .mm-bar {
+    flex: 1 0 21px; max-width: 30px; height: 22px;
+    border-radius: 6px; border: 1.5px solid #E2E8F0; background: #F8FAFC;
+    color: #64748B; font-size: 10.5px; font-weight: 800;
+    cursor: pointer; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .1s, background .12s, border-color .12s;
+  }
+  .mm-bar.in-range { border-color: #93C5FD; color: #1E40AF; }
+  .mm-bar.mark-review { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+  .mm-bar.mark-done { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+  .mm-bar.is-current { box-shadow: 0 0 0 2px #2563EB; transform: scale(1.08); z-index: 2; }
+  .minimap-stat {
+    flex-shrink: 0; font-size: 12px; font-weight: 800; color: #166534;
+    background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px;
+    padding: 2px 8px; white-space: nowrap;
+  }
+  /* Step-by-Step Controls & Mark Buttons */
+  .step-dock {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 14px 0; border-top: 1px solid #F1F5F9;
+  }
+  .step-btn {
+    border: 1.5px solid var(--border); background: #F8FAFC; color: var(--ink);
+    min-height: 46px; border-radius: 12px;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .08s, background .12s;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .step-btn:active { transform: scale(0.97); }
+  .step-sec { min-width: 54px; padding: 0 12px; font-size: 17px; }
+  .step-next {
+    flex: 1 1 auto; background: var(--blue); color: #fff;
+    border-color: var(--blue-dark); box-shadow: 0 3px 0 var(--blue-dark);
+    font-size: 16px; letter-spacing: 0.01em;
+  }
+  .step-next:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--blue-dark); }
+  .mark-group {
+    display: inline-flex; gap: 5px; flex-shrink: 0;
+    padding-left: 6px; border-left: 1.5px solid #E2E8F0;
+  }
+  .mark-btn {
+    min-width: 46px; min-height: 46px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: #fff;
+    font-size: 18px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform .08s, background .12s, border-color .12s;
+  }
+  .mark-btn:active { transform: scale(0.95); }
+  .mark-btn.active[data-mark="review"] { background: #FEF3C7; border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245,158,11,0.28); }
+  .mark-btn.active[data-mark="done"] { background: #DCFCE7; border-color: #22C55E; box-shadow: 0 0 0 2px rgba(34,197,94,0.28); }
   #ribbon-scroller {
     width: 100%; overflow-x: auto; overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    padding: 6px 24px;
+    padding: 4px 24px;
     scrollbar-width: thin;
   }
-  #ribbon-stage {
-    position: relative;
-    display: inline-block;
-    min-width: 100%;
-    padding-top: 84px;
-  }
-  #lookahead-layer {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 82px;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .la-col {
-    position: absolute;
-    bottom: 2px;
-    transform: translateX(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    pointer-events: auto;
-    cursor: pointer;
-    transition: opacity .12s;
-  }
-  .la-col.step-1 { opacity: 1; }
-  .la-col.step-2 { opacity: 0.88; }
-  .la-col.step-3 { opacity: 0.72; }
-  .la-col::after {
-    content: '';
-    width: 2px;
-    height: 6px;
-    border-radius: 2px;
-    background: #94A3B8;
-    margin-top: 1px;
-  }
-  .la-badge {
-    font-size: 10.5px;
-    font-weight: 800;
-    line-height: 1.15;
-    padding: 2px 5px;
-    border-radius: 6px;
-    white-space: nowrap;
-    box-shadow: 0 1px 2px rgba(15,23,42,0.08);
-  }
-  .la-col.compact { gap: 1px; }
-  .la-col.compact .la-badge { font-size: 9px; padding: 1px 4px; line-height: 1.05; }
-  .la-badge.tr { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
-  .la-badge.bs { background: #DBEAFE; color: #1E40AF; border: 1px solid #60A5FA; }
-  .la-badge.both { background: #EDE9FE; color: #5B21B6; border: 1px solid #8B5CF6; }
   #ribbon-box {
     display: inline-block; min-width: 100%;
   }
@@ -386,10 +398,6 @@
             <input type="range" id="zoom-slider" min="70" max="155" value="100">
           </div>
           <div class="set-row">
-            <span>👀 Подсказка +3 ноты</span>
-            <input type="checkbox" id="chk-lookahead" checked>
-          </div>
-          <div class="set-row">
             <span>🧪 Упростить ноты</span>
             <input type="checkbox" id="chk-clean">
           </div>
@@ -411,12 +419,22 @@
     <!-- Mode 1: ONE SEAMLESS CONTINUOUS HORIZONTAL RIBBON -->
     <div id="notes-studio">
       <div class="ribbon-card">
+        <div class="minimap-wrap">
+          <div class="minimap-grid" id="minimap-grid"></div>
+          <span class="minimap-stat" id="minimap-stat">🟢 0/40</span>
+        </div>
         <div id="ribbon-scroller">
-          <div id="ribbon-stage">
-            <div id="lookahead-layer"></div>
-            <div class="score-box" id="ribbon-box">
-              <div class="score-loading">Загрузка нотной ленты…</div>
-            </div>
+          <div class="score-box" id="ribbon-box">
+            <div class="score-loading">Загрузка нотной ленты…</div>
+          </div>
+        </div>
+        <div class="step-dock">
+          <button class="step-btn step-sec" id="step-prev" title="Предыдущая нота">←</button>
+          <button class="step-btn step-sec" id="step-rep" title="Повторить текущую">🔊</button>
+          <button class="step-btn step-next" id="step-next">Следующая →</button>
+          <div class="mark-group" title="Отметить текущий такт">
+            <button class="mark-btn" id="mark-review" data-mark="review" title="Сыровато — повторить">🟡</button>
+            <button class="mark-btn" id="mark-done" data-mark="done" title="Выучил">🟢</button>
           </div>
         </div>
       </div>
@@ -634,7 +652,8 @@
   const midiToRu = m => (currentPiece.preferSharps ? RU_SHARP : RU_FLAT)[m % 12] + (Math.floor(m / 12) - 1);
 
   function getPieceState(pid) {
-    if (!allSaved.pieces[pid]) allSaved.pieces[pid] = { rangeFrom: 1, rangeTo: Math.min(4, currentPiece.barsCount) };
+    if (!allSaved.pieces[pid]) allSaved.pieces[pid] = { rangeFrom: 1, rangeTo: Math.min(4, currentPiece.barsCount), barMarks: {} };
+    if (!allSaved.pieces[pid].barMarks) allSaved.pieces[pid].barMarks = {};
     return allSaved.pieces[pid];
   }
   let saved = getPieceState(currentPiece.id);
@@ -646,7 +665,6 @@
   let speedPct = Number(allSaved.speedPct) || Math.round(SPEED_PRESETS[speedIdx].mult * 100);
   speedPct = Math.max(10, Math.min(100, speedPct));
   let cleanScore = !!allSaved.cleanScore;
-  let showLookahead = allSaved.showLookahead !== false;
   let zoomPct = Number(allSaved.zoom || 100);
   let lastLitSlice = null;
   let isPlaying = false;
@@ -667,7 +685,6 @@
       allSaved.speedIdx = speedIdx;
       allSaved.speedPct = speedPct;
       allSaved.cleanScore = cleanScore;
-      allSaved.showLookahead = showLookahead;
       allSaved.zoom = zoomPct;
       allSaved.pieces[currentPiece.id] = saved;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(allSaved));
@@ -679,9 +696,10 @@
   const mainPlayBtn = document.getElementById('main-play-btn');
   const speedBtn = document.getElementById('speed-btn');
   const chkClean = document.getElementById('chk-clean');
-  const chkLookahead = document.getElementById('chk-lookahead');
-  const lookaheadLayer = document.getElementById('lookahead-layer');
-  const ribbonStage = document.getElementById('ribbon-stage');
+  const minimapGrid = document.getElementById('minimap-grid');
+  const minimapStat = document.getElementById('minimap-stat');
+  const markReviewBtn = document.getElementById('mark-review');
+  const markDoneBtn = document.getElementById('mark-done');
   const zoomSlider = document.getElementById('zoom-slider');
   const zoomVal = document.getElementById('zoom-val');
   const ribbonScroller = document.getElementById('ribbon-scroller');
@@ -690,7 +708,6 @@
     const baseH = 245;
     document.documentElement.style.setProperty('--score-h', Math.round(baseH * (zoomPct / 100)) + 'px');
     zoomVal.textContent = zoomPct + '%';
-    if (lastLitSlice) renderLookahead(lastLitSlice.bar, lastLitSlice.off);
   }
   zoomSlider.value = zoomPct;
   applyZoom();
@@ -724,7 +741,6 @@
   }
   refreshSpeedUi();
   chkClean.checked = cleanScore;
-  chkLookahead.checked = showLookahead;
   document.body.classList.toggle('clean-score', cleanScore);
 
   function matchesStaff(stf) { return staffFilter === 'both' || staffFilter === stf; }
@@ -844,72 +860,134 @@
     document.querySelectorAll('.score-box g.note.lit-treble, .score-box g.note.lit-bass, .score-box .note-hit.lit').forEach(el => {
       el.classList.remove('lit-treble', 'lit-bass', 'lit');
     });
-    if (lookaheadLayer) lookaheadLayer.innerHTML = '';
     lastLitSlice = null;
+    updateMinimapHighlight();
   }
 
-  function getNextSlices(curBar, curOff, count = 3) {
+  function getActiveBar() {
+    return (lastLitSlice && lastLitSlice.bar) || Number(rangeFromEl.value) || 1;
+  }
+
+  function updateMarkButtons() {
+    const b = String(getActiveBar());
+    const mk = (saved.barMarks && saved.barMarks[b]) || '';
+    if (markReviewBtn) markReviewBtn.classList.toggle('active', mk === 'review');
+    if (markDoneBtn) markDoneBtn.classList.toggle('active', mk === 'done');
+  }
+
+  function updateMinimapHighlight() {
+    if (!minimapGrid) return;
+    const curB = getActiveBar();
+    const f = Number(rangeFromEl.value) || 1;
+    const t = Number(rangeToEl.value) || f;
+    minimapGrid.querySelectorAll('.mm-bar').forEach(btn => {
+      const b = Number(btn.dataset.bar);
+      btn.classList.toggle('is-current', b === curB);
+      btn.classList.toggle('in-range', b >= f && b <= t);
+    });
+    updateMarkButtons();
+  }
+
+  function renderMinimap() {
+    if (!minimapGrid) return;
+    const maxB = currentPiece.barsCount || 40;
+    const marks = saved.barMarks || {};
+    let doneCnt = 0;
+    let html = '';
+    for (let b = 1; b <= maxB; b++) {
+      const mk = marks[String(b)] || '';
+      if (mk === 'done') doneCnt++;
+      const cls = mk === 'done' ? ' mark-done' : (mk === 'review' ? ' mark-review' : '');
+      html += `<button class="mm-bar${cls}" data-bar="${b}" title="Такт ${b}">${b}</button>`;
+    }
+    minimapGrid.innerHTML = html;
+    if (minimapStat) minimapStat.textContent = `🟢 ${doneCnt}/${maxB}`;
+    updateMinimapHighlight();
+  }
+
+  function toggleCurrentBarMark(kind) {
+    const b = String(getActiveBar());
+    if (!saved.barMarks) saved.barMarks = {};
+    if (saved.barMarks[b] === kind) delete saved.barMarks[b];
+    else saved.barMarks[b] = kind;
+    persist();
+    renderMinimap();
+  }
+
+  function jumpToBarSilent(bar) {
+    stopPlayback();
+    scrollRibbonToBar(bar, true);
+    const firstEvs = (DATA.timeline[String(bar)] || []).filter(e => matchesStaff(e.staff));
+    if (firstEvs.length) {
+      const minOff = Math.min(...firstEvs.map(e => e.off));
+      const sl = firstEvs.filter(e => Math.abs(e.off - minOff) < 0.02);
+      lightSlice(bar, minOff, sl.filter(x => x.staff === 'treble').map(x => x.midi), sl.filter(x => x.staff === 'bass').map(x => x.midi), [], false, false);
+    } else {
+      clearLit();
+      lastLitSlice = { bar, off: 0 };
+      updateMinimapHighlight();
+    }
+  }
+
+  function getOrderedSlices() {
     const res = [];
     const maxB = currentPiece.barsCount || 40;
-    for (let b = curBar; b <= maxB && res.length < count; b++) {
+    for (let b = 1; b <= maxB; b++) {
       const evs = (DATA.timeline[String(b)] || []).filter(e => matchesStaff(e.staff));
       if (!evs.length) continue;
       const byKey = new Map();
       evs.forEach(e => {
         const k = snapKey(b, e.off);
-        if (!byKey.has(k)) byKey.set(k, { bar: b, off: e.off, key: k, items: [] });
-        byKey.get(k).items.push(e);
+        if (!byKey.has(k)) byKey.set(k, { bar: b, off: e.off, key: k });
       });
-      const sorted = [...byKey.values()].sort((a, b2) => a.off - b2.off);
-      for (const sl of sorted) {
-        if (b === curBar && sl.off <= curOff + 0.015) continue;
-        res.push(sl);
-        if (res.length >= count) break;
-      }
+      [...byKey.values()].sort((a, b2) => a.off - b2.off).forEach(sl => res.push(sl));
     }
     return res;
   }
 
-  function renderLookahead(curBar, curOff) {
-    if (!lookaheadLayer || !ribbonStage) return;
-    lookaheadLayer.innerHTML = '';
-    if (!showLookahead || document.body.classList.contains('mode-pedal')) return;
-    const nextSlices = getNextSlices(curBar, curOff, 3);
-    if (!nextSlices.length) return;
-    const stageRect = ribbonStage.getBoundingClientRect();
-    let minNextX = -Infinity;
-    nextSlices.forEach((sl, idx) => {
-      let anchor = document.querySelector(`#ribbon-box .note-hit[data-slice="${sl.key}"]`);
-      if (!anchor) {
-        const svgNotes = sliceToSvgNotes.get(sl.key);
-        if (svgNotes && svgNotes.length) anchor = svgNotes[0].el;
+  function ensureSliceVisible(bar, offVal) {
+    if (!ribbonScroller) return;
+    const key = snapKey(bar, offVal);
+    const anchor = document.querySelector(`#ribbon-box .note-hit[data-slice="${key}"]`);
+    if (!anchor) { scrollRibbonToBar(bar, true); return; }
+    const scRect = ribbonScroller.getBoundingClientRect();
+    const r = anchor.getBoundingClientRect();
+    if (r.left < scRect.left + scRect.width * 0.12 || r.right > scRect.right - scRect.width * 0.18) {
+      const desired = ribbonScroller.scrollLeft + (r.left - scRect.left) - scRect.width * 0.25;
+      ribbonScroller.scrollTo({ left: Math.max(0, desired), behavior: 'smooth' });
+    }
+  }
+
+  function stepSlice(delta) {
+    const list = getOrderedSlices();
+    if (!list.length) return;
+    let targetIdx = 0;
+    if (!lastLitSlice) {
+      const f = Number(rangeFromEl.value) || 1;
+      const found = list.findIndex(sl => sl.bar >= f);
+      targetIdx = found >= 0 ? found : 0;
+    } else {
+      const curB = lastLitSlice.bar, curO = lastLitSlice.off;
+      let idx = list.findIndex(sl => sl.bar === curB && Math.abs(sl.off - curO) < 0.02);
+      if (idx < 0) {
+        // e.g. cursor was on a tied/held note — find first slice strictly after it
+        const nextIdx = list.findIndex(sl => sl.bar > curB || (sl.bar === curB && sl.off > curO + 0.015));
+        idx = delta >= 0 ? (nextIdx >= 0 ? nextIdx - 1 : list.length - 1) : (nextIdx >= 0 ? nextIdx : list.length);
       }
-      if (!anchor) return;
-      const r = anchor.getBoundingClientRect();
-      if (!r || r.width <= 0) return;
-      let x = (r.left + r.width / 2) - stageRect.left;
-      if (x < minNextX) x = minNextX;
-      minNextX = x + 46;
+      targetIdx = Math.max(0, Math.min(list.length - 1, idx + delta));
+    }
+    const sl = list[targetIdx];
+    playSlice(sl.bar, sl.off);
+    ensureSliceVisible(sl.bar, sl.off);
+  }
 
-      const trSet = new Set(sl.items.filter(i => i.staff === 'treble').map(i => i.midi));
-      const bsSet = new Set(sl.items.filter(i => i.staff === 'bass').map(i => i.midi));
-      const midis = [...new Set(sl.items.map(i => i.midi))].sort((a, b2) => b2 - a);
-
-      const col = document.createElement('div');
-      col.className = `la-col step-${idx + 1}` + (midis.length > 4 ? ' compact' : '');
-      col.style.left = `${Math.round(x)}px`;
-      col.title = `Такт ${sl.bar}`;
-      col.innerHTML = midis.map(m => {
-        const cls = (trSet.has(m) && bsSet.has(m)) ? 'both' : (trSet.has(m) ? 'tr' : 'bs');
-        return `<span class="la-badge ${cls}">${midiToRu(m)}</span>`;
-      }).join('');
-      col.addEventListener('click', e => {
-        e.stopPropagation();
-        if (isPlaying && document.body.classList.contains('mode-notes')) playNotesRangeLoop(sl.bar, sl.off);
-        else playSlice(sl.bar, sl.off);
-      });
-      lookaheadLayer.appendChild(col);
-    });
+  function stepRepeat() {
+    if (lastLitSlice) {
+      playSlice(lastLitSlice.bar, lastLitSlice.off);
+      ensureSliceVisible(lastLitSlice.bar, lastLitSlice.off);
+    } else {
+      stepSlice(0);
+    }
   }
 
   function lightSlice(bar, offVal, trebleMidis, bassMidis, ornMidis = [], autoScroll = false, inPedal = false) {
@@ -950,7 +1028,7 @@
       });
       document.querySelectorAll(`#ribbon-box .note-hit[data-slice="${key}"]`).forEach(el => el.classList.add('lit'));
       lastLitSlice = { bar, off: offVal };
-      renderLookahead(bar, offVal);
+      updateMinimapHighlight();
       if (autoScroll) scrollRibbonToBar(bar, true);
     }
   }
@@ -1454,6 +1532,7 @@
     populateRangeSelects();
     updateKeyboardAccidentals();
     renderLibraryList();
+    renderMinimap();
     persist();
     if (verovioTk) renderRibbonSvg();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
@@ -1498,23 +1577,27 @@
     stopPlayback();
     const [f] = getRange();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
-    else {
-      scrollRibbonToBar(f, true);
-      // Silently highlight first slice of bar f so the eye immediately spots it
-      const firstEvs = (DATA.timeline[String(f)] || []).filter(e => matchesStaff(e.staff));
-      if (firstEvs.length) {
-        const minOff = Math.min(...firstEvs.map(e => e.off));
-        const sl = firstEvs.filter(e => Math.abs(e.off - minOff) < 0.02);
-        lightSlice(f, minOff, sl.filter(x => x.staff === 'treble').map(x => x.midi), sl.filter(x => x.staff === 'bass').map(x => x.midi), [], false, false);
-      }
-    }
+    else jumpToBarSilent(f);
+    updateMinimapHighlight();
   });
   rangeToEl.addEventListener('change', () => {
     stopPlayback();
     const [f, t] = getRange();
     if (document.body.classList.contains('mode-pedal')) loadPedalRange(0);
     else scrollRibbonToBar(t, true);
+    updateMinimapHighlight();
   });
+
+  minimapGrid.addEventListener('click', e => {
+    const btn = e.target.closest('.mm-bar');
+    if (btn) jumpToBarSilent(Number(btn.dataset.bar));
+  });
+  document.getElementById('step-prev').addEventListener('click', () => stepSlice(-1));
+  document.getElementById('step-rep').addEventListener('click', () => stepRepeat());
+  document.getElementById('step-next').addEventListener('click', () => stepSlice(1));
+  markReviewBtn.addEventListener('click', () => toggleCurrentBarMark('review'));
+  markDoneBtn.addEventListener('click', () => toggleCurrentBarMark('done'));
+  renderMinimap();
 
   const tabNotes = document.getElementById('tab-notes');
   const tabPedal = document.getElementById('tab-pedal');
@@ -1549,12 +1632,6 @@
 
   const setPop = document.getElementById('settings-pop');
   document.getElementById('settings-btn').addEventListener('click', e => { e.stopPropagation(); setPop.classList.toggle('open'); });
-  chkLookahead.addEventListener('change', () => {
-    showLookahead = chkLookahead.checked;
-    persist();
-    if (lastLitSlice) renderLookahead(lastLitSlice.bar, lastLitSlice.off);
-    else if (lookaheadLayer) lookaheadLayer.innerHTML = '';
-  });
   chkClean.addEventListener('change', () => {
     cleanScore = chkClean.checked;
     document.body.classList.toggle('clean-score', cleanScore);
@@ -1584,9 +1661,13 @@
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { stopPlayback(); clearLit(); setPop.classList.remove('open'); }
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (document.body.classList.contains('mode-pedal')) {
       if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); document.getElementById('ps-next').click(); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('ps-prev').click(); }
+    } else if (document.body.classList.contains('mode-notes')) {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stepSlice(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepSlice(-1); }
     }
   });
 
