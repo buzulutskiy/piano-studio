@@ -1186,7 +1186,22 @@
     }
   }
 
-  function buildLandmarkChip(item, showAnswer) {
+  function findPrevLowestForStaff(bar, offVal, staff) {
+    // Scan backwards from (bar, offVal) in DATA.timeline to find the immediately preceding slice for this staff
+    for (let b = bar; b >= 1; b--) {
+      const evs = (DATA.timeline[String(b)] || []).filter(e => e.staff === staff && (b < bar || e.off < offVal - 0.015));
+      if (!evs.length) continue;
+      const maxOff = Math.max(...evs.map(e => e.off));
+      const prevSlice = evs.filter(e => Math.abs(e.off - maxOff) < 0.02);
+      if (prevSlice.length) {
+        // Lowest note in that previous slice (by MIDI)
+        return prevSlice.reduce((lo, cur) => (cur.midi < lo.midi ? cur : lo), prevSlice[0]);
+      }
+    }
+    return null;
+  }
+
+  function buildLandmarkChip(item, prevAnchor, showAnswer) {
     const midi = item.midi;
     const staff = item.staff;
     const cls = staff === 'bass' ? 'bs' : 'tr';
@@ -1217,12 +1232,6 @@
     }
 
     const d = sp.oct * 7 + (STEP_TO_IDX[sp.step] || 0);
-    // On both Treble and Bass staves, all staff & ledger lines have even diatonic index d.
-    const lineAboveD = (d % 2 === 0) ? (d + 2) : (d + 1);
-    const stepsDown = lineAboveD - d;
-    const lineName = diatonicToName(lineAboveD);
-    const stepLabel = stepsDown === 1 ? 'на 1 вниз ↓' : `на ${stepsDown} вниз ↓`;
-
     let accHint = '';
     if (sp.alter === -2) accHint = ' · <b>𝄫</b> (2 шага влево, белая!)';
     else if (sp.alter === -1 && !isBlack) accHint = ' · <b>♭</b> (смещается влево на белую!)';
@@ -1231,31 +1240,56 @@
     else if (sp.alter === 1) accHint = ' · <b>#</b> (чёрная вправо)';
     else if (isNaturalCancel) accHint = ' · <b>♮</b> (бекар, белая!)';
 
+    // Adaptive interval hint from the lowest note of the previous slice in the same staff!
+    if (prevAnchor) {
+      const pSp = getNoteSpellInfo(prevAnchor.midi, prevAnchor.sp);
+      const pD = pSp.oct * 7 + (STEP_TO_IDX[pSp.step] || 0);
+      const pAcc = pSp.alter === -2 ? '𝄫' : (pSp.alter === -1 ? '♭' : (pSp.alter === 1 ? '#' : ''));
+      const pName = DIA_NAMES[STEP_TO_IDX[pSp.step] || 0] + pAcc + pSp.oct;
+      const diff = d - pD;
+      let moveTxt;
+      if (diff === 0) moveTxt = (midi === prevAnchor.midi) ? 'та же =' : 'та же ступень =';
+      else if (diff > 0) moveTxt = `на ${diff} вверх ↑`;
+      else moveTxt = `на ${Math.abs(diff)} вниз ↓`;
+      const showAcc = (diff === 0 && midi === prevAnchor.midi) ? '' : accHint;
+      return `<span class="hint-chip ${cls}">${clef} от <b>${pName}</b> <span class="hint-dir">${moveTxt}</span>${showAcc}</span>`;
+    }
+
+    // First note of this staff (no previous note yet): count down from nearest line above
+    const lineAboveD = (d % 2 === 0) ? (d + 2) : (d + 1);
+    const stepsDown = lineAboveD - d;
+    const lineName = diatonicToName(lineAboveD);
+    const stepLabel = stepsDown === 1 ? 'на 1 вниз ↓' : `на ${stepsDown} вниз ↓`;
     return `<span class="hint-chip ${cls}">${clef} линейка выше: <b>${lineName}</b> <span class="hint-dir">${stepLabel}</span>${accHint}</span>`;
   }
 
-  function renderLandmarkHint(items, showAnswer = false) {
+  function renderLandmarkHint(items, showAnswer = false, bar = null, offVal = null) {
     if (!hintChipsEl) return;
-    lastHintData = items || [];
-    if (!lastHintData.length) {
-      hintChipsEl.innerHTML = '<span class="hint-empty">🧭 Выбери ноту или нажми «Следующая →» — назову линейку выше, чтобы посчитать вниз ↓</span>';
+    lastHintData = { items: items || [], bar, offVal };
+    if (!lastHintData.items.length) {
+      hintChipsEl.innerHTML = '<span class="hint-empty">🧭 Выбери ноту или нажми «Следующая →» — покажу, насколько шагнуть от предыдущей ноты</span>';
       return;
     }
-    // Deduplicate by staff+midi, order Treble top-to-bottom then Bass top-to-bottom
+    const prevTr = (bar !== null) ? findPrevLowestForStaff(bar, offVal, 'treble') : null;
+    const prevBs = (bar !== null) ? findPrevLowestForStaff(bar, offVal, 'bass') : null;
     const uniq = [];
     const seen = new Set();
-    lastHintData.forEach(it => {
+    lastHintData.items.forEach(it => {
       const k = it.staff + ':' + it.midi;
       if (!seen.has(k)) { seen.add(k); uniq.push(it); }
     });
-    const tr = uniq.filter(x => x.staff === 'treble').sort((a, b) => b.midi - a.midi);
-    const bs = uniq.filter(x => x.staff === 'bass').sort((a, b) => b.midi - a.midi);
-    hintChipsEl.innerHTML = [...tr, ...bs].map(it => buildLandmarkChip(it, showAnswer)).join('');
+    // Order bottom-to-top per staff so it matches counting up from the lowest note
+    const bs = uniq.filter(x => x.staff === 'bass').sort((a, b) => a.midi - b.midi);
+    const tr = uniq.filter(x => x.staff === 'treble').sort((a, b) => a.midi - b.midi);
+    hintChipsEl.innerHTML = [
+      ...bs.map(it => buildLandmarkChip(it, prevBs, showAnswer)),
+      ...tr.map(it => buildLandmarkChip(it, prevTr, showAnswer))
+    ].join('');
   }
 
   if (hintPeekBtn) {
-    const peekOn = () => { if (lastHintData) renderLandmarkHint(lastHintData, true); };
-    const peekOff = () => { if (lastHintData) renderLandmarkHint(lastHintData, false); };
+    const peekOn = () => { if (lastHintData) renderLandmarkHint(lastHintData.items, true, lastHintData.bar, lastHintData.offVal); };
+    const peekOff = () => { if (lastHintData) renderLandmarkHint(lastHintData.items, false, lastHintData.bar, lastHintData.offVal); };
     hintPeekBtn.addEventListener('pointerdown', peekOn);
     window.addEventListener('pointerup', peekOff);
     window.addEventListener('pointercancel', peekOff);
@@ -2517,7 +2551,7 @@
       document.querySelectorAll(`#ribbon-box .note-hit[data-slice="${key}"]`).forEach(el => el.classList.add('lit'));
       drawBeatCursor(bar, key);
       const hintItems = (DATA.timeline[String(bar)] || []).filter(e => Math.abs(e.off - offVal) < 0.02 && matchesStaff(e.staff));
-      renderLandmarkHint(hintItems, false);
+      renderLandmarkHint(hintItems, false, bar, offVal);
       lastLitSlice = { bar, off: offVal };
       syncMidiTarget(bar, offVal, midiInFlow);
       if (autoScroll) scrollRibbonToBar(bar, true);
