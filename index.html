@@ -275,7 +275,46 @@
 
   body.mode-notes #pedal-studio, body.mode-notes #progress-studio { display: none; }
   body.mode-pedal #notes-studio, body.mode-pedal #progress-studio { display: none; }
-  body.mode-progress #notes-studio, body.mode-progress #pedal-studio, body.mode-progress .kb-bottom-dock { display: none; }
+  body.mode-progress #notes-studio, body.mode-progress #pedal-studio, body.mode-progress .kb-bottom-dock, body.mode-progress #hint-dock { display: none; }
+  body:not(.show-kb) .kb-bottom-dock { display: none; }
+  body.show-kb #hint-dock { display: none; }
+
+  /* ==================== LANDMARK SIGHT-READING HINT DOCK ==================== */
+  #hint-dock {
+    flex-shrink: 0; z-index: 40;
+    background: rgba(255,255,255,0.98);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 18px rgba(15,23,42,0.05);
+    padding: 8px 12px max(9px, env(safe-area-inset-bottom));
+  }
+  .hint-inner {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  #hint-chips {
+    flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 36px;
+  }
+  .hint-empty { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .hint-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    border: 1.5px solid #E2E8F0; background: #F8FAFC; color: var(--ink);
+  }
+  .hint-chip.tr { background: #FFFBEB; border-color: #FCD34D; color: #78350F; }
+  .hint-chip.bs { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; }
+  .hint-chip b { font-weight: 900; }
+  .hint-dir {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 900;
+    background: rgba(15,23,42,0.08);
+  }
+  #hint-peek-btn {
+    flex-shrink: 0; border: 1.5px solid var(--border); background: #F8FAFC; color: var(--ink);
+    min-height: 38px; padding: 0 13px; border-radius: 10px;
+    font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    user-select: none; -webkit-user-select: none; touch-action: none;
+  }
+  #hint-peek-btn:active { background: #E2E8F0; }
   body.practice-plan #staff-tabs,
   body.practice-plan #range-from,
   body.practice-plan #range-to,
@@ -638,6 +677,10 @@
             <input type="checkbox" id="chk-overlap" checked>
           </div>
           <div class="set-row">
+            <span>🎹 Показать клавиатуру</span>
+            <input type="checkbox" id="chk-show-kb">
+          </div>
+          <div class="set-row">
             <span>🌫 Шторка на клавиатуре</span>
             <input type="checkbox" id="chk-curtain" checked>
           </div>
@@ -774,6 +817,14 @@
       </div>
     </div>
   </main>
+
+  <!-- LANDMARK SIGHT-READING HINT BAR (default instead of keyboard!) -->
+  <footer id="hint-dock">
+    <div class="hint-inner">
+      <div id="hint-chips"><span class="hint-empty">🧭 Выбери ноту или нажми «Следующая →» — покажу опорную линейку для счёта</span></div>
+      <button id="hint-peek-btn" title="Удерживай, чтобы увидеть названия нот">👁 Ответ</button>
+    </div>
+  </footer>
 
   <!-- BOTTOM COLOR-CODED PIANO KEYBOARD -->
   <footer class="kb-bottom-dock">
@@ -982,6 +1033,7 @@
   let speedPct = Number(allSaved.speedPct) || Math.round(SPEED_PRESETS[speedIdx].mult * 100);
   speedPct = Math.max(10, Math.min(100, speedPct));
   let cleanScore = !!allSaved.cleanScore;
+  let showKeyboard = !!allSaved.showKeyboard;
   let kbCurtainOn = allSaved.kbCurtainOn !== false;
   let overlapDownbeat = allSaved.overlapDownbeat !== false;
   let zoomPct = Number(allSaved.zoom || 100);
@@ -1011,6 +1063,7 @@
       allSaved.speedIdx = speedIdx;
       allSaved.speedPct = speedPct;
       allSaved.cleanScore = cleanScore;
+      allSaved.showKeyboard = showKeyboard;
       allSaved.kbCurtainOn = kbCurtainOn;
       allSaved.overlapDownbeat = overlapDownbeat;
       allSaved.zoom = zoomPct;
@@ -1029,7 +1082,10 @@
   const mainPlayBtn = document.getElementById('main-play-btn');
   const speedBtn = document.getElementById('speed-btn');
   const chkClean = document.getElementById('chk-clean');
+  const chkShowKb = document.getElementById('chk-show-kb');
   const chkCurtain = document.getElementById('chk-curtain');
+  const hintChipsEl = document.getElementById('hint-chips');
+  const hintPeekBtn = document.getElementById('hint-peek-btn');
   const chkOverlap = document.getElementById('chk-overlap');
   const kbStage = document.getElementById('kb-stage');
   const zoomSlider = document.getElementById('zoom-slider');
@@ -1073,10 +1129,88 @@
   }
   refreshSpeedUi();
   chkClean.checked = cleanScore;
+  if (chkShowKb) chkShowKb.checked = showKeyboard;
   if (chkCurtain) chkCurtain.checked = kbCurtainOn;
   if (chkOverlap) chkOverlap.checked = overlapDownbeat;
   document.body.classList.toggle('clean-score', cleanScore);
+  document.body.classList.toggle('show-kb', showKeyboard);
   document.body.classList.toggle('kb-curtain-on', kbCurtainOn);
+
+  // ==================== LANDMARK SIGHT-READING HINTS ====================
+  const LM_TREBLE = [
+    { d: 4 * 7 + 0, name: 'До4', where: 'добавочная снизу' },
+    { d: 4 * 7 + 4, name: 'Соль4', where: '2-я линейка' },
+    { d: 5 * 7 + 0, name: 'До5', where: '3-й пробел' },
+    { d: 5 * 7 + 3, name: 'Фа5', where: 'верхняя линейка' },
+    { d: 6 * 7 + 0, name: 'До6', where: '2-я доб. сверху' },
+  ];
+  const LM_BASS = [
+    { d: 2 * 7 + 0, name: 'До2', where: '2-я доб. снизу' },
+    { d: 2 * 7 + 4, name: 'Соль2', where: 'нижняя линейка' },
+    { d: 3 * 7 + 0, name: 'До3', where: '2-й пробел' },
+    { d: 3 * 7 + 3, name: 'Фа3', where: '4-я линейка (точки)' },
+    { d: 4 * 7 + 0, name: 'До4', where: 'добавочная сверху' },
+  ];
+  const PC_TO_DIA_FLAT = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 0];
+  const PC_TO_DIA_SHARP = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+  let lastHintData = null;
+
+  function midiToDiatonic(midi) {
+    const pc = midi % 12;
+    let oct = Math.floor(midi / 12) - 1;
+    let letter;
+    if (currentPiece.preferSharps) {
+      letter = PC_TO_DIA_SHARP[pc];
+    } else {
+      letter = PC_TO_DIA_FLAT[pc];
+      if (pc === 11) oct += 1; // Cb
+    }
+    return oct * 7 + letter;
+  }
+
+  function buildLandmarkChip(midi, staff, showAnswer) {
+    const cls = staff === 'bass' ? 'bs' : 'tr';
+    const clef = staff === 'bass' ? '𝄢' : '𝄞';
+    if (showAnswer) {
+      return `<span class="hint-chip ${cls}">${clef} <b>${midiToRu(midi)}</b></span>`;
+    }
+    const d = midiToDiatonic(midi);
+    const list = staff === 'bass' ? LM_BASS : LM_TREBLE;
+    let best = list[0], bestDist = 999;
+    for (const lm of list) {
+      const dist = Math.abs(d - lm.d);
+      if (dist < bestDist) { bestDist = dist; best = lm; }
+    }
+    const diff = d - best.d;
+    if (diff === 0) {
+      return `<span class="hint-chip ${cls}">${clef} <b>${best.name}</b> (${best.where}) <span class="hint-dir">опорная</span></span>`;
+    }
+    const dirTxt = diff > 0 ? 'считай вверх ↑' : 'считай вниз ↓';
+    return `<span class="hint-chip ${cls}">${clef} от <b>${best.name}</b> (${best.where}) <span class="hint-dir">${dirTxt}</span></span>`;
+  }
+
+  function renderLandmarkHint(trebleMidis, bassMidis, showAnswer = false) {
+    if (!hintChipsEl) return;
+    lastHintData = { tr: trebleMidis || [], bs: bassMidis || [] };
+    const parts = [];
+    // Show bass bottom-to-top, then treble bottom-to-top
+    [...(bassMidis || [])].sort((a, b) => a - b).forEach(m => parts.push(buildLandmarkChip(m, 'bass', showAnswer)));
+    [...(trebleMidis || [])].sort((a, b) => a - b).forEach(m => parts.push(buildLandmarkChip(m, 'treble', showAnswer)));
+    if (!parts.length) {
+      hintChipsEl.innerHTML = '<span class="hint-empty">🧭 Выбери ноту или нажми «Следующая →» — покажу опорную линейку для счёта</span>';
+    } else {
+      hintChipsEl.innerHTML = parts.join('');
+    }
+  }
+
+  if (hintPeekBtn) {
+    const peekOn = () => { if (lastHintData) renderLandmarkHint(lastHintData.tr, lastHintData.bs, true); };
+    const peekOff = () => { if (lastHintData) renderLandmarkHint(lastHintData.tr, lastHintData.bs, false); };
+    hintPeekBtn.addEventListener('pointerdown', peekOn);
+    window.addEventListener('pointerup', peekOff);
+    window.addEventListener('pointercancel', peekOff);
+    hintPeekBtn.addEventListener('mouseleave', peekOff);
+  }
 
   // Press-and-hold peek on frosted keyboard curtain
   if (kbStage) {
@@ -1224,6 +1358,7 @@
     });
     document.querySelectorAll('#ribbon-box .beat-cursor').forEach(el => el.remove());
     lastLitSlice = null;
+    renderLandmarkHint([], [], false);
   }
 
   function jumpToBarSilent(bar) {
@@ -2221,6 +2356,7 @@
       });
       document.querySelectorAll(`#ribbon-box .note-hit[data-slice="${key}"]`).forEach(el => el.classList.add('lit'));
       drawBeatCursor(bar, key);
+      renderLandmarkHint(trebleMidis, bassMidis, false);
       lastLitSlice = { bar, off: offVal };
       syncMidiTarget(bar, offVal, midiInFlow);
       if (autoScroll) scrollRibbonToBar(bar, true);
@@ -3022,6 +3158,11 @@
 
   const setPop = document.getElementById('settings-pop');
   document.getElementById('settings-btn').addEventListener('click', e => { e.stopPropagation(); setPop.classList.toggle('open'); });
+  if (chkShowKb) chkShowKb.addEventListener('change', () => {
+    showKeyboard = chkShowKb.checked;
+    document.body.classList.toggle('show-kb', showKeyboard);
+    persist();
+  });
   if (chkOverlap) chkOverlap.addEventListener('change', () => {
     overlapDownbeat = chkOverlap.checked;
     persist();
