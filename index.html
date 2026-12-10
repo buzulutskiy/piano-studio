@@ -275,6 +275,7 @@
   }
   .ls-step.active { background: #EFF6FF; border-color: #3B82F6; color: #1D4ED8; }
   .ls-step.done { background: #DCFCE7; border-color: #22C55E; color: #166534; }
+  .ls-step.locked { opacity: 0.48; cursor: not-allowed; }
   .ls-done-btn {
     border: none; background: #16A34A; color: #fff; border-radius: 8px;
     padding: 5px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
@@ -652,8 +653,7 @@
           <button class="step-btn step-sec" id="step-prev" title="Предыдущая нота">←</button>
           <button class="step-btn step-sec" id="step-rep" title="Повторить текущую">🔊</button>
           <button class="step-btn step-next" id="step-next">Следующая →</button>
-          <div class="mastery-pill" id="mastery-pill" title="Изученность отрезка (Э1 Разбор → Э2 По нотам → Э3 Экзамен)">
-            <button class="stage-chip" id="stage-chip" title="Сменить этап тренировки">Э1 Разбор</button>
+          <div class="mastery-pill" id="mastery-pill" title="Изученность текущего шага (3 чистых попадания с первого раза = 100%)">
             <span class="m-pct" id="mastery-pct">0%</span>
             <span class="m-bar"><i id="mastery-fill"></i></span>
             <button class="m-reset" id="mastery-reset" title="Сбросить прогресс отрезка">↺</button>
@@ -1286,22 +1286,10 @@
   }
 
   function setPracticeStage(st, announce = false) {
-    practiceStage = Math.max(1, Math.min(3, st));
+    practiceStage = 1;
     loopHadMistake = false;
-    document.body.classList.toggle('blind-kb', practiceStage >= 2);
-    if (stageChip) {
-      stageChip.classList.remove('st2', 'st3');
-      if (practiceStage === 1) stageChip.textContent = 'Э1 Разбор';
-      else if (practiceStage === 2) { stageChip.textContent = 'Э2 По нотам'; stageChip.classList.add('st2'); }
-      else { stageChip.textContent = '🏆 Э3 Экзамен'; stageChip.classList.add('st3'); }
-    }
-    if (announce) {
-      if (practiceStage === 1) showMidiToast('🎹 Этап 1: Разбор — подсказки на клавиатуре включены');
-      else if (practiceStage === 2) showMidiToast('🎯 Этап 2: По нотам! Клавиатура скрыта — играй по нотам!', 3400);
-      else showMidiToast('🏆 Этап 3: Экзамен! Пройди отрезок без ошибок и запинок!', 3400);
-    }
+    document.body.classList.remove('blind-kb');
   }
-  if (stageChip) stageChip.addEventListener('click', () => setPracticeStage((practiceStage % 3) + 1, true));
 
   function applyRangeFrame() {
     const f = Number(rangeFromEl.value) || 1;
@@ -1510,11 +1498,14 @@
     if (!lesson) return;
     const steps = getLessonSteps(lesson);
     const prog = (saved.lessonProgress && saved.lessonProgress[lesson.id]) || {};
+    const firstUndoneIdx = steps.findIndex(st => !prog[st]);
     titleEl.textContent = `${lesson.name} (${lesson.from}–${lesson.to})`;
-    stepsEl.innerHTML = steps.map(st => {
+    stepsEl.innerHTML = steps.map((st, idx) => {
       const isDone = !!prog[st];
+      const isLocked = (firstUndoneIdx >= 0 && idx > firstUndoneIdx);
       const isAct = (staffFilter === st);
-      return `<button class="ls-step${isDone ? ' done' : ''}${isAct ? ' active' : ''}" data-ls-step="${st}">${isDone ? '✓ ' : ''}${STEP_LABELS[st]}</button>`;
+      const icon = isDone ? '✓ ' : (isLocked ? '🔒 ' : '');
+      return `<button class="ls-step${isDone ? ' done' : ''}${isLocked ? ' locked' : ''}${isAct ? ' active' : ''}" data-ls-step="${st}" data-locked="${isLocked ? '1' : '0'}">${icon}${STEP_LABELS[st]}</button>`;
     }).join('');
   }
 
@@ -1586,6 +1577,10 @@
   document.getElementById('ls-steps').addEventListener('click', e => {
     const btn = e.target.closest('[data-ls-step]');
     if (!btn) return;
+    if (btn.dataset.locked === '1') {
+      showMidiToast('🔒 Сначала заверши текущий шаг (до 100% или нажми «✓ Дальше →»)');
+      return;
+    }
     setStaffFilter(btn.dataset.lsStep);
     const l = getActiveLesson();
     if (l) jumpToBarSilent(l.from);
@@ -1669,6 +1664,8 @@
     return res;
   }
 
+  function masteryKey(sliceKey) { return `${staffFilter}:${sliceKey}`; }
+
   function paintMastery() {
     document.querySelectorAll('#ribbon-box .note-hit').forEach(el => {
       el.classList.remove('m-stumble', 'm-1', 'm-2', 'm-3');
@@ -1677,7 +1674,7 @@
     const rSlices = getRangeSlices();
     let sum = 0, anyData = false;
     rSlices.forEach(sl => {
-      const rec = mMap[sl.key];
+      const rec = mMap[masteryKey(sl.key)];
       if (!rec) return;
       anyData = true;
       const s = Math.max(0, Math.min(3, Number(rec.s) || 0));
@@ -1700,11 +1697,11 @@
   if (masteryResetBtn) {
     masteryResetBtn.addEventListener('click', () => {
       if (!saved.mastery) saved.mastery = {};
-      getRangeSlices().forEach(sl => delete saved.mastery[sl.key]);
+      getRangeSlices().forEach(sl => delete saved.mastery[masteryKey(sl.key)]);
       midiPrevAbsQ = null;
       persist();
       paintMastery();
-      showMidiToast('Прогресс выбранных тактов сброшен');
+      showMidiToast('Прогресс текущего шага сброшен');
     });
   }
 
@@ -1738,25 +1735,15 @@
     const rSlices = getRangeSlices();
     const idx = lastLitSlice ? rSlices.findIndex(sl => sl.bar === lastLitSlice.bar && Math.abs(sl.off - lastLitSlice.off) < 0.02) : -1;
     if (idx >= 0 && idx === rSlices.length - 1) {
-        // Finished the range loop! Check stage progression
+        // Finished the range loop! If 100% mastered on current hand step, unlock & advance automatically!
         const first = rSlices[0];
         const pct = paintMastery();
-        const cleanLoop = !loopHadMistake;
         loopHadMistake = false;
-        if (practiceStage === 1 && pct >= 85) {
-          setPracticeStage(2, true);
-        } else if (practiceStage === 2 && cleanLoop) {
-          setPracticeStage(3, true);
-        } else if (practiceStage === 3 && cleanLoop) {
-          for (let b = f; b <= t; b++) saved.barExams[String(b)] = true;
-          allSaved.stats.xp = (allSaved.stats.xp || 0) + 50;
-          persist();
-          openExamCelebration(f, t);
-        } else if (practiceStage === 3 && !cleanLoop) {
-          showMidiToast(`🏆 Экзамен: были помарки — попробуй ещё круг чисто! (${pct}%)`, 3000);
-        } else {
-          showMidiToast(`🔁 Круг пройден! Такты ${f}–${t}: ${pct}% изучено`);
+        if (pct >= 100) {
+          completeCurrentLessonStep();
+          return;
         }
+        showMidiToast(`🔁 Круг пройден! ${STEP_LABELS[staffFilter] || ''}: ${pct}% изучено`);
         midiPrevAbsQ = null;
         const items = (DATA.timeline[String(first.bar)] || []).filter(e => Math.abs(e.off - first.off) < 0.02 && matchesStaff(e.staff));
         lightSlice(first.bar, first.off, [...new Set(items.filter(x => x.staff === 'treble').map(x => x.midi))], [...new Set(items.filter(x => x.staff === 'bass').map(x => x.midi))], [], false, false);
@@ -1801,20 +1788,12 @@
       for (const m of midiExpected) { if (!midiHitSet.has(m)) { allHit = false; break; } }
       if (allHit) {
         midiAdvancing = true;
-        // Measure transition speed from the FIRST note of the chord/roll so expressive arpeggio rolls are never penalized!
-        const dtMs = (midiFirstHitAt || performance.now()) - midiSliceShownAt;
-        const curAbsQ = calcAbsQ(lastLitSlice.bar, lastLitSlice.off);
-        let isFluent = true;
-        if (!midiPrevHadOrn && midiPrevAbsQ !== null && curAbsQ > midiPrevAbsQ) {
-          const expectedMs = Math.max(0.25, curAbsQ - midiPrevAbsQ) * getQuarterSec() * 1000;
-          const limitMs = expectedMs * 1.75 + 550;
-          isFluent = (dtMs <= limitMs);
-        }
-        const key = snapKey(lastLitSlice.bar, lastLitSlice.off);
+        // Pure first-try accuracy (play at your own speed — zero hesitation penalties!)
+        const key = masteryKey(snapKey(lastLitSlice.bar, lastLitSlice.off));
         if (!saved.mastery) saved.mastery = {};
         const rec = saved.mastery[key] || { s: 0, err: false };
         let btnCls = 'midi-ok', btnTxt = '✓ Отлично!';
-        if (!midiWrongOnSlice && isFluent) {
+        if (!midiWrongOnSlice) {
           rec.s = Math.min(3, (rec.s || 0) + 1);
           rec.err = false;
           recordPractice(true, lastLitSlice.bar);
@@ -1823,7 +1802,7 @@
           rec.err = true;
           loopHadMistake = true;
           btnCls = 'midi-warn';
-          btnTxt = midiWrongOnSlice ? '⚠ Была ошибка' : '⏱ Запинка';
+          btnTxt = '⚠ Была ошибка';
           recordPractice(false, lastLitSlice.bar);
         }
         saved.mastery[key] = rec;
