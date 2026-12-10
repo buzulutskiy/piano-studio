@@ -1201,6 +1201,23 @@
     return null;
   }
 
+  function buildStepChain(startD, endD) {
+    const diff = endD - startD;
+    if (diff === 0) return DIA_NAMES[((endD % 7) + 7) % 7];
+    if (Math.abs(diff) === 7) return `${diatonicToName(startD)} → октава ${diff > 0 ? '↑' : '↓'} → ${diatonicToName(endD)}`;
+    const dir = diff > 0 ? 1 : -1;
+    const steps = Math.abs(diff);
+    if (steps <= 6) {
+      const names = [];
+      for (let i = 0; i <= steps; i++) {
+        const cur = startD + i * dir;
+        names.push(DIA_NAMES[((cur % 7) + 7) % 7]);
+      }
+      return names.join('→');
+    }
+    return `${DIA_NAMES[((startD % 7) + 7) % 7]} → … (${steps} шаг.) → ${DIA_NAMES[((endD % 7) + 7) % 7]}`;
+  }
+
   function buildLandmarkChip(item, prevAnchor, showAnswer) {
     const midi = item.midi;
     const staff = item.staff;
@@ -1215,23 +1232,37 @@
     const keySigHasSharp = !!currentPiece.preferSharps && sp.step === 'F';
     const isNaturalCancel = (sp.alter === 0) && (keySigHasFlat || keySigHasSharp);
     const isEnharmonicWhite = (sp.alter !== 0 && !isBlack); // e.g., Cb->B, Fb->E, Bbb->A
+    const d = sp.oct * 7 + (STEP_TO_IDX[sp.step] || 0);
 
-    if (showAnswer) {
-      let ans = `<b>${writtenName}</b>`;
-      if (isEnharmonicWhite) {
-        const realKey = (currentPiece.preferSharps ? RU_SHARP : RU_FLAT)[midi % 12] + (Math.floor(midi / 12) - 1);
-        ans = `<b>${writtenName}</b> → белая <b>${realKey}</b>`;
-      } else if (isBlack) {
-        ans += ' <small>(чёрная)</small>';
-      } else if (isNaturalCancel) {
-        ans += ' <small>(белая ♮)</small>';
-      } else {
-        ans += ' <small>(белая)</small>';
-      }
-      return `<span class="hint-chip ${cls}">${clef} ${ans}</span>`;
+    // Determine start reference diatonic index (previous note if available, else line above)
+    let startD;
+    if (prevAnchor) {
+      const pSp = getNoteSpellInfo(prevAnchor.midi, prevAnchor.sp);
+      startD = pSp.oct * 7 + (STEP_TO_IDX[pSp.step] || 0);
+    } else {
+      startD = (d % 2 === 0) ? (d + 2) : (d + 1);
     }
 
-    const d = sp.oct * 7 + (STEP_TO_IDX[sp.step] || 0);
+    if (showAnswer) {
+      const realKey = (currentPiece.preferSharps ? RU_SHARP : RU_FLAT)[midi % 12] + (Math.floor(midi / 12) - 1);
+      const chain = buildStepChain(startD, d);
+      let reason = '';
+      if (prevAnchor && startD === d && midi === prevAnchor.midi) {
+        reason = `та же клавиша = <b>${writtenName}</b>`;
+      } else if (sp.alter === -2) {
+        reason = `${chain} + 𝄫 (2 влево) = <b>${writtenName} → белая ${realKey}</b>`;
+      } else if (isEnharmonicWhite) {
+        const dirWord = sp.alter < 0 ? 'влево на белую' : 'вправо на белую';
+        reason = `${chain} + ${accSym} (${dirWord}) = <b>${writtenName} → белая ${realKey}</b>`;
+      } else if (isBlack) {
+        reason = `${chain} + ${accSym} (чёрная) = <b>${writtenName}</b>`;
+      } else if (isNaturalCancel) {
+        reason = `${chain} + ♮ (бекар, белая) = <b>${writtenName}</b>`;
+      } else {
+        reason = `${chain} = <b>${writtenName}</b> <small>(белая)</small>`;
+      }
+      return `<span class="hint-chip ${cls}">${clef} ${reason}</span>`;
+    }
     let accHint = '';
     if (sp.alter === -2) accHint = ' · <b>𝄫</b> (2 шага влево, белая!)';
     else if (sp.alter === -1 && !isBlack) accHint = ' · <b>♭</b> (смещается влево на белую!)';
