@@ -101,6 +101,22 @@
   .set-row:last-child { border-bottom: none; }
   .set-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--blue); }
   .set-row input[type="range"] { width: 105px; accent-color: var(--blue); }
+  .sync-box { padding: 8px 0 2px; border-top: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 6px; }
+  .sync-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .sync-status { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .sync-status.ok { color: #16A34A; }
+  .sync-btns { display: flex; gap: 6px; }
+  .sync-btn {
+    flex: 1; border: 1.5px solid var(--border); background: #F8FAFC; color: var(--ink);
+    border-radius: 8px; padding: 6px 8px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .sync-btn.pri { background: var(--blue); color: #fff; border-color: var(--blue-dark); }
+  .sync-tok-row { display: none; gap: 5px; }
+  .sync-tok-row.open { display: flex; }
+  .sync-tok-row input {
+    flex: 1; min-width: 0; border: 1.5px solid #CBD5E1; border-radius: 8px;
+    padding: 5px 8px; font-size: 12px;
+  }
 
   /* ==================== MAIN STAGE (FILLS MIDDLE SCREEN) ==================== */
   .main-stage {
@@ -627,6 +643,25 @@
             <span>🔊 Звук</span>
             <input type="checkbox" id="chk-sound" checked>
           </div>
+          <div class="sync-box">
+            <div class="sync-head">
+              <span>☁️ Облако GitHub</span>
+              <span class="sync-status" id="sync-status">Локально</span>
+            </div>
+            <div class="sync-tok-row" id="sync-tok-row">
+              <input type="password" id="sync-tok-inp" placeholder="GitHub token (gist)">
+              <button class="sync-btn pri" id="sync-tok-save" style="flex:0 0 auto">Ок</button>
+            </div>
+            <div class="sync-btns">
+              <button class="sync-btn" id="sync-cfg-btn">🔑 Токен</button>
+              <button class="sync-btn pri" id="sync-now-btn">🔄 Синхр.</button>
+            </div>
+            <div class="sync-btns">
+              <button class="sync-btn" id="backup-exp-btn">💾 Бэкап</button>
+              <button class="sync-btn" id="backup-imp-btn">📂 Загрузить</button>
+              <input type="file" id="backup-file-inp" accept=".json,application/json" style="display:none">
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -951,7 +986,12 @@
   const barToMeasureEl = new Map();
   const pedalSliceToSvg = new Map();
 
-  function persist() {
+  const GH_SYNC_KEY = 'piano_studio_gh_sync_v1';
+  let ghSyncCfg = { token: '', gistId: '' };
+  try { const r = localStorage.getItem(GH_SYNC_KEY); if (r) ghSyncCfg = { ...ghSyncCfg, ...JSON.parse(r) }; } catch(e) {}
+  let ghSyncTimer = null;
+
+  function persist(skipCloud = false) {
     try {
       allSaved.activeId = currentPiece.id;
       allSaved.speedIdx = speedIdx;
@@ -960,8 +1000,13 @@
       allSaved.kbCurtainOn = kbCurtainOn;
       allSaved.overlapDownbeat = overlapDownbeat;
       allSaved.zoom = zoomPct;
+      allSaved.updatedAt = Date.now();
       allSaved.pieces[currentPiece.id] = saved;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(allSaved));
+      if (!skipCloud && ghSyncCfg.token) {
+        clearTimeout(ghSyncTimer);
+        ghSyncTimer = setTimeout(() => syncWithGitHub(false), 8000);
+      }
     } catch(e) {}
   }
 
@@ -1873,15 +1918,9 @@
     paintMastery();
   }
 
-  async function toggleMidi() {
-    if (midiEnabled) {
-      midiEnabled = false;
-      refreshMidiInputs(false);
-      showMidiToast('MIDI отключён');
-      return;
-    }
+  async function connectMidi(silent = false) {
     if (!navigator.requestMIDIAccess) {
-      showMidiToast('Web MIDI работает в Chrome на Android и компьютере (подключите пианино по USB)', 4000);
+      if (!silent) showMidiToast('Web MIDI работает в Chrome на Android и компьютере (подключите пианино по USB)', 4000);
       return;
     }
     try {
@@ -1890,14 +1929,163 @@
         midiAccess.onstatechange = () => { if (midiEnabled) refreshMidiInputs(true); };
       }
       midiEnabled = true;
-      refreshMidiInputs(true);
+      allSaved.autoMidi = true;
+      persist(true);
+      refreshMidiInputs(!silent);
       if (!lastLitSlice) stepSlice(0, true);
       else syncMidiTarget(lastLitSlice.bar, lastLitSlice.off);
     } catch (e) {
-      showMidiToast('Нет доступа к MIDI: ' + (e.message || 'разрешите доступ в браузере'), 3500);
+      if (!silent) showMidiToast('Нет доступа к MIDI: ' + (e.message || 'разрешите доступ в браузере'), 3500);
     }
   }
+
+  async function toggleMidi() {
+    if (midiEnabled) {
+      midiEnabled = false;
+      allSaved.autoMidi = false;
+      persist(true);
+      refreshMidiInputs(false);
+      showMidiToast('MIDI отключён');
+      return;
+    }
+    await connectMidi(false);
+  }
   if (midiBtn) midiBtn.addEventListener('click', toggleMidi);
+
+  // ==================== GITHUB GIST CLOUD SYNC + LOCAL BACKUP ====================
+  const syncStatusEl = document.getElementById('sync-status');
+  const syncTokRow = document.getElementById('sync-tok-row');
+  const syncTokInp = document.getElementById('sync-tok-inp');
+  const GIST_FILENAME = 'piano-studio-progress.json';
+
+  function setSyncStatus(txt, isOk = false) {
+    if (!syncStatusEl) return;
+    syncStatusEl.textContent = txt;
+    syncStatusEl.classList.toggle('ok', isOk);
+  }
+
+  function saveGhCfg() {
+    try { localStorage.setItem(GH_SYNC_KEY, JSON.stringify(ghSyncCfg)); } catch(e) {}
+  }
+
+  function applyImportedState(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    allSaved = { ...allSaved, ...remote, pieces: { ...(allSaved.pieces || {}), ...(remote.pieces || {}) } };
+    if (!allSaved.stats) allSaved.stats = { xp: 0, days: {} };
+    saved = getPieceState(currentPiece.id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(allSaved));
+    populateRangeSelects();
+    applyRangeFrame();
+    paintMastery();
+    renderLessonStrip();
+    if (document.body.classList.contains('mode-progress')) renderProgressDashboard();
+  }
+
+  async function syncWithGitHub(manual = false) {
+    if (!ghSyncCfg.token) {
+      if (manual) {
+        syncTokRow.classList.add('open');
+        syncTokInp.focus();
+        showMidiToast('Вставьте GitHub-токен с правом gist (в настройках GitHub → Tokens)', 4000);
+      }
+      return;
+    }
+    const hdrs = {
+      'Authorization': 'token ' + ghSyncCfg.token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    };
+    setSyncStatus('Синхронизация…');
+    try {
+      // 1. Find existing Gist if we don't have its ID yet
+      if (!ghSyncCfg.gistId) {
+        const listRes = await fetch('https://api.github.com/gists?per_page=50', { headers: hdrs });
+        if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
+        const list = await listRes.json();
+        const found = list.find(g => g.files && g.files[GIST_FILENAME]);
+        if (found) { ghSyncCfg.gistId = found.id; saveGhCfg(); }
+      }
+      // 2. If Gist exists, pull and compare updatedAt
+      if (ghSyncCfg.gistId) {
+        const gRes = await fetch('https://api.github.com/gists/' + ghSyncCfg.gistId, { headers: hdrs });
+        if (gRes.ok) {
+          const g = await gRes.json();
+          const raw = g.files && g.files[GIST_FILENAME] && g.files[GIST_FILENAME].content;
+          if (raw) {
+            const remote = JSON.parse(raw);
+            if ((remote.updatedAt || 0) > (allSaved.updatedAt || 0)) {
+              applyImportedState(remote);
+              const t = new Date().toTimeString().slice(0, 5);
+              setSyncStatus('↓ Загружено ' + t, true);
+              if (manual) showMidiToast('☁️ Прогресс загружен из GitHub!');
+              return;
+            }
+          }
+        } else if (gRes.status === 404) {
+          ghSyncCfg.gistId = ''; saveGhCfg();
+        }
+      }
+      // 3. Push local state to secret Gist
+      const payload = JSON.stringify(allSaved, null, 2);
+      const body = JSON.stringify({
+        description: 'Piano Studio — мой прогресс обучения',
+        public: false,
+        files: { [GIST_FILENAME]: { content: payload } }
+      });
+      const url = ghSyncCfg.gistId ? ('https://api.github.com/gists/' + ghSyncCfg.gistId) : 'https://api.github.com/gists';
+      const method = ghSyncCfg.gistId ? 'PATCH' : 'POST';
+      const upRes = await fetch(url, { method, headers: hdrs, body });
+      if (!upRes.ok) throw new Error('HTTP ' + upRes.status);
+      const savedGist = await upRes.json();
+      if (savedGist.id && savedGist.id !== ghSyncCfg.gistId) { ghSyncCfg.gistId = savedGist.id; saveGhCfg(); }
+      const t = new Date().toTimeString().slice(0, 5);
+      setSyncStatus('✓ ' + t, true);
+      if (manual) showMidiToast('☁️ Прогресс сохранён в GitHub!');
+    } catch (e) {
+      setSyncStatus('Ошибка: ' + (e.message || ''), false);
+      if (manual) showMidiToast('Ошибка GitHub: проверьте токен (нужно право gist)', 3500);
+    }
+  }
+
+  document.getElementById('sync-cfg-btn').addEventListener('click', () => {
+    syncTokRow.classList.toggle('open');
+    if (syncTokRow.classList.contains('open')) { syncTokInp.value = ghSyncCfg.token || ''; syncTokInp.focus(); }
+  });
+  document.getElementById('sync-tok-save').addEventListener('click', () => {
+    ghSyncCfg.token = syncTokInp.value.trim();
+    if (!ghSyncCfg.token) ghSyncCfg.gistId = '';
+    saveGhCfg();
+    syncTokRow.classList.remove('open');
+    if (ghSyncCfg.token) syncWithGitHub(true);
+    else setSyncStatus('Локально', false);
+  });
+  document.getElementById('sync-now-btn').addEventListener('click', () => syncWithGitHub(true));
+  document.getElementById('backup-exp-btn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(allSaved, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = GIST_FILENAME;
+    a.click();
+    showMidiToast('💾 Файл прогресса сохранён');
+  });
+  const backupFileInp = document.getElementById('backup-file-inp');
+  document.getElementById('backup-imp-btn').addEventListener('click', () => backupFileInp.click());
+  backupFileInp.addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const obj = JSON.parse(await f.text());
+      applyImportedState(obj);
+      showMidiToast('📂 Прогресс восстановлен!');
+    } catch (err) {
+      showMidiToast('Неверный файл бэкапа');
+    }
+    backupFileInp.value = '';
+  });
+  if (ghSyncCfg.token) {
+    setSyncStatus('Подключено', true);
+    setTimeout(() => syncWithGitHub(false), 1200);
+  }
 
   function stepRepeat() {
     if (lastLitSlice) {
@@ -2463,6 +2651,9 @@
         ribbonReady = true;
         applyRangeFrame();
         paintMastery();
+        if (allSaved.autoMidi && !midiEnabled && navigator.requestMIDIAccess) {
+          connectMidi(true);
+        }
       });
     } catch (e) {
       box.innerHTML = '<div class="score-loading">Ошибка: ' + e.message + '</div>';
