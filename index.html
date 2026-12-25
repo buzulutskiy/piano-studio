@@ -860,15 +860,166 @@
   .ref-act-btn:hover { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
   .ref-act-btn.pri { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
   .ref-act-btn.pri:hover { background: #1D4ED8; color: #FFFFFF; }
+
+  /* ==================== PIANO STUDIO 3.0: CLEAN DUOLINGO PATH + NOTE DRILL ==================== */
+  #hint-dock { display: none !important; }
+  .dock-center { display: none !important; }
+  #ls-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #ls-right .range-dock { padding: 0; border: none; background: transparent; gap: 5px; }
+  #ls-right #range-from, #ls-right #range-to, #ls-right .range-dash { display: none; }
+  #ls-right .play-main-btn { height: 34px; min-width: 38px; border-radius: 10px; }
+  #ls-right .speed-cycle-btn { height: 34px; border-radius: 10px; }
+
+  /* Floating Tap-on-Note Name Bubble (replaces #hint-dock!) */
+  #note-peek-pop {
+    position: fixed; z-index: 95; pointer-events: none;
+    background: #0F172A; color: #FFFFFF; padding: 6px 12px; border-radius: 10px;
+    font-size: 13.5px; font-weight: 800; letter-spacing: 0.01em;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.28);
+    transform: translate(-50%, -115%) scale(0.95); opacity: 0;
+    transition: opacity .15s, transform .15s; white-space: nowrap;
+  }
+  #note-peek-pop.show { opacity: 1; transform: translate(-50%, -125%) scale(1); }
+  #note-peek-pop::after {
+    content: ''; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+    border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid #0F172A;
+  }
+
+  /* Pure Duolingo Vertical Winding Path */
+  #progress-studio {
+    align-items: center; padding: 18px 16px 48px !important;
+  }
+  .duo-path {
+    width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center;
+    gap: 8px; position: relative; padding-bottom: 40px;
+  }
+  .duo-stage-banner {
+    width: 100%; margin: 18px 0 10px; padding: 11px 16px; border-radius: 14px;
+    background: #FFFFFF; border: 1.5px solid #E2E8F0; text-align: center;
+  }
+  .duo-stage-banner:first-child { margin-top: 0; }
+  .duo-stage-kicker { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: #2563EB; }
+  .duo-stage-name { font-size: 15px; font-weight: 800; color: #0F172A; margin-top: 2px; }
+
+  .duo-node-row {
+    width: 100%; display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 10px 0;
+  }
+  .duo-node-row::before {
+    content: ''; position: absolute; top: -14px; bottom: -14px; left: 50%;
+    width: 4px; background: #E2E8F0; transform: translateX(-50%); z-index: 0; border-radius: 99px;
+  }
+  .duo-node-row.is-done::before { background: #86EFAC; }
+  .duo-node-card {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 13px;
+    width: 340px; max-width: 92vw; padding: 11px 15px; border-radius: 18px;
+    background: #FFFFFF; border: 2px solid #E2E8F0; cursor: pointer;
+    box-shadow: 0 4px 0 #E2E8F0; transition: transform .12s, box-shadow .12s, border-color .12s;
+  }
+  .duo-node-card:hover { border-color: #93C5FD; transform: translateY(-2px); box-shadow: 0 6px 0 #DBEAFE; }
+  .duo-node-card:active { transform: translateY(2px); box-shadow: 0 2px 0 #CBD5E1; }
+  .duo-node-card.is-cur {
+    border-color: #2563EB; background: #EFF6FF; box-shadow: 0 5px 0 #93C5FD;
+  }
+  .duo-node-card.is-done {
+    border-color: #22C55E; background: #F0FDF4; box-shadow: 0 4px 0 #86EFAC;
+  }
+  .duo-here-tag {
+    position: absolute; top: -14px; left: 16px;
+    background: #2563EB; color: #FFFFFF; font-size: 10.5px; font-weight: 900;
+    letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px;
+    box-shadow: 0 3px 8px rgba(37,99,235,0.3);
+  }
+  .duo-circle {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 900; color: #475569;
+    background: #F1F5F9; border: 2px solid #CBD5E1;
+  }
+  .duo-node-card.is-cur .duo-circle { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
+  .duo-node-card.is-done .duo-circle { background: #22C55E; color: #FFFFFF; border-color: #16A34A; }
+  .duo-meta { min-width: 0; flex: 1; }
+  .duo-title { font-size: 14px; font-weight: 800; color: #0F172A; line-height: 1.25; }
+  .duo-sub { font-size: 12px; color: #64748B; font-weight: 600; margin-top: 2px; }
+  .duo-skill {
+    display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px; background: #F1F5F9; color: #334155;
+  }
+  .duo-node-card.is-cur .duo-skill { background: #DBEAFE; color: #1E40AF; }
+  .duo-node-card.is-done .duo-skill { background: #DCFCE7; color: #166534; }
+
+  /* Pre-Bar Interactive Note Trainer (Duolingo Drill -> Score) */
+  #note-drill-wrap {
+    display: none; flex-direction: column; align-items: center; gap: 14px;
+    padding: 20px 18px 24px; background: #FFFFFF; min-height: 360px;
+  }
+  body.in-note-drill #note-drill-wrap { display: flex; }
+  body.in-note-drill #ribbon-scroller,
+  body.in-note-drill .step-dock { display: none !important; }
+  .nd-top {
+    width: 100%; max-width: 680px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .nd-phase-pill {
+    font-size: 12px; font-weight: 900; padding: 4px 11px; border-radius: 999px;
+    background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;
+  }
+  .nd-phase-pill.test { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .nd-bar-wrap { flex: 1; height: 9px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .nd-bar-fill { height: 100%; width: 0%; background: #22C55E; border-radius: 999px; transition: width .22s ease; }
+  .nd-skip {
+    border: none; background: transparent; color: #64748B; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; padding: 4px 8px; border-radius: 8px;
+  }
+  .nd-skip:hover { background: #F1F5F9; color: #0F172A; }
+
+  .nd-prompt {
+    font-size: 15px; font-weight: 800; color: #0F172A; text-align: center;
+  }
+  .nd-stage {
+    display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap;
+    width: 100%; max-width: 680px; padding: 12px 18px; border-radius: 16px;
+    background: #F8FAFC; border: 1.5px solid #E2E8F0;
+  }
+  .nd-svg-box {
+    width: 240px; min-height: 150px; display: flex; align-items: center; justify-content: center;
+    background: #FFFFFF; border-radius: 12px; border: 1px solid #E2E8F0; padding: 6px;
+  }
+  .nd-svg-box svg { width: 100%; height: auto; max-height: 150px; }
+  .nd-info {
+    display: flex; flex-direction: column; gap: 8px; min-width: 200px; align-items: flex-start;
+  }
+  .nd-note-name {
+    font-size: 28px; font-weight: 900; color: #0F172A; letter-spacing: -0.02em;
+  }
+  .nd-note-name.hidden { color: #94A3B8; font-size: 20px; }
+  .nd-hint-line { font-size: 13px; color: #475569; font-weight: 600; }
+  .nd-feedback {
+    min-height: 24px; font-size: 13.5px; font-weight: 800; color: #16A34A;
+  }
+  .nd-feedback.err { color: #DC2626; }
+  .nd-feedback.warn { color: #D97706; }
+
+  .nd-kb-wrap {
+    width: 100%; max-width: 680px; overflow-x: auto; padding: 4px 0;
+  }
+  .nd-kb {
+    display: block; width: 100%; height: auto; max-height: 112px; user-select: none;
+  }
+  .nd-key { cursor: pointer; transition: fill .1s; }
+  .nd-key.nd-white:hover { fill: #EFF6FF; }
+  .nd-key.nd-black:hover { fill: #334155; }
+  .nd-key.is-hint { fill: #3B82F6 !important; stroke: #1D4ED8 !important; }
+  .nd-key.is-ok { fill: #22C55E !important; stroke: #15803D !important; }
+  .nd-key.is-err { fill: #EF4444 !important; stroke: #B91C1C !important; }
 </style>
 </head>
 <body class="mode-notes practice-plan">
   <!-- SLIM TOP CONTROL BAR -->
   <header class="top-dock">
     <div class="dock-bar">
-      <!-- Left: Guided Route Pill / Library + Section -->
+      <!-- Left: Guided Route Pill + Section -->
       <div class="dock-group dock-left">
-        <button class="v2-route-pill" id="v2-route-pill" title="Открыть карту маршрута и 16 компетенций">🗺 Сезон 1 · Гл. 1/20</button>
+        <button class="v2-route-pill" id="v2-route-pill" title="Открыть маршрут">🗺 Глава 1 из 20</button>
         <button class="lib-btn" id="lib-btn" title="Выбрать партитуру"><span class="lib-ico">📚</span><span id="lib-btn-name">Болезнь куклы</span><span class="lib-chev">▾</span></button>
         <div class="seg-pill">
           <button class="seg-tab active" id="tab-notes">🎯 Занятие</button>
@@ -876,55 +1027,16 @@
         </div>
       </div>
 
-      <!-- Center: Mode + Unified Playback Pill -->
+      <!-- Center: Hidden in V3 (playback controls moved cleanly inside lesson card next to Дальше!) -->
       <div class="dock-group dock-center">
-        <div class="seg-pill" id="practice-mode-tabs" title="Режим: идти по маршруту или свободная игра">
+        <div class="seg-pill" id="practice-mode-tabs">
           <button class="seg-tab active" data-pmode="plan">🎯 Маршрут</button>
           <button class="seg-tab" data-pmode="free">🎹 Свободно</button>
         </div>
-
-        <div class="seg-pill" id="staff-tabs" title="Учить вместе или по одному ключу">
+        <div class="seg-pill" id="staff-tabs">
           <button class="seg-tab active" data-staff-filter="both">Оба</button>
           <button class="seg-tab" data-staff-filter="treble">𝄞</button>
           <button class="seg-tab" data-staff-filter="bass">𝄢</button>
-        </div>
-
-        <div class="range-dock" title="Воспроизведение и темп">
-          <select id="range-from" aria-label="С такта"></select>
-          <span class="range-dash">–</span>
-          <select id="range-to" aria-label="По такт"></select>
-          <button class="play-main-btn" id="main-play-btn">▶</button>
-          <div id="speed-wrap">
-            <button class="speed-cycle-btn" id="speed-btn" title="Скорость">🚶 80%</button>
-            <div id="speed-pop">
-              <div class="sp-row">
-                <button class="sp-btn" id="speed-minus">−</button>
-                <span id="speed-val">80%</span>
-                <button class="sp-btn" id="speed-plus">+</button>
-              </div>
-              <input type="range" id="speed-slider" min="10" max="100" step="5" value="80">
-              <div class="sp-presets">
-                <button data-sp="20">20%</button><button data-sp="40">40%</button><button data-sp="60">60%</button><button data-sp="100">100%</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ref-wrap">
-          <button class="ref-btn" id="ref-btn" title="Послушать живое концертное звучание (без VPN)">🎧 Эталон</button>
-          <div id="ref-pop">
-            <div class="ref-head">
-              <div>
-                <div class="ref-title" id="ref-title">Эталонное звучание</div>
-                <div class="ref-artist" id="ref-artist">—</div>
-              </div>
-            </div>
-            <audio id="ref-audio" controls preload="none"></audio>
-            <div class="ref-actions">
-              <button class="ref-act-btn pri" id="ref-full-piano-btn">🎹 Вся пьеса целиком (живой рояль)</button>
-              <a class="ref-act-btn" id="ref-yandex-link" href="https://music.yandex.ru/" target="_blank" rel="noopener">🎵 Открыть полностью в Яндекс Музыке ↗</a>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1003,6 +1115,42 @@
             <div class="ls-steps" id="ls-steps"></div>
           </div>
           <div class="ls-right" id="ls-right">
+            <div class="range-dock" title="Прослушать текущий такт / темп">
+              <select id="range-from" aria-label="С такта"></select>
+              <span class="range-dash">–</span>
+              <select id="range-to" aria-label="По такт"></select>
+              <button class="play-main-btn" id="main-play-btn" title="Послушать этот такт">▶</button>
+              <div id="speed-wrap">
+                <button class="speed-cycle-btn" id="speed-btn" title="Скорость">🚶 80%</button>
+                <div id="speed-pop">
+                  <div class="sp-row">
+                    <button class="sp-btn" id="speed-minus">−</button>
+                    <span id="speed-val">80%</span>
+                    <button class="sp-btn" id="speed-plus">+</button>
+                  </div>
+                  <input type="range" id="speed-slider" min="10" max="100" step="5" value="80">
+                  <div class="sp-presets">
+                    <button data-sp="20">20%</button><button data-sp="40">40%</button><button data-sp="60">60%</button><button data-sp="100">100%</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ref-wrap">
+              <button class="ref-btn" id="ref-btn" title="Послушать живое концертное звучание">🎧 Как звучит</button>
+              <div id="ref-pop">
+                <div class="ref-head">
+                  <div>
+                    <div class="ref-title" id="ref-title">Эталонное звучание</div>
+                    <div class="ref-artist" id="ref-artist">—</div>
+                  </div>
+                </div>
+                <audio id="ref-audio" controls preload="none"></audio>
+                <div class="ref-actions">
+                  <button class="ref-act-btn pri" id="ref-full-piano-btn">🎹 Вся пьеса целиком (живой рояль)</button>
+                  <a class="ref-act-btn" id="ref-yandex-link" href="https://music.yandex.ru/" target="_blank" rel="noopener">🎵 Открыть в Яндекс Музыке ↗</a>
+                </div>
+              </div>
+            </div>
             <button class="ls-done-btn" id="ls-done-btn" title="Отметить текущий шаг пройденным и перейти дальше">✓ Дальше →</button>
           </div>
         </div>
@@ -1016,6 +1164,24 @@
           <div class="v2-comp-drawer" id="v2-comp-drawer"></div>
         </div>
         <div class="v2-step-ribbon" id="v2-step-ribbon"></div>
+        <!-- PRE-BAR NOTE TRAINER (DUOLINGO DRILL: LEARN WITH HINT -> FAST BLIND TEST -> SCORE) -->
+        <div id="note-drill-wrap">
+          <div class="nd-top">
+            <span class="nd-phase-pill" id="nd-phase-pill">Знакомимся с нотами</span>
+            <div class="nd-bar-wrap"><div class="nd-bar-fill" id="nd-bar-fill"></div></div>
+            <button class="nd-skip" id="nd-skip-btn">Пропустить →</button>
+          </div>
+          <div class="nd-prompt" id="nd-prompt">Нажми эту ноту на пианино или на клавишах ниже</div>
+          <div class="nd-stage">
+            <div class="nd-svg-box" id="nd-svg-box"></div>
+            <div class="nd-info">
+              <div class="nd-note-name" id="nd-note-name">Соль5</div>
+              <div class="nd-hint-line" id="nd-hint-line">Посмотри, где она сидит на нотном стане</div>
+              <div class="nd-feedback" id="nd-feedback"></div>
+            </div>
+          </div>
+          <div class="nd-kb-wrap" id="nd-kb-wrap"></div>
+        </div>
         <div id="ribbon-scroller">
           <div class="score-box" id="ribbon-box">
             <div class="score-loading">Загрузка нотной ленты…</div>
@@ -1078,36 +1244,9 @@
         <button class="big-btn go" id="ps-next">Дальше →</button>
       </div>
     </div>
-    <!-- Mode 3: 🗺 GUIDED ROADMAP & 16 COMPETENCIES -->
+    <!-- Mode 3: 🗺 PURE DUOLINGO VERTICAL PATH -->
     <div id="progress-studio">
-      <div class="plan-hero" id="plan-hero">
-        <div>
-          <div class="plan-hero-kicker" id="plan-hero-kicker">Маршрут · Mayron Cole</div>
-          <div class="plan-hero-title" id="plan-hero-title">Продолжить обучение</div>
-          <div class="plan-hero-sub" id="plan-hero-sub">—</div>
-        </div>
-        <button class="plan-hero-btn" id="plan-hero-btn">▶ Играть сейчас</button>
-      </div>
-      <div class="pr-kpi-grid" id="pr-kpis"></div>
-      <div class="v2-map-tabs" id="v2-map-tabs">
-        <button class="v2-map-tab active" data-v2-tab="roadmap">🛤 Маршрут (20 глав)</button>
-        <button class="v2-map-tab" data-v2-tab="comps">🎯 10 навыков</button>
-        <button class="v2-map-tab" data-v2-tab="library">📚 Все 14 пьес</button>
-      </div>
-      <div class="v2-pane active" id="v2-pane-roadmap"></div>
-      <div class="v2-pane" id="v2-pane-comps"></div>
-      <div class="v2-pane" id="v2-pane-library"></div>
-      <div id="plan-sections" style="display:none"></div>
-      <div class="pr-two-col">
-        <div class="pr-card">
-          <h3><span>🎯 Где чаще запинки</span></h3>
-          <div class="pr-weak-list" id="pr-weak-list"></div>
-        </div>
-        <div class="pr-card">
-          <h3><span>📅 Активность за 7 дней</span><span style="font-size:12px;color:#64748B;font-weight:700" id="pr-week-sum"></span></h3>
-          <div class="pr-days" id="pr-days"></div>
-        </div>
-      </div>
+      <div class="duo-path" id="duo-path"></div>
     </div>
   </main>
 
@@ -1287,6 +1426,7 @@
   </footer>
 
   <div id="midi-toast"></div>
+  <div id="note-peek-pop"></div>
   <!-- MUSICAL SYMBOL GLOSSARY POPOVER -->
   <div id="sym-pop" role="dialog" aria-live="polite">
     <div class="sym-pop-glyph" id="sym-pop-glyph">𝄿</div>
@@ -1338,7 +1478,7 @@
   const CURRICULUM_V2 = {"seasons": [{"id": 1, "title": "Этап 1 · Спокойный старт и чтение без боли", "subtitle": "Паузы, шаги глазами и простое разделение рук"}, {"id": 2, "title": "Этап 2 · Аккорды и повторяющиеся рисунки", "subtitle": "Брать 3 ноты сразу, двигать 1 палец и видеть схемы"}, {"id": 3, "title": "Этап 3 · Переборы, волны и пение мелодии", "subtitle": "Лёгкие переборы по кругу и выделение главного голоса"}, {"id": 4, "title": "Этап 4 · Украшения и большие шедевры", "subtitle": "Свободное дыхание, украшения и сложные пьесы целиком"}], "competencies": [{"id": "S01", "season": 1, "icon": "1", "color": "#2563EB", "title": "Паузы и чередование рук", "source": "Этап 1 · База", "aha": "Не играть всё в кучу: спокойно ждём на паузе и слышим диалог — левая начинает, правая отвечает."}, {"id": "S02", "season": 1, "icon": "2", "color": "#2563EB", "title": "Читать шагами, а не буквами", "source": "Этап 1 · Глаза", "aha": "Смотри на расстояние между соседними нотами: рядом — соседняя клавиша, через линейку — перепрыгни через одну."}, {"id": "S03", "season": 1, "icon": "3", "color": "#2563EB", "title": "Левая держит — правая гуляет", "source": "Этап 1 · Разделение рук", "aha": "Левая один раз взяла опору и спокойно держит её, пока правая свободно ведёт мелодию."}, {"id": "S04", "season": 2, "icon": "4", "color": "#7C3AED", "title": "Аккорд как одна форма руки", "source": "Этап 2 · Аккорды", "aha": "Когда 3 ноты стоят друг над другом, бери их сразу одним движением руки, а не считай по одной."}, {"id": "S05", "season": 2, "icon": "5", "color": "#7C3AED", "title": "Менять всего один палец", "source": "Этап 2 · Экономия усилий", "aha": "В новом такте редко меняется весь аккорд целиком — найди ту одну ноту, которая сдвинулась на шаг."}, {"id": "S06", "season": 2, "icon": "6", "color": "#7C3AED", "title": "Повторяющийся рисунок", "source": "Этап 2 · Память без зубрёжки", "aha": "Большая часть музыки строится на 2–3 повторяющихся фигурах. Увидел схему — и такты читаются сами."}, {"id": "S07", "season": 3, "icon": "7", "color": "#059669", "title": "Перебор = аккорд по очереди", "source": "Этап 3 · Беглость", "aha": "Не пугайся 16 быстрых нот: это те же 3–4 клавиши под ладонью, просто нажатые мягкой волной по очереди."}, {"id": "S08", "season": 3, "icon": "8", "color": "#059669", "title": "Волна и передача мелодии", "source": "Этап 3 · Плавность", "aha": "Чувствуй мягкое покачивание «раз-два-три» и замечай, когда главную линию подхватывает левая рука."}, {"id": "S09", "season": 3, "icon": "9", "color": "#059669", "title": "Главная мелодия поверх фона", "source": "Этап 3 · Звук", "aha": "Веди верхнюю поющую линию чуть ярче, а остальные пальцы пусть тихо держат фон и бас."}, {"id": "S10", "season": 4, "icon": "10", "color": "#D97706", "title": "Украшения и большое дыхание", "source": "Этап 4 · Выразительность", "aha": "Короткие украшения (форшлаги и трели) играются легко и не сбивают общий ровный пульс."}], "chapters": [{"id": "ch01", "season": 1, "pieceId": "tchaikovsky-sick-doll", "title": "Болезнь куклы · Часть 1", "composer": "П. И. Чайковский", "fromBar": 1, "toBar": 16, "competencyId": "S01", "extraComps": [], "concept": "Спокойный старт по 1 ноте: учимся ждать на паузе и чередовать руки (левая → правая).", "steps": [{"id": "ch01_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": "На «раз» правая молчит (пауза), играет только на «два»."}, {"id": "ch01_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": "Значок # перед нотой — нажми чёрную клавишу справа."}, {"id": "ch01_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": "Тот же ритм: правая спускается на одну белую клавишу ниже."}, {"id": "ch01_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": "Последний такт первой фразы — правая шагает ещё на шаг ниже."}, {"id": "ch01_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch01_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": "Новая фраза: тот же спокойный шаг, только чуть выше."}, {"id": "ch01_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": "Снова # перед нотой — чёрная клавиша справа."}, {"id": "ch01_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": ""}, {"id": "ch01_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": ""}, {"id": "ch01_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch01_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": ""}, {"id": "ch01_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": ""}, {"id": "ch01_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": ""}, {"id": "ch01_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": ""}, {"id": "ch01_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch01_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": ""}, {"id": "ch01_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": ""}, {"id": "ch01_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": ""}, {"id": "ch01_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": ""}, {"id": "ch01_p13_16", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 13, "to": 16, "insight": "Соедини финальную фразу (13–16)!"}, {"id": "ch01_finale", "kind": "finale", "label": "🏆 Вся часть (1–16)", "short": "🏆 1–16", "from": 1, "to": 16, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch02", "season": 1, "pieceId": "bach-anh115", "title": "Менуэт соль минор · Часть 1", "composer": "И. С. Бах (Х. Петцольд)", "fromBar": 1, "toBar": 16, "competencyId": "S02", "extraComps": [], "concept": "Учимся читать расстоянием глазами: три ноты подряд вниз — три соседних пальца.", "steps": [{"id": "ch02_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": "Три ровных шага вниз по соседним клавишам."}, {"id": "ch02_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": "Широкий прыжок вниз — и две одинаковые ноты подряд."}, {"id": "ch02_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": "Мелодия бежит вверх по соседним клавишам без пропусков."}, {"id": "ch02_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": "Правая отдыхает на одной долгой ноте, пока левая шагает вниз."}, {"id": "ch02_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch02_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": ""}, {"id": "ch02_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": ""}, {"id": "ch02_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": ""}, {"id": "ch02_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch02_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch02_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch02_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": ""}, {"id": "ch02_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": ""}, {"id": "ch02_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": ""}, {"id": "ch02_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch02_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch02_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": ""}, {"id": "ch02_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch02_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": ""}, {"id": "ch02_p13_16", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 13, "to": 16, "insight": "Соедини финальную фразу (13–16)!"}, {"id": "ch02_finale", "kind": "finale", "label": "🏆 Вся часть (1–16)", "short": "🏆 1–16", "from": 1, "to": 16, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch03", "season": 1, "pieceId": "schnittke-minuet", "title": "Менуэт ★5 · Главная тема", "composer": "А. Шнитке", "fromBar": 1, "toBar": 15, "competencyId": "S03", "extraComps": ["S02"], "concept": "Почти одни белые клавиши! Левая один раз взяла и держит, правая спокойно гуляет.", "steps": [{"id": "ch03_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": "Обе руки в верхнем ключе: левая держит опору, правая шагает по белым."}, {"id": "ch03_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": "Лёгкий прыжок через одну белую клавишу вверх и назад."}, {"id": "ch03_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": "Повтор первого такта чуть выше — рука уже знает этот ход."}, {"id": "ch03_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": "Спокойный спуск вниз — конец первой фразы."}, {"id": "ch03_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch03_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": ""}, {"id": "ch03_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": ""}, {"id": "ch03_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": ""}, {"id": "ch03_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": ""}, {"id": "ch03_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch03_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": ""}, {"id": "ch03_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": ""}, {"id": "ch03_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": ""}, {"id": "ch03_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": ""}, {"id": "ch03_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch03_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": ""}, {"id": "ch03_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": ""}, {"id": "ch03_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": ""}, {"id": "ch03_p13_15", "kind": "phrase", "label": "🎵 Фраза 13–15", "short": "🎵 13–15", "from": 13, "to": 15, "insight": "Соедини финальную фразу (13–15)!"}, {"id": "ch03_finale", "kind": "finale", "label": "🏆 Вся часть (1–15)", "short": "🏆 1–15", "from": 1, "to": 15, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch04", "season": 1, "pieceId": "tchaikovsky-sick-doll", "title": "Болезнь куклы · Финал", "composer": "П. И. Чайковский", "fromBar": 17, "toBar": 42, "competencyId": "S01", "extraComps": ["S02"], "concept": "Заканчиваем первую пьесу целиком: те же тихие паузы и мягкое затихание в конце.", "steps": [{"id": "ch04_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": ""}, {"id": "ch04_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": ""}, {"id": "ch04_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": ""}, {"id": "ch04_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": ""}, {"id": "ch04_p17_20", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 17, "to": 20, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch04_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": ""}, {"id": "ch04_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": ""}, {"id": "ch04_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": ""}, {"id": "ch04_b24", "kind": "bar", "label": "Такт 24", "short": "24", "from": 24, "to": 24, "insight": ""}, {"id": "ch04_p21_24", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 21, "to": 24, "insight": "Соедини такты 21–24 в одну живую фразу!"}, {"id": "ch04_b25", "kind": "bar", "label": "Такт 25", "short": "25", "from": 25, "to": 25, "insight": ""}, {"id": "ch04_b26", "kind": "bar", "label": "Такт 26", "short": "26", "from": 26, "to": 26, "insight": ""}, {"id": "ch04_b27", "kind": "bar", "label": "Такт 27", "short": "27", "from": 27, "to": 27, "insight": ""}, {"id": "ch04_b28", "kind": "bar", "label": "Такт 28", "short": "28", "from": 28, "to": 28, "insight": ""}, {"id": "ch04_p25_28", "kind": "phrase", "label": "🎵 Фраза 25–28", "short": "🎵 25–28", "from": 25, "to": 28, "insight": "Соедини такты 25–28 в одну живую фразу!"}, {"id": "ch04_b29", "kind": "bar", "label": "Такт 29", "short": "29", "from": 29, "to": 29, "insight": ""}, {"id": "ch04_b30", "kind": "bar", "label": "Такт 30", "short": "30", "from": 30, "to": 30, "insight": ""}, {"id": "ch04_b31", "kind": "bar", "label": "Такт 31", "short": "31", "from": 31, "to": 31, "insight": ""}, {"id": "ch04_b32", "kind": "bar", "label": "Такт 32", "short": "32", "from": 32, "to": 32, "insight": ""}, {"id": "ch04_p29_32", "kind": "phrase", "label": "🎵 Фраза 29–32", "short": "🎵 29–32", "from": 29, "to": 32, "insight": "Соедини такты 29–32 в одну живую фразу!"}, {"id": "ch04_b33", "kind": "bar", "label": "Такт 33", "short": "33", "from": 33, "to": 33, "insight": ""}, {"id": "ch04_b34", "kind": "bar", "label": "Такт 34", "short": "34", "from": 34, "to": 34, "insight": ""}, {"id": "ch04_b35", "kind": "bar", "label": "Такт 35", "short": "35", "from": 35, "to": 35, "insight": ""}, {"id": "ch04_b36", "kind": "bar", "label": "Такт 36", "short": "36", "from": 36, "to": 36, "insight": ""}, {"id": "ch04_p33_36", "kind": "phrase", "label": "🎵 Фраза 33–36", "short": "🎵 33–36", "from": 33, "to": 36, "insight": "Соедини такты 33–36 в одну живую фразу!"}, {"id": "ch04_b37", "kind": "bar", "label": "Такт 37", "short": "37", "from": 37, "to": 37, "insight": ""}, {"id": "ch04_b38", "kind": "bar", "label": "Такт 38", "short": "38", "from": 38, "to": 38, "insight": ""}, {"id": "ch04_b39", "kind": "bar", "label": "Такт 39", "short": "39", "from": 39, "to": 39, "insight": ""}, {"id": "ch04_b40", "kind": "bar", "label": "Такт 40", "short": "40", "from": 40, "to": 40, "insight": ""}, {"id": "ch04_p37_40", "kind": "phrase", "label": "🎵 Фраза 37–40", "short": "🎵 37–40", "from": 37, "to": 40, "insight": "Соедини такты 37–40 в одну живую фразу!"}, {"id": "ch04_b41", "kind": "bar", "label": "Такт 41", "short": "41", "from": 41, "to": 41, "insight": ""}, {"id": "ch04_b42", "kind": "bar", "label": "Такт 42", "short": "42", "from": 42, "to": 42, "insight": "Ноты тянутся с прошлого такта — заново нажимать не нужно."}, {"id": "ch04_p41_42", "kind": "phrase", "label": "🎵 Фраза 41–42", "short": "🎵 41–42", "from": 41, "to": 42, "insight": "Соедини финальную фразу (41–42)!"}, {"id": "ch04_finale", "kind": "finale", "label": "🏆 Вся часть (17–42)", "short": "🏆 17–42", "from": 17, "to": 42, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch05", "season": 2, "pieceId": "chopin-op28-20", "title": "Прелюдия до минор", "composer": "Ф. Шопен · Op. 28 № 20", "fromBar": 1, "toBar": 13, "competencyId": "S04", "extraComps": [], "concept": "Всего 13 тактов: учимся видеть 3–4 ноты друг над другом как одну форму руки.", "steps": [{"id": "ch05_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": "4 аккорда подряд — ставь пальцы сразу формой, не ищи по одной ноте."}, {"id": "ch05_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": "Обрати внимание на 3-ю долю: чуть длиннее, потом короткий шаг."}, {"id": "ch05_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": "Спокойный спуск аккордами, на последней доле мягкий минор."}, {"id": "ch05_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": "Остановка на светлом аккорде — середина короткой пьесы."}, {"id": "ch05_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch05_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch05_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch05_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch05_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch05_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch05_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch05_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch05_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch05_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch05_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch05_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": ""}, {"id": "ch05_finale", "kind": "finale", "label": "🏆 Вся часть (1–13)", "short": "🏆 1–13", "from": 1, "to": 13, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch06", "season": 2, "pieceId": "schnittke-flight", "title": "«Полёт» · Тема и 1-я вариация", "composer": "А. Шнитке", "fromBar": 1, "toBar": 33, "competencyId": "S06", "extraComps": ["S03"], "concept": "Вся пьеса держится на одном и том же красивом круге аккордов — запомни схему, а не ноты.", "steps": [{"id": "ch06_b1_2", "kind": "bar", "label": "Затакт + т. 1", "short": "0–1", "from": 1, "to": 2, "insight": "Короткий 4-нотный разгон — и длинная спокойная нота поверх аккорда."}, {"id": "ch06_b3", "kind": "bar", "label": "Такт 2", "short": "2", "from": 3, "to": 3, "insight": ""}, {"id": "ch06_b4", "kind": "bar", "label": "Такт 3", "short": "3", "from": 4, "to": 4, "insight": ""}, {"id": "ch06_b5", "kind": "bar", "label": "Такт 4", "short": "4", "from": 5, "to": 5, "insight": ""}, {"id": "ch06_p1_5", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 5, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch06_b6", "kind": "bar", "label": "Такт 5", "short": "5", "from": 6, "to": 6, "insight": ""}, {"id": "ch06_b7", "kind": "bar", "label": "Такт 6", "short": "6", "from": 7, "to": 7, "insight": ""}, {"id": "ch06_b8", "kind": "bar", "label": "Такт 7", "short": "7", "from": 8, "to": 8, "insight": ""}, {"id": "ch06_b9", "kind": "bar", "label": "Такт 8", "short": "8", "from": 9, "to": 9, "insight": ""}, {"id": "ch06_p6_9", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 6, "to": 9, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch06_b10", "kind": "bar", "label": "Такт 9", "short": "9", "from": 10, "to": 10, "insight": ""}, {"id": "ch06_b11", "kind": "bar", "label": "Такт 10", "short": "10", "from": 11, "to": 11, "insight": ""}, {"id": "ch06_b12", "kind": "bar", "label": "Такт 11", "short": "11", "from": 12, "to": 12, "insight": ""}, {"id": "ch06_b13", "kind": "bar", "label": "Такт 12", "short": "12", "from": 13, "to": 13, "insight": ""}, {"id": "ch06_p10_13", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 10, "to": 13, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch06_b14", "kind": "bar", "label": "Такт 13", "short": "13", "from": 14, "to": 14, "insight": ""}, {"id": "ch06_b15", "kind": "bar", "label": "Такт 14", "short": "14", "from": 15, "to": 15, "insight": ""}, {"id": "ch06_b16", "kind": "bar", "label": "Такт 15", "short": "15", "from": 16, "to": 16, "insight": ""}, {"id": "ch06_b17", "kind": "bar", "label": "Такт 16", "short": "16", "from": 17, "to": 17, "insight": ""}, {"id": "ch06_p14_17", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 14, "to": 17, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch06_b18", "kind": "bar", "label": "Такт 17", "short": "17", "from": 18, "to": 18, "insight": ""}, {"id": "ch06_b19", "kind": "bar", "label": "Такт 18", "short": "18", "from": 19, "to": 19, "insight": ""}, {"id": "ch06_b20", "kind": "bar", "label": "Такт 19", "short": "19", "from": 20, "to": 20, "insight": ""}, {"id": "ch06_b21", "kind": "bar", "label": "Такт 20", "short": "20", "from": 21, "to": 21, "insight": ""}, {"id": "ch06_p18_21", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 18, "to": 21, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch06_b22", "kind": "bar", "label": "Такт 21", "short": "21", "from": 22, "to": 22, "insight": ""}, {"id": "ch06_b23", "kind": "bar", "label": "Такт 22", "short": "22", "from": 23, "to": 23, "insight": ""}, {"id": "ch06_b24", "kind": "bar", "label": "Такт 23", "short": "23", "from": 24, "to": 24, "insight": ""}, {"id": "ch06_b25", "kind": "bar", "label": "Такт 24", "short": "24", "from": 25, "to": 25, "insight": ""}, {"id": "ch06_p22_25", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 22, "to": 25, "insight": "Соедини такты 21–24 в одну живую фразу!"}, {"id": "ch06_b26", "kind": "bar", "label": "Такт 25", "short": "25", "from": 26, "to": 26, "insight": ""}, {"id": "ch06_b27", "kind": "bar", "label": "Такт 26", "short": "26", "from": 27, "to": 27, "insight": ""}, {"id": "ch06_b28", "kind": "bar", "label": "Такт 27", "short": "27", "from": 28, "to": 28, "insight": ""}, {"id": "ch06_b29", "kind": "bar", "label": "Такт 28", "short": "28", "from": 29, "to": 29, "insight": ""}, {"id": "ch06_p26_29", "kind": "phrase", "label": "🎵 Фраза 25–28", "short": "🎵 25–28", "from": 26, "to": 29, "insight": "Соедини такты 25–28 в одну живую фразу!"}, {"id": "ch06_b30", "kind": "bar", "label": "Такт 29", "short": "29", "from": 30, "to": 30, "insight": ""}, {"id": "ch06_b31", "kind": "bar", "label": "Такт 30", "short": "30", "from": 31, "to": 31, "insight": ""}, {"id": "ch06_b32", "kind": "bar", "label": "Такт 31", "short": "31", "from": 32, "to": 32, "insight": ""}, {"id": "ch06_b33", "kind": "bar", "label": "Такт 32", "short": "32", "from": 33, "to": 33, "insight": ""}, {"id": "ch06_p30_33", "kind": "phrase", "label": "🎵 Фраза 29–32", "short": "🎵 29–32", "from": 30, "to": 33, "insight": "Соедини финальную фразу (29–32)!"}, {"id": "ch06_finale", "kind": "finale", "label": "🏆 Вся часть (1–32)", "short": "🏆 1–32", "from": 1, "to": 33, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch07", "season": 2, "pieceId": "bach-anh115", "title": "Менуэт соль минор · Финал", "composer": "И. С. Бах (Х. Петцольд)", "fromBar": 17, "toBar": 32, "competencyId": "S02", "extraComps": ["S03"], "concept": "Вторая половина Менуэта: те же шаги глазами, чуть светлее по настроению.", "steps": [{"id": "ch07_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": ""}, {"id": "ch07_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": ""}, {"id": "ch07_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": ""}, {"id": "ch07_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": ""}, {"id": "ch07_p17_20", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 17, "to": 20, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch07_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": ""}, {"id": "ch07_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch07_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": ""}, {"id": "ch07_b24", "kind": "bar", "label": "Такт 24", "short": "24", "from": 24, "to": 24, "insight": ""}, {"id": "ch07_p21_24", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 21, "to": 24, "insight": "Соедини такты 21–24 в одну живую фразу!"}, {"id": "ch07_b25", "kind": "bar", "label": "Такт 25", "short": "25", "from": 25, "to": 25, "insight": ""}, {"id": "ch07_b26", "kind": "bar", "label": "Такт 26", "short": "26", "from": 26, "to": 26, "insight": ""}, {"id": "ch07_b27", "kind": "bar", "label": "Такт 27", "short": "27", "from": 27, "to": 27, "insight": ""}, {"id": "ch07_b28", "kind": "bar", "label": "Такт 28", "short": "28", "from": 28, "to": 28, "insight": ""}, {"id": "ch07_p25_28", "kind": "phrase", "label": "🎵 Фраза 25–28", "short": "🎵 25–28", "from": 25, "to": 28, "insight": "Соедини такты 25–28 в одну живую фразу!"}, {"id": "ch07_b29", "kind": "bar", "label": "Такт 29", "short": "29", "from": 29, "to": 29, "insight": ""}, {"id": "ch07_b30", "kind": "bar", "label": "Такт 30", "short": "30", "from": 30, "to": 30, "insight": ""}, {"id": "ch07_b31", "kind": "bar", "label": "Такт 31", "short": "31", "from": 31, "to": 31, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch07_b32", "kind": "bar", "label": "Такт 32", "short": "32", "from": 32, "to": 32, "insight": ""}, {"id": "ch07_p29_32", "kind": "phrase", "label": "🎵 Фраза 29–32", "short": "🎵 29–32", "from": 29, "to": 32, "insight": "Соедини финальную фразу (29–32)!"}, {"id": "ch07_finale", "kind": "finale", "label": "🏆 Вся часть (17–32)", "short": "🏆 17–32", "from": 17, "to": 32, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch08", "season": 2, "pieceId": "chopin-op28-04", "title": "Прелюдия ми минор", "composer": "Ф. Шопен · Op. 28 № 4", "fromBar": 1, "toBar": 26, "competencyId": "S05", "extraComps": ["S04"], "concept": "Правая тянет долгие ноты, а в левой почти каждый такт сдвигается вниз всего ОДИН палец.", "steps": [{"id": "ch08_b1_2", "kind": "bar", "label": "Затакт + т. 1", "short": "0–1", "from": 1, "to": 2, "insight": "Правая поёт одну долгую ноту, левая ровно пульсирует на одном аккорде."}, {"id": "ch08_b3", "kind": "bar", "label": "Такт 2", "short": "2", "from": 3, "to": 3, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b4", "kind": "bar", "label": "Такт 3", "short": "3", "from": 4, "to": 4, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b5", "kind": "bar", "label": "Такт 4", "short": "4", "from": 5, "to": 5, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_p1_5", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 5, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch08_b6", "kind": "bar", "label": "Такт 5", "short": "5", "from": 6, "to": 6, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b7", "kind": "bar", "label": "Такт 6", "short": "6", "from": 7, "to": 7, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b8", "kind": "bar", "label": "Такт 7", "short": "7", "from": 8, "to": 8, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b9", "kind": "bar", "label": "Такт 8", "short": "8", "from": 9, "to": 9, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_p6_9", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 6, "to": 9, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch08_b10", "kind": "bar", "label": "Такт 9", "short": "9", "from": 10, "to": 10, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b11", "kind": "bar", "label": "Такт 10", "short": "10", "from": 11, "to": 11, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b12", "kind": "bar", "label": "Такт 11", "short": "11", "from": 12, "to": 12, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch08_b13", "kind": "bar", "label": "Такт 12", "short": "12", "from": 13, "to": 13, "insight": ""}, {"id": "ch08_p10_13", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 10, "to": 13, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch08_b14", "kind": "bar", "label": "Такт 13", "short": "13", "from": 14, "to": 14, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b15", "kind": "bar", "label": "Такт 14", "short": "14", "from": 15, "to": 15, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b16", "kind": "bar", "label": "Такт 15", "short": "15", "from": 16, "to": 16, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b17", "kind": "bar", "label": "Такт 16", "short": "16", "from": 17, "to": 17, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch08_p14_17", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 14, "to": 17, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch08_b18", "kind": "bar", "label": "Такт 17", "short": "17", "from": 18, "to": 18, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b19", "kind": "bar", "label": "Такт 18", "short": "18", "from": 19, "to": 19, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b20", "kind": "bar", "label": "Такт 19", "short": "19", "from": 20, "to": 20, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch08_b21", "kind": "bar", "label": "Такт 20", "short": "20", "from": 21, "to": 21, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_p18_21", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 18, "to": 21, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch08_b22", "kind": "bar", "label": "Такт 21", "short": "21", "from": 22, "to": 22, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b23", "kind": "bar", "label": "Такт 22", "short": "22", "from": 23, "to": 23, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch08_b24", "kind": "bar", "label": "Такт 23", "short": "23", "from": 24, "to": 24, "insight": ""}, {"id": "ch08_b25", "kind": "bar", "label": "Такт 24", "short": "24", "from": 25, "to": 25, "insight": ""}, {"id": "ch08_p22_25", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 22, "to": 25, "insight": "Соедини такты 21–24 в одну живую фразу!"}, {"id": "ch08_b26", "kind": "bar", "label": "Такт 25", "short": "25", "from": 26, "to": 26, "insight": ""}, {"id": "ch08_finale", "kind": "finale", "label": "🏆 Вся часть (1–25)", "short": "🏆 1–25", "from": 1, "to": 26, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch09", "season": 2, "pieceId": "schnittke-minuet", "title": "Менуэт ★5 · Развитие и середина", "composer": "А. Шнитке", "fromBar": 16, "toBar": 47, "competencyId": "S03", "extraComps": ["S06"], "concept": "Продолжаем Шнитке: левая спускается ниже, а с 32-го такта идёт лёгкая светлая середина.", "steps": [{"id": "ch09_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": "Внимание: на второй доле в левой руке появляется басовый ключ — рука уходит ниже."}, {"id": "ch09_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": ""}, {"id": "ch09_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": ""}, {"id": "ch09_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": ""}, {"id": "ch09_p16_19", "kind": "phrase", "label": "🎵 Фраза 16–19", "short": "🎵 16–19", "from": 16, "to": 19, "insight": "Соедини такты 16–19 в одну живую фразу!"}, {"id": "ch09_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": ""}, {"id": "ch09_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch09_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch09_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": ""}, {"id": "ch09_p20_23", "kind": "phrase", "label": "🎵 Фраза 20–23", "short": "🎵 20–23", "from": 20, "to": 23, "insight": "Соедини такты 20–23 в одну живую фразу!"}, {"id": "ch09_b24", "kind": "bar", "label": "Такт 24", "short": "24", "from": 24, "to": 24, "insight": ""}, {"id": "ch09_b25", "kind": "bar", "label": "Такт 25", "short": "25", "from": 25, "to": 25, "insight": ""}, {"id": "ch09_b26", "kind": "bar", "label": "Такт 26", "short": "26", "from": 26, "to": 26, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch09_b27", "kind": "bar", "label": "Такт 27", "short": "27", "from": 27, "to": 27, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch09_p24_27", "kind": "phrase", "label": "🎵 Фраза 24–27", "short": "🎵 24–27", "from": 24, "to": 27, "insight": "Соедини такты 24–27 в одну живую фразу!"}, {"id": "ch09_b28", "kind": "bar", "label": "Такт 28", "short": "28", "from": 28, "to": 28, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch09_b29", "kind": "bar", "label": "Такт 29", "short": "29", "from": 29, "to": 29, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch09_b30", "kind": "bar", "label": "Такт 30", "short": "30", "from": 30, "to": 30, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch09_b31", "kind": "bar", "label": "Такт 31", "short": "31", "from": 31, "to": 31, "insight": ""}, {"id": "ch09_p28_31", "kind": "phrase", "label": "🎵 Фраза 28–31", "short": "🎵 28–31", "from": 28, "to": 31, "insight": "Соедини такты 28–31 в одну живую фразу!"}, {"id": "ch09_b32", "kind": "bar", "label": "Такт 32", "short": "32", "from": 32, "to": 32, "insight": ""}, {"id": "ch09_b33", "kind": "bar", "label": "Такт 33", "short": "33", "from": 33, "to": 33, "insight": ""}, {"id": "ch09_b34", "kind": "bar", "label": "Такт 34", "short": "34", "from": 34, "to": 34, "insight": ""}, {"id": "ch09_b35", "kind": "bar", "label": "Такт 35", "short": "35", "from": 35, "to": 35, "insight": ""}, {"id": "ch09_p32_35", "kind": "phrase", "label": "🎵 Фраза 32–35", "short": "🎵 32–35", "from": 32, "to": 35, "insight": "Соедини такты 32–35 в одну живую фразу!"}, {"id": "ch09_b36", "kind": "bar", "label": "Такт 36", "short": "36", "from": 36, "to": 36, "insight": ""}, {"id": "ch09_b37", "kind": "bar", "label": "Такт 37", "short": "37", "from": 37, "to": 37, "insight": ""}, {"id": "ch09_b38", "kind": "bar", "label": "Такт 38", "short": "38", "from": 38, "to": 38, "insight": ""}, {"id": "ch09_b39", "kind": "bar", "label": "Такт 39", "short": "39", "from": 39, "to": 39, "insight": ""}, {"id": "ch09_p36_39", "kind": "phrase", "label": "🎵 Фраза 36–39", "short": "🎵 36–39", "from": 36, "to": 39, "insight": "Соедини такты 36–39 в одну живую фразу!"}, {"id": "ch09_b40", "kind": "bar", "label": "Такт 40", "short": "40", "from": 40, "to": 40, "insight": ""}, {"id": "ch09_b41", "kind": "bar", "label": "Такт 41", "short": "41", "from": 41, "to": 41, "insight": ""}, {"id": "ch09_b42", "kind": "bar", "label": "Такт 42", "short": "42", "from": 42, "to": 42, "insight": ""}, {"id": "ch09_b43", "kind": "bar", "label": "Такт 43", "short": "43", "from": 43, "to": 43, "insight": ""}, {"id": "ch09_p40_43", "kind": "phrase", "label": "🎵 Фраза 40–43", "short": "🎵 40–43", "from": 40, "to": 43, "insight": "Соедини такты 40–43 в одну живую фразу!"}, {"id": "ch09_b44", "kind": "bar", "label": "Такт 44", "short": "44", "from": 44, "to": 44, "insight": ""}, {"id": "ch09_b45", "kind": "bar", "label": "Такт 45", "short": "45", "from": 45, "to": 45, "insight": ""}, {"id": "ch09_b46", "kind": "bar", "label": "Такт 46", "short": "46", "from": 46, "to": 46, "insight": ""}, {"id": "ch09_b47", "kind": "bar", "label": "Такт 47", "short": "47", "from": 47, "to": 47, "insight": ""}, {"id": "ch09_p44_47", "kind": "phrase", "label": "🎵 Фраза 44–47", "short": "🎵 44–47", "from": 44, "to": 47, "insight": "Соедини финальную фразу (44–47)!"}, {"id": "ch09_finale", "kind": "finale", "label": "🏆 Вся часть (16–47)", "short": "🏆 16–47", "from": 16, "to": 47, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch10", "season": 3, "pieceId": "glinka-razluka", "title": "Ноктюрн «Разлука» · Часть 1", "composer": "М. И. Глинка", "fromBar": 1, "toBar": 24, "competencyId": "S08", "extraComps": [], "concept": "Плавное покачивание на «раз-два-три», а с 17-го такта главную мелодию подхватывает левая рука.", "steps": [{"id": "ch10_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": ""}, {"id": "ch10_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": ""}, {"id": "ch10_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": ""}, {"id": "ch10_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": ""}, {"id": "ch10_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch10_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": ""}, {"id": "ch10_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": ""}, {"id": "ch10_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": ""}, {"id": "ch10_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": ""}, {"id": "ch10_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch10_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": ""}, {"id": "ch10_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": ""}, {"id": "ch10_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": ""}, {"id": "ch10_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": ""}, {"id": "ch10_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch10_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": ""}, {"id": "ch10_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": ""}, {"id": "ch10_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch10_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": ""}, {"id": "ch10_p13_16", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 13, "to": 16, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch10_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": ""}, {"id": "ch10_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": ""}, {"id": "ch10_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": ""}, {"id": "ch10_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": ""}, {"id": "ch10_p17_20", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 17, "to": 20, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch10_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": ""}, {"id": "ch10_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": ""}, {"id": "ch10_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": ""}, {"id": "ch10_b24", "kind": "bar", "label": "Такт 24", "short": "24", "from": 24, "to": 24, "insight": ""}, {"id": "ch10_p21_24", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 21, "to": 24, "insight": "Соедини финальную фразу (21–24)!"}, {"id": "ch10_finale", "kind": "finale", "label": "🏆 Вся часть (1–24)", "short": "🏆 1–24", "from": 1, "to": 24, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch11", "season": 3, "pieceId": "bach-siloti-bwv855a", "title": "Прелюдия си минор · Целиком", "composer": "И. С. Бах / А. Зилоти", "fromBar": 1, "toBar": 23, "competencyId": "S07", "extraComps": ["S09"], "concept": "23 такта переборов: вся волна в правой руке — это просто 3–4 клавиши под ладонью по очереди.", "steps": [{"id": "ch11_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": "Положи руку на 4 клавиши и перебирай их ровной волной туда-обратно."}, {"id": "ch11_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": "Почти та же позиция руки — сдвинулись на шаг всего 2 ноты."}, {"id": "ch11_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch11_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch11_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch11_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_p13_16", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 13, "to": 16, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch11_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch11_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch11_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch11_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch11_p17_20", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 17, "to": 20, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch11_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch11_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch11_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": ""}, {"id": "ch11_p21_23", "kind": "phrase", "label": "🎵 Фраза 21–23", "short": "🎵 21–23", "from": 21, "to": 23, "insight": "Соедини финальную фразу (21–23)!"}, {"id": "ch11_finale", "kind": "finale", "label": "🏆 Вся часть (1–23)", "short": "🏆 1–23", "from": 1, "to": 23, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch12", "season": 3, "pieceId": "bach-busoni-bwv639", "title": "«Солярис» ★5 · Часть 1", "composer": "И. С. Бах / Ф. Бузони", "fromBar": 1, "toBar": 12, "competencyId": "S09", "extraComps": ["S07"], "concept": "Главная 5★ пьеса: учимся вести верхнюю поющую мелодию чуть ярче, чем тихий фон в середине.", "steps": [{"id": "ch12_b1_2", "kind": "bar", "label": "Затакт + т. 1", "short": "0–1", "from": 1, "to": 2, "insight": "Плавный перекат на первой ноте и спокойные шаги баса."}, {"id": "ch12_b3", "kind": "bar", "label": "Такт 2", "short": "2", "from": 3, "to": 3, "insight": "Быстрая трель в середине такта — играй её легко, не сбивая ровный шаг баса."}, {"id": "ch12_b4", "kind": "bar", "label": "Такт 3", "short": "3", "from": 4, "to": 4, "insight": "Маленькая нотка перед основной — мягко скользит прямо в неё."}, {"id": "ch12_b5", "kind": "bar", "label": "Такт 4", "short": "4", "from": 5, "to": 5, "insight": "Остановка на фермате (дуга с точкой) — дай звуку спокойно замереть."}, {"id": "ch12_p1_5", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 5, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch12_b6", "kind": "bar", "label": "Такт 5", "short": "5", "from": 6, "to": 6, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch12_b7", "kind": "bar", "label": "Такт 6", "short": "6", "from": 7, "to": 7, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch12_b8", "kind": "bar", "label": "Такт 7", "short": "7", "from": 8, "to": 8, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch12_b9", "kind": "bar", "label": "Такт 8", "short": "8", "from": 9, "to": 9, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch12_p6_9", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 6, "to": 9, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch12_b10", "kind": "bar", "label": "Такт 9", "short": "9", "from": 10, "to": 10, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch12_b11", "kind": "bar", "label": "Такт 10", "short": "10", "from": 11, "to": 11, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch12_b12", "kind": "bar", "label": "Такт 11", "short": "11", "from": 12, "to": 12, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch12_p10_12", "kind": "phrase", "label": "🎵 Фраза 9–11", "short": "🎵 9–11", "from": 10, "to": 12, "insight": "Соедини финальную фразу (9–11)!"}, {"id": "ch12_finale", "kind": "finale", "label": "🏆 Вся часть (1–11)", "short": "🏆 1–11", "from": 1, "to": 12, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch13", "season": 3, "pieceId": "schnittke-minuet", "title": "Менуэт ★5 · Кульминация", "composer": "А. Шнитке", "fromBar": 48, "toBar": 78, "competencyId": "S10", "extraComps": ["S04"], "concept": "Яркая середина Менуэта с короткими украшениями (форшлагами) — касаемся их легко и сразу идём дальше.", "steps": [{"id": "ch13_b48", "kind": "bar", "label": "Такт 48", "short": "48", "from": 48, "to": 48, "insight": ""}, {"id": "ch13_b49", "kind": "bar", "label": "Такт 49", "short": "49", "from": 49, "to": 49, "insight": ""}, {"id": "ch13_b50", "kind": "bar", "label": "Такт 50", "short": "50", "from": 50, "to": 50, "insight": ""}, {"id": "ch13_b51", "kind": "bar", "label": "Такт 51", "short": "51", "from": 51, "to": 51, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch13_p48_51", "kind": "phrase", "label": "🎵 Фраза 48–51", "short": "🎵 48–51", "from": 48, "to": 51, "insight": "Соедини такты 48–51 в одну живую фразу!"}, {"id": "ch13_b52", "kind": "bar", "label": "Такт 52", "short": "52", "from": 52, "to": 52, "insight": ""}, {"id": "ch13_b53", "kind": "bar", "label": "Такт 53", "short": "53", "from": 53, "to": 53, "insight": ""}, {"id": "ch13_b54", "kind": "bar", "label": "Такт 54", "short": "54", "from": 54, "to": 54, "insight": ""}, {"id": "ch13_b55", "kind": "bar", "label": "Такт 55", "short": "55", "from": 55, "to": 55, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch13_p52_55", "kind": "phrase", "label": "🎵 Фраза 52–55", "short": "🎵 52–55", "from": 52, "to": 55, "insight": "Соедини такты 52–55 в одну живую фразу!"}, {"id": "ch13_b56", "kind": "bar", "label": "Такт 56", "short": "56", "from": 56, "to": 56, "insight": ""}, {"id": "ch13_b57", "kind": "bar", "label": "Такт 57", "short": "57", "from": 57, "to": 57, "insight": ""}, {"id": "ch13_b58", "kind": "bar", "label": "Такт 58", "short": "58", "from": 58, "to": 58, "insight": ""}, {"id": "ch13_b59", "kind": "bar", "label": "Такт 59", "short": "59", "from": 59, "to": 59, "insight": ""}, {"id": "ch13_p56_59", "kind": "phrase", "label": "🎵 Фраза 56–59", "short": "🎵 56–59", "from": 56, "to": 59, "insight": "Соедини такты 56–59 в одну живую фразу!"}, {"id": "ch13_b60", "kind": "bar", "label": "Такт 60", "short": "60", "from": 60, "to": 60, "insight": ""}, {"id": "ch13_b61", "kind": "bar", "label": "Такт 61", "short": "61", "from": 61, "to": 61, "insight": ""}, {"id": "ch13_b62", "kind": "bar", "label": "Такт 62", "short": "62", "from": 62, "to": 62, "insight": ""}, {"id": "ch13_b63", "kind": "bar", "label": "Такт 63", "short": "63", "from": 63, "to": 63, "insight": ""}, {"id": "ch13_p60_63", "kind": "phrase", "label": "🎵 Фраза 60–63", "short": "🎵 60–63", "from": 60, "to": 63, "insight": "Соедини такты 60–63 в одну живую фразу!"}, {"id": "ch13_b64", "kind": "bar", "label": "Такт 64", "short": "64", "from": 64, "to": 64, "insight": ""}, {"id": "ch13_b65", "kind": "bar", "label": "Такт 65", "short": "65", "from": 65, "to": 65, "insight": ""}, {"id": "ch13_b66", "kind": "bar", "label": "Такт 66", "short": "66", "from": 66, "to": 66, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch13_b67", "kind": "bar", "label": "Такт 67", "short": "67", "from": 67, "to": 67, "insight": ""}, {"id": "ch13_p64_67", "kind": "phrase", "label": "🎵 Фраза 64–67", "short": "🎵 64–67", "from": 64, "to": 67, "insight": "Соедини такты 64–67 в одну живую фразу!"}, {"id": "ch13_b68", "kind": "bar", "label": "Такт 68", "short": "68", "from": 68, "to": 68, "insight": ""}, {"id": "ch13_b69", "kind": "bar", "label": "Такт 69", "short": "69", "from": 69, "to": 69, "insight": ""}, {"id": "ch13_b70", "kind": "bar", "label": "Такт 70", "short": "70", "from": 70, "to": 70, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch13_b71", "kind": "bar", "label": "Такт 71", "short": "71", "from": 71, "to": 71, "insight": ""}, {"id": "ch13_p68_71", "kind": "phrase", "label": "🎵 Фраза 68–71", "short": "🎵 68–71", "from": 68, "to": 71, "insight": "Соедини такты 68–71 в одну живую фразу!"}, {"id": "ch13_b72", "kind": "bar", "label": "Такт 72", "short": "72", "from": 72, "to": 72, "insight": ""}, {"id": "ch13_b73", "kind": "bar", "label": "Такт 73", "short": "73", "from": 73, "to": 73, "insight": ""}, {"id": "ch13_b74", "kind": "bar", "label": "Такт 74", "short": "74", "from": 74, "to": 74, "insight": ""}, {"id": "ch13_b75", "kind": "bar", "label": "Такт 75", "short": "75", "from": 75, "to": 75, "insight": ""}, {"id": "ch13_p72_75", "kind": "phrase", "label": "🎵 Фраза 72–75", "short": "🎵 72–75", "from": 72, "to": 75, "insight": "Соедини такты 72–75 в одну живую фразу!"}, {"id": "ch13_b76", "kind": "bar", "label": "Такт 76", "short": "76", "from": 76, "to": 76, "insight": ""}, {"id": "ch13_b77", "kind": "bar", "label": "Такт 77", "short": "77", "from": 77, "to": 77, "insight": ""}, {"id": "ch13_b78", "kind": "bar", "label": "Такт 78", "short": "78", "from": 78, "to": 78, "insight": ""}, {"id": "ch13_p76_78", "kind": "phrase", "label": "🎵 Фраза 76–78", "short": "🎵 76–78", "from": 76, "to": 78, "insight": "Соедини финальную фразу (76–78)!"}, {"id": "ch13_finale", "kind": "finale", "label": "🏆 Вся часть (48–78)", "short": "🏆 48–78", "from": 48, "to": 78, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch14", "season": 3, "pieceId": "glinka-razluka", "title": "Ноктюрн «Разлука» · Середина и финал", "composer": "М. И. Глинка", "fromBar": 25, "toBar": 115, "competencyId": "S08", "extraComps": ["S09"], "concept": "Завершаем «Разлуку»: плавные волны аккомпанемента и красивое затихание в конце.", "steps": [{"id": "ch14_b25", "kind": "bar", "label": "Такт 25", "short": "25", "from": 25, "to": 25, "insight": ""}, {"id": "ch14_b26", "kind": "bar", "label": "Такт 26", "short": "26", "from": 26, "to": 26, "insight": ""}, {"id": "ch14_b27", "kind": "bar", "label": "Такт 27", "short": "27", "from": 27, "to": 27, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b28", "kind": "bar", "label": "Такт 28", "short": "28", "from": 28, "to": 28, "insight": ""}, {"id": "ch14_b29", "kind": "bar", "label": "Такт 29", "short": "29", "from": 29, "to": 29, "insight": ""}, {"id": "ch14_b30", "kind": "bar", "label": "Такт 30", "short": "30", "from": 30, "to": 30, "insight": ""}, {"id": "ch14_p25_30", "kind": "phrase", "label": "🎵 Фраза 25–30", "short": "🎵 25–30", "from": 25, "to": 30, "insight": "Соедини такты 25–30 в одну живую фразу!"}, {"id": "ch14_b31", "kind": "bar", "label": "Такт 31", "short": "31", "from": 31, "to": 31, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b32", "kind": "bar", "label": "Такт 32", "short": "32", "from": 32, "to": 32, "insight": ""}, {"id": "ch14_b33", "kind": "bar", "label": "Такт 33", "short": "33", "from": 33, "to": 33, "insight": ""}, {"id": "ch14_b34", "kind": "bar", "label": "Такт 34", "short": "34", "from": 34, "to": 34, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b35", "kind": "bar", "label": "Такт 35", "short": "35", "from": 35, "to": 35, "insight": ""}, {"id": "ch14_b36", "kind": "bar", "label": "Такт 36", "short": "36", "from": 36, "to": 36, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_p31_36", "kind": "phrase", "label": "🎵 Фраза 31–36", "short": "🎵 31–36", "from": 31, "to": 36, "insight": "Соедини такты 31–36 в одну живую фразу!"}, {"id": "ch14_b37", "kind": "bar", "label": "Такт 37", "short": "37", "from": 37, "to": 37, "insight": ""}, {"id": "ch14_b38", "kind": "bar", "label": "Такт 38", "short": "38", "from": 38, "to": 38, "insight": ""}, {"id": "ch14_b39", "kind": "bar", "label": "Такт 39", "short": "39", "from": 39, "to": 39, "insight": ""}, {"id": "ch14_b40", "kind": "bar", "label": "Такт 40", "short": "40", "from": 40, "to": 40, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b41", "kind": "bar", "label": "Такт 41", "short": "41", "from": 41, "to": 41, "insight": ""}, {"id": "ch14_b42", "kind": "bar", "label": "Такт 42", "short": "42", "from": 42, "to": 42, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_p37_42", "kind": "phrase", "label": "🎵 Фраза 37–42", "short": "🎵 37–42", "from": 37, "to": 42, "insight": "Соедини такты 37–42 в одну живую фразу!"}, {"id": "ch14_b43", "kind": "bar", "label": "Такт 43", "short": "43", "from": 43, "to": 43, "insight": ""}, {"id": "ch14_b44", "kind": "bar", "label": "Такт 44", "short": "44", "from": 44, "to": 44, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b45", "kind": "bar", "label": "Такт 45", "short": "45", "from": 45, "to": 45, "insight": ""}, {"id": "ch14_b46", "kind": "bar", "label": "Такт 46", "short": "46", "from": 46, "to": 46, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b47", "kind": "bar", "label": "Такт 47", "short": "47", "from": 47, "to": 47, "insight": ""}, {"id": "ch14_b48", "kind": "bar", "label": "Такт 48", "short": "48", "from": 48, "to": 48, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch14_p43_48", "kind": "phrase", "label": "🎵 Фраза 43–48", "short": "🎵 43–48", "from": 43, "to": 48, "insight": "Соедини такты 43–48 в одну живую фразу!"}, {"id": "ch14_b49", "kind": "bar", "label": "Такт 49", "short": "49", "from": 49, "to": 49, "insight": ""}, {"id": "ch14_b50", "kind": "bar", "label": "Такт 50", "short": "50", "from": 50, "to": 50, "insight": ""}, {"id": "ch14_b51", "kind": "bar", "label": "Такт 51", "short": "51", "from": 51, "to": 51, "insight": "Ноты тянутся с прошлого такта — заново нажимать не нужно."}, {"id": "ch14_b52", "kind": "bar", "label": "Такт 52", "short": "52", "from": 52, "to": 52, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b53", "kind": "bar", "label": "Такт 53", "short": "53", "from": 53, "to": 53, "insight": ""}, {"id": "ch14_b54", "kind": "bar", "label": "Такт 54", "short": "54", "from": 54, "to": 54, "insight": ""}, {"id": "ch14_p49_54", "kind": "phrase", "label": "🎵 Фраза 49–54", "short": "🎵 49–54", "from": 49, "to": 54, "insight": "Соедини такты 49–54 в одну живую фразу!"}, {"id": "ch14_b55", "kind": "bar", "label": "Такт 55", "short": "55", "from": 55, "to": 55, "insight": ""}, {"id": "ch14_b56", "kind": "bar", "label": "Такт 56", "short": "56", "from": 56, "to": 56, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b57", "kind": "bar", "label": "Такт 57", "short": "57", "from": 57, "to": 57, "insight": ""}, {"id": "ch14_b58", "kind": "bar", "label": "Такт 58", "short": "58", "from": 58, "to": 58, "insight": ""}, {"id": "ch14_b59", "kind": "bar", "label": "Такт 59", "short": "59", "from": 59, "to": 59, "insight": ""}, {"id": "ch14_b60", "kind": "bar", "label": "Такт 60", "short": "60", "from": 60, "to": 60, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_p55_60", "kind": "phrase", "label": "🎵 Фраза 55–60", "short": "🎵 55–60", "from": 55, "to": 60, "insight": "Соедини такты 55–60 в одну живую фразу!"}, {"id": "ch14_b61", "kind": "bar", "label": "Такт 61", "short": "61", "from": 61, "to": 61, "insight": ""}, {"id": "ch14_b62", "kind": "bar", "label": "Такт 62", "short": "62", "from": 62, "to": 62, "insight": ""}, {"id": "ch14_b63", "kind": "bar", "label": "Такт 63", "short": "63", "from": 63, "to": 63, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b64", "kind": "bar", "label": "Такт 64", "short": "64", "from": 64, "to": 64, "insight": ""}, {"id": "ch14_b65", "kind": "bar", "label": "Такт 65", "short": "65", "from": 65, "to": 65, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b66", "kind": "bar", "label": "Такт 66", "short": "66", "from": 66, "to": 66, "insight": ""}, {"id": "ch14_p61_66", "kind": "phrase", "label": "🎵 Фраза 61–66", "short": "🎵 61–66", "from": 61, "to": 66, "insight": "Соедини такты 61–66 в одну живую фразу!"}, {"id": "ch14_b67", "kind": "bar", "label": "Такт 67", "short": "67", "from": 67, "to": 67, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch14_b68", "kind": "bar", "label": "Такт 68", "short": "68", "from": 68, "to": 68, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch14_b69", "kind": "bar", "label": "Такт 69", "short": "69", "from": 69, "to": 69, "insight": ""}, {"id": "ch14_b70", "kind": "bar", "label": "Такт 70", "short": "70", "from": 70, "to": 70, "insight": ""}, {"id": "ch14_b71", "kind": "bar", "label": "Такт 71", "short": "71", "from": 71, "to": 71, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch14_b72", "kind": "bar", "label": "Такт 72", "short": "72", "from": 72, "to": 72, "insight": ""}, {"id": "ch14_p67_72", "kind": "phrase", "label": "🎵 Фраза 67–72", "short": "🎵 67–72", "from": 67, "to": 72, "insight": "Соедини такты 67–72 в одну живую фразу!"}, {"id": "ch14_b73", "kind": "bar", "label": "Такт 73", "short": "73", "from": 73, "to": 73, "insight": ""}, {"id": "ch14_b74", "kind": "bar", "label": "Такт 74", "short": "74", "from": 74, "to": 74, "insight": ""}, {"id": "ch14_b75", "kind": "bar", "label": "Такт 75", "short": "75", "from": 75, "to": 75, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b76", "kind": "bar", "label": "Такт 76", "short": "76", "from": 76, "to": 76, "insight": ""}, {"id": "ch14_b77", "kind": "bar", "label": "Такт 77", "short": "77", "from": 77, "to": 77, "insight": ""}, {"id": "ch14_b78", "kind": "bar", "label": "Такт 78", "short": "78", "from": 78, "to": 78, "insight": ""}, {"id": "ch14_p73_78", "kind": "phrase", "label": "🎵 Фраза 73–78", "short": "🎵 73–78", "from": 73, "to": 78, "insight": "Соедини такты 73–78 в одну живую фразу!"}, {"id": "ch14_b79", "kind": "bar", "label": "Такт 79", "short": "79", "from": 79, "to": 79, "insight": ""}, {"id": "ch14_b80", "kind": "bar", "label": "Такт 80", "short": "80", "from": 80, "to": 80, "insight": ""}, {"id": "ch14_b81", "kind": "bar", "label": "Такт 81", "short": "81", "from": 81, "to": 81, "insight": ""}, {"id": "ch14_b82", "kind": "bar", "label": "Такт 82", "short": "82", "from": 82, "to": 82, "insight": ""}, {"id": "ch14_b83", "kind": "bar", "label": "Такт 83", "short": "83", "from": 83, "to": 83, "insight": ""}, {"id": "ch14_b84", "kind": "bar", "label": "Такт 84", "short": "84", "from": 84, "to": 84, "insight": ""}, {"id": "ch14_p79_84", "kind": "phrase", "label": "🎵 Фраза 79–84", "short": "🎵 79–84", "from": 79, "to": 84, "insight": "Соедини такты 79–84 в одну живую фразу!"}, {"id": "ch14_b85", "kind": "bar", "label": "Такт 85", "short": "85", "from": 85, "to": 85, "insight": ""}, {"id": "ch14_b86", "kind": "bar", "label": "Такт 86", "short": "86", "from": 86, "to": 86, "insight": ""}, {"id": "ch14_b87", "kind": "bar", "label": "Такт 87", "short": "87", "from": 87, "to": 87, "insight": ""}, {"id": "ch14_b88", "kind": "bar", "label": "Такт 88", "short": "88", "from": 88, "to": 88, "insight": ""}, {"id": "ch14_b89", "kind": "bar", "label": "Такт 89", "short": "89", "from": 89, "to": 89, "insight": ""}, {"id": "ch14_b90", "kind": "bar", "label": "Такт 90", "short": "90", "from": 90, "to": 90, "insight": ""}, {"id": "ch14_p85_90", "kind": "phrase", "label": "🎵 Фраза 85–90", "short": "🎵 85–90", "from": 85, "to": 90, "insight": "Соедини такты 85–90 в одну живую фразу!"}, {"id": "ch14_b91", "kind": "bar", "label": "Такт 91", "short": "91", "from": 91, "to": 91, "insight": ""}, {"id": "ch14_b92", "kind": "bar", "label": "Такт 92", "short": "92", "from": 92, "to": 92, "insight": ""}, {"id": "ch14_b93", "kind": "bar", "label": "Такт 93", "short": "93", "from": 93, "to": 93, "insight": ""}, {"id": "ch14_b94", "kind": "bar", "label": "Такт 94", "short": "94", "from": 94, "to": 94, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_b95", "kind": "bar", "label": "Такт 95", "short": "95", "from": 95, "to": 95, "insight": ""}, {"id": "ch14_b96", "kind": "bar", "label": "Такт 96", "short": "96", "from": 96, "to": 96, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch14_p91_96", "kind": "phrase", "label": "🎵 Фраза 91–96", "short": "🎵 91–96", "from": 91, "to": 96, "insight": "Соедини такты 91–96 в одну живую фразу!"}, {"id": "ch14_b97", "kind": "bar", "label": "Такт 97", "short": "97", "from": 97, "to": 97, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch14_b98", "kind": "bar", "label": "Такт 98", "short": "98", "from": 98, "to": 98, "insight": ""}, {"id": "ch14_b99", "kind": "bar", "label": "Такт 99", "short": "99", "from": 99, "to": 99, "insight": ""}, {"id": "ch14_b100", "kind": "bar", "label": "Такт 100", "short": "100", "from": 100, "to": 100, "insight": ""}, {"id": "ch14_b101", "kind": "bar", "label": "Такт 101", "short": "101", "from": 101, "to": 101, "insight": ""}, {"id": "ch14_b102", "kind": "bar", "label": "Такт 102", "short": "102", "from": 102, "to": 102, "insight": ""}, {"id": "ch14_p97_102", "kind": "phrase", "label": "🎵 Фраза 97–102", "short": "🎵 97–102", "from": 97, "to": 102, "insight": "Соедини такты 97–102 в одну живую фразу!"}, {"id": "ch14_b103", "kind": "bar", "label": "Такт 103", "short": "103", "from": 103, "to": 103, "insight": ""}, {"id": "ch14_b104", "kind": "bar", "label": "Такт 104", "short": "104", "from": 104, "to": 104, "insight": ""}, {"id": "ch14_b105", "kind": "bar", "label": "Такт 105", "short": "105", "from": 105, "to": 105, "insight": ""}, {"id": "ch14_b106", "kind": "bar", "label": "Такт 106", "short": "106", "from": 106, "to": 106, "insight": ""}, {"id": "ch14_b107", "kind": "bar", "label": "Такт 107", "short": "107", "from": 107, "to": 107, "insight": ""}, {"id": "ch14_b108", "kind": "bar", "label": "Такт 108", "short": "108", "from": 108, "to": 108, "insight": ""}, {"id": "ch14_p103_108", "kind": "phrase", "label": "🎵 Фраза 103–108", "short": "🎵 103–108", "from": 103, "to": 108, "insight": "Соедини такты 103–108 в одну живую фразу!"}, {"id": "ch14_b109", "kind": "bar", "label": "Такт 109", "short": "109", "from": 109, "to": 109, "insight": ""}, {"id": "ch14_b110", "kind": "bar", "label": "Такт 110", "short": "110", "from": 110, "to": 110, "insight": ""}, {"id": "ch14_b111", "kind": "bar", "label": "Такт 111", "short": "111", "from": 111, "to": 111, "insight": ""}, {"id": "ch14_b112", "kind": "bar", "label": "Такт 112", "short": "112", "from": 112, "to": 112, "insight": ""}, {"id": "ch14_b113", "kind": "bar", "label": "Такт 113", "short": "113", "from": 113, "to": 113, "insight": ""}, {"id": "ch14_b114", "kind": "bar", "label": "Такт 114", "short": "114", "from": 114, "to": 114, "insight": ""}, {"id": "ch14_p109_114", "kind": "phrase", "label": "🎵 Фраза 109–114", "short": "🎵 109–114", "from": 109, "to": 114, "insight": "Соедини такты 109–114 в одну живую фразу!"}, {"id": "ch14_b115", "kind": "bar", "label": "Такт 115", "short": "115", "from": 115, "to": 115, "insight": "Ноты тянутся с прошлого такта — заново нажимать не нужно."}, {"id": "ch14_finale", "kind": "finale", "label": "🏆 Вся часть (25–115)", "short": "🏆 25–115", "from": 25, "to": 115, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch15", "season": 4, "pieceId": "bach-marcello-bwv974", "title": "Адажио ре минор · Целиком", "composer": "И. С. Бах / А. Марчелло", "fromBar": 1, "toBar": 41, "competencyId": "S10", "extraComps": ["S09"], "concept": "Певучая мелодия с лёгкими барочными украшениями поверх ровного аккомпанемента.", "steps": [{"id": "ch15_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": ""}, {"id": "ch15_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": ""}, {"id": "ch15_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch15_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch15_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch15_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch15_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch15_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch15_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch15_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch15_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_p13_16", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 13, "to": 16, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch15_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_p17_20", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 17, "to": 20, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch15_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b24", "kind": "bar", "label": "Такт 24", "short": "24", "from": 24, "to": 24, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_p21_24", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 21, "to": 24, "insight": "Соедини такты 21–24 в одну живую фразу!"}, {"id": "ch15_b25", "kind": "bar", "label": "Такт 25", "short": "25", "from": 25, "to": 25, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b26", "kind": "bar", "label": "Такт 26", "short": "26", "from": 26, "to": 26, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b27", "kind": "bar", "label": "Такт 27", "short": "27", "from": 27, "to": 27, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b28", "kind": "bar", "label": "Такт 28", "short": "28", "from": 28, "to": 28, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_p25_28", "kind": "phrase", "label": "🎵 Фраза 25–28", "short": "🎵 25–28", "from": 25, "to": 28, "insight": "Соедини такты 25–28 в одну живую фразу!"}, {"id": "ch15_b29", "kind": "bar", "label": "Такт 29", "short": "29", "from": 29, "to": 29, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b30", "kind": "bar", "label": "Такт 30", "short": "30", "from": 30, "to": 30, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b31", "kind": "bar", "label": "Такт 31", "short": "31", "from": 31, "to": 31, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch15_b32", "kind": "bar", "label": "Такт 32", "short": "32", "from": 32, "to": 32, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_p29_32", "kind": "phrase", "label": "🎵 Фраза 29–32", "short": "🎵 29–32", "from": 29, "to": 32, "insight": "Соедини такты 29–32 в одну живую фразу!"}, {"id": "ch15_b33", "kind": "bar", "label": "Такт 33", "short": "33", "from": 33, "to": 33, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b34", "kind": "bar", "label": "Такт 34", "short": "34", "from": 34, "to": 34, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_b35", "kind": "bar", "label": "Такт 35", "short": "35", "from": 35, "to": 35, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b36", "kind": "bar", "label": "Такт 36", "short": "36", "from": 36, "to": 36, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_p33_36", "kind": "phrase", "label": "🎵 Фраза 33–36", "short": "🎵 33–36", "from": 33, "to": 36, "insight": "Соедини такты 33–36 в одну живую фразу!"}, {"id": "ch15_b37", "kind": "bar", "label": "Такт 37", "short": "37", "from": 37, "to": 37, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b38", "kind": "bar", "label": "Такт 38", "short": "38", "from": 38, "to": 38, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b39", "kind": "bar", "label": "Такт 39", "short": "39", "from": 39, "to": 39, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch15_b40", "kind": "bar", "label": "Такт 40", "short": "40", "from": 40, "to": 40, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch15_p37_40", "kind": "phrase", "label": "🎵 Фраза 37–40", "short": "🎵 37–40", "from": 37, "to": 40, "insight": "Соедини такты 37–40 в одну живую фразу!"}, {"id": "ch15_b41", "kind": "bar", "label": "Такт 41", "short": "41", "from": 41, "to": 41, "insight": ""}, {"id": "ch15_finale", "kind": "finale", "label": "🏆 Вся часть (1–41)", "short": "🏆 1–41", "from": 1, "to": 41, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch16", "season": 4, "pieceId": "bach-busoni-bwv639", "title": "«Солярис» ★5 · Финал", "composer": "И. С. Бах / Ф. Бузони", "fromBar": 13, "toBar": 23, "competencyId": "S09", "extraComps": ["S10"], "concept": "Доводим «Солярис» до конца: глубокие низкие басы и светлое спокойное завершение.", "steps": [{"id": "ch16_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch16_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch16_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch16_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch16_p13_16", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 13, "to": 16, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch16_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch16_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch16_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch16_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch16_p17_20", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 17, "to": 20, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch16_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch16_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch16_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": ""}, {"id": "ch16_p21_23", "kind": "phrase", "label": "🎵 Фраза 21–23", "short": "🎵 21–23", "from": 21, "to": 23, "insight": "Соедини финальную фразу (21–23)!"}, {"id": "ch16_finale", "kind": "finale", "label": "🏆 Вся часть (13–23)", "short": "🏆 13–23", "from": 13, "to": 23, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch17", "season": 4, "pieceId": "bach-bwv851", "title": "Прелюдия ре минор · Целиком", "composer": "И. С. Бах (BWV 851)", "fromBar": 1, "toBar": 26, "competencyId": "S07", "extraComps": ["S06"], "concept": "Ровный непрерывный перебор правой по тройкам нот поверх спокойного баса.", "steps": [{"id": "ch17_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch17_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch17_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch17_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_p13_16", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 13, "to": 16, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch17_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch17_p17_20", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 17, "to": 20, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch17_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch17_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch17_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch17_b24", "kind": "bar", "label": "Такт 24", "short": "24", "from": 24, "to": 24, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch17_p21_24", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 21, "to": 24, "insight": "Соедини такты 21–24 в одну живую фразу!"}, {"id": "ch17_b25", "kind": "bar", "label": "Такт 25", "short": "25", "from": 25, "to": 25, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch17_b26", "kind": "bar", "label": "Такт 26", "short": "26", "from": 26, "to": 26, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch17_p25_26", "kind": "phrase", "label": "🎵 Фраза 25–26", "short": "🎵 25–26", "from": 25, "to": 26, "insight": "Соедини финальную фразу (25–26)!"}, {"id": "ch17_finale", "kind": "finale", "label": "🏆 Вся часть (1–26)", "short": "🏆 1–26", "from": 1, "to": 26, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch18", "season": 4, "pieceId": "schnittke-minuet", "title": "Менуэт ★5 · Реприза и финал", "composer": "А. Шнитке", "fromBar": 79, "toBar": 110, "competencyId": "S03", "extraComps": ["S10"], "concept": "Возвращение уже знакомой темы в полном звучании и прозрачное завершение.", "steps": [{"id": "ch18_b79", "kind": "bar", "label": "Такт 79", "short": "79", "from": 79, "to": 79, "insight": ""}, {"id": "ch18_b80", "kind": "bar", "label": "Такт 80", "short": "80", "from": 80, "to": 80, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch18_b81", "kind": "bar", "label": "Такт 81", "short": "81", "from": 81, "to": 81, "insight": ""}, {"id": "ch18_b82", "kind": "bar", "label": "Такт 82", "short": "82", "from": 82, "to": 82, "insight": ""}, {"id": "ch18_p79_82", "kind": "phrase", "label": "🎵 Фраза 79–82", "short": "🎵 79–82", "from": 79, "to": 82, "insight": "Соедини такты 79–82 в одну живую фразу!"}, {"id": "ch18_b83", "kind": "bar", "label": "Такт 83", "short": "83", "from": 83, "to": 83, "insight": ""}, {"id": "ch18_b84", "kind": "bar", "label": "Такт 84", "short": "84", "from": 84, "to": 84, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch18_b85", "kind": "bar", "label": "Такт 85", "short": "85", "from": 85, "to": 85, "insight": ""}, {"id": "ch18_b86", "kind": "bar", "label": "Такт 86", "short": "86", "from": 86, "to": 86, "insight": ""}, {"id": "ch18_p83_86", "kind": "phrase", "label": "🎵 Фраза 83–86", "short": "🎵 83–86", "from": 83, "to": 86, "insight": "Соедини такты 83–86 в одну живую фразу!"}, {"id": "ch18_b87", "kind": "bar", "label": "Такт 87", "short": "87", "from": 87, "to": 87, "insight": ""}, {"id": "ch18_b88", "kind": "bar", "label": "Такт 88", "short": "88", "from": 88, "to": 88, "insight": ""}, {"id": "ch18_b89", "kind": "bar", "label": "Такт 89", "short": "89", "from": 89, "to": 89, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch18_b90", "kind": "bar", "label": "Такт 90", "short": "90", "from": 90, "to": 90, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch18_p87_90", "kind": "phrase", "label": "🎵 Фраза 87–90", "short": "🎵 87–90", "from": 87, "to": 90, "insight": "Соедини такты 87–90 в одну живую фразу!"}, {"id": "ch18_b91", "kind": "bar", "label": "Такт 91", "short": "91", "from": 91, "to": 91, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch18_b92", "kind": "bar", "label": "Такт 92", "short": "92", "from": 92, "to": 92, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch18_b93", "kind": "bar", "label": "Такт 93", "short": "93", "from": 93, "to": 93, "insight": ""}, {"id": "ch18_b94", "kind": "bar", "label": "Такт 94", "short": "94", "from": 94, "to": 94, "insight": ""}, {"id": "ch18_p91_94", "kind": "phrase", "label": "🎵 Фраза 91–94", "short": "🎵 91–94", "from": 91, "to": 94, "insight": "Соедини такты 91–94 в одну живую фразу!"}, {"id": "ch18_b95", "kind": "bar", "label": "Такт 95", "short": "95", "from": 95, "to": 95, "insight": ""}, {"id": "ch18_b96", "kind": "bar", "label": "Такт 96", "short": "96", "from": 96, "to": 96, "insight": ""}, {"id": "ch18_b97", "kind": "bar", "label": "Такт 97", "short": "97", "from": 97, "to": 97, "insight": ""}, {"id": "ch18_b98", "kind": "bar", "label": "Такт 98", "short": "98", "from": 98, "to": 98, "insight": ""}, {"id": "ch18_p95_98", "kind": "phrase", "label": "🎵 Фраза 95–98", "short": "🎵 95–98", "from": 95, "to": 98, "insight": "Соедини такты 95–98 в одну живую фразу!"}, {"id": "ch18_b99", "kind": "bar", "label": "Такт 99", "short": "99", "from": 99, "to": 99, "insight": ""}, {"id": "ch18_b100", "kind": "bar", "label": "Такт 100", "short": "100", "from": 100, "to": 100, "insight": ""}, {"id": "ch18_b101", "kind": "bar", "label": "Такт 101", "short": "101", "from": 101, "to": 101, "insight": ""}, {"id": "ch18_b102", "kind": "bar", "label": "Такт 102", "short": "102", "from": 102, "to": 102, "insight": ""}, {"id": "ch18_p99_102", "kind": "phrase", "label": "🎵 Фраза 99–102", "short": "🎵 99–102", "from": 99, "to": 102, "insight": "Соедини такты 99–102 в одну живую фразу!"}, {"id": "ch18_b103", "kind": "bar", "label": "Такт 103", "short": "103", "from": 103, "to": 103, "insight": ""}, {"id": "ch18_b104", "kind": "bar", "label": "Такт 104", "short": "104", "from": 104, "to": 104, "insight": ""}, {"id": "ch18_b105", "kind": "bar", "label": "Такт 105", "short": "105", "from": 105, "to": 105, "insight": ""}, {"id": "ch18_b106", "kind": "bar", "label": "Такт 106", "short": "106", "from": 106, "to": 106, "insight": ""}, {"id": "ch18_p103_106", "kind": "phrase", "label": "🎵 Фраза 103–106", "short": "🎵 103–106", "from": 103, "to": 106, "insight": "Соедини такты 103–106 в одну живую фразу!"}, {"id": "ch18_b107", "kind": "bar", "label": "Такт 107", "short": "107", "from": 107, "to": 107, "insight": ""}, {"id": "ch18_b108", "kind": "bar", "label": "Такт 108", "short": "108", "from": 108, "to": 108, "insight": ""}, {"id": "ch18_b109", "kind": "bar", "label": "Такт 109", "short": "109", "from": 109, "to": 109, "insight": ""}, {"id": "ch18_b110", "kind": "bar", "label": "Такт 110", "short": "110", "from": 110, "to": 110, "insight": ""}, {"id": "ch18_p107_110", "kind": "phrase", "label": "🎵 Фраза 107–110", "short": "🎵 107–110", "from": 107, "to": 110, "insight": "Соедини финальную фразу (107–110)!"}, {"id": "ch18_finale", "kind": "finale", "label": "🏆 Вся часть (79–110)", "short": "🏆 79–110", "from": 79, "to": 110, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch19", "season": 4, "pieceId": "chopin-op55-01", "title": "Ноктюрн фа минор", "composer": "Ф. Шопен · Op. 55 № 1", "fromBar": 1, "toBar": 102, "competencyId": "S10", "extraComps": ["S09"], "concept": "Большой выразительный ноктюрн: спокойная главная тема, быстрая середина и светлый финал.", "steps": [{"id": "ch19_b1_2", "kind": "bar", "label": "Затакт + т. 1", "short": "0–1", "from": 1, "to": 2, "insight": ""}, {"id": "ch19_b3", "kind": "bar", "label": "Такт 2", "short": "2", "from": 3, "to": 3, "insight": ""}, {"id": "ch19_b4", "kind": "bar", "label": "Такт 3", "short": "3", "from": 4, "to": 4, "insight": ""}, {"id": "ch19_b5", "kind": "bar", "label": "Такт 4", "short": "4", "from": 5, "to": 5, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_p1_5", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 5, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch19_b6", "kind": "bar", "label": "Такт 5", "short": "5", "from": 6, "to": 6, "insight": ""}, {"id": "ch19_b7", "kind": "bar", "label": "Такт 6", "short": "6", "from": 7, "to": 7, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b8", "kind": "bar", "label": "Такт 7", "short": "7", "from": 8, "to": 8, "insight": ""}, {"id": "ch19_b9", "kind": "bar", "label": "Такт 8", "short": "8", "from": 9, "to": 9, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_p6_9", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 6, "to": 9, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch19_b10", "kind": "bar", "label": "Такт 9", "short": "9", "from": 10, "to": 10, "insight": ""}, {"id": "ch19_b11", "kind": "bar", "label": "Такт 10", "short": "10", "from": 11, "to": 11, "insight": ""}, {"id": "ch19_b12", "kind": "bar", "label": "Такт 11", "short": "11", "from": 12, "to": 12, "insight": ""}, {"id": "ch19_b13", "kind": "bar", "label": "Такт 12", "short": "12", "from": 13, "to": 13, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_p10_13", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 10, "to": 13, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch19_b14", "kind": "bar", "label": "Такт 13", "short": "13", "from": 14, "to": 14, "insight": ""}, {"id": "ch19_b15", "kind": "bar", "label": "Такт 14", "short": "14", "from": 15, "to": 15, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b16", "kind": "bar", "label": "Такт 15", "short": "15", "from": 16, "to": 16, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b17", "kind": "bar", "label": "Такт 16", "short": "16", "from": 17, "to": 17, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_p14_17", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 14, "to": 17, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch19_b18", "kind": "bar", "label": "Такт 17", "short": "17", "from": 18, "to": 18, "insight": ""}, {"id": "ch19_b19", "kind": "bar", "label": "Такт 18", "short": "18", "from": 19, "to": 19, "insight": ""}, {"id": "ch19_b20", "kind": "bar", "label": "Такт 19", "short": "19", "from": 20, "to": 20, "insight": ""}, {"id": "ch19_b21", "kind": "bar", "label": "Такт 20", "short": "20", "from": 21, "to": 21, "insight": ""}, {"id": "ch19_p18_21", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 18, "to": 21, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch19_b22", "kind": "bar", "label": "Такт 21", "short": "21", "from": 22, "to": 22, "insight": ""}, {"id": "ch19_b23", "kind": "bar", "label": "Такт 22", "short": "22", "from": 23, "to": 23, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b24", "kind": "bar", "label": "Такт 23", "short": "23", "from": 24, "to": 24, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b25", "kind": "bar", "label": "Такт 24", "short": "24", "from": 25, "to": 25, "insight": ""}, {"id": "ch19_p22_25", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 22, "to": 25, "insight": "Соедини такты 21–24 в одну живую фразу!"}, {"id": "ch19_b26", "kind": "bar", "label": "Такт 25", "short": "25", "from": 26, "to": 26, "insight": ""}, {"id": "ch19_b27", "kind": "bar", "label": "Такт 26", "short": "26", "from": 27, "to": 27, "insight": ""}, {"id": "ch19_b28", "kind": "bar", "label": "Такт 27", "short": "27", "from": 28, "to": 28, "insight": ""}, {"id": "ch19_b29", "kind": "bar", "label": "Такт 28", "short": "28", "from": 29, "to": 29, "insight": ""}, {"id": "ch19_p26_29", "kind": "phrase", "label": "🎵 Фраза 25–28", "short": "🎵 25–28", "from": 26, "to": 29, "insight": "Соедини такты 25–28 в одну живую фразу!"}, {"id": "ch19_b30", "kind": "bar", "label": "Такт 29", "short": "29", "from": 30, "to": 30, "insight": ""}, {"id": "ch19_b31", "kind": "bar", "label": "Такт 30", "short": "30", "from": 31, "to": 31, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b32", "kind": "bar", "label": "Такт 31", "short": "31", "from": 32, "to": 32, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b33", "kind": "bar", "label": "Такт 32", "short": "32", "from": 33, "to": 33, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_p30_33", "kind": "phrase", "label": "🎵 Фраза 29–32", "short": "🎵 29–32", "from": 30, "to": 33, "insight": "Соедини такты 29–32 в одну живую фразу!"}, {"id": "ch19_b34", "kind": "bar", "label": "Такт 33", "short": "33", "from": 34, "to": 34, "insight": ""}, {"id": "ch19_b35", "kind": "bar", "label": "Такт 34", "short": "34", "from": 35, "to": 35, "insight": ""}, {"id": "ch19_b36", "kind": "bar", "label": "Такт 35", "short": "35", "from": 36, "to": 36, "insight": ""}, {"id": "ch19_b37", "kind": "bar", "label": "Такт 36", "short": "36", "from": 37, "to": 37, "insight": ""}, {"id": "ch19_p34_37", "kind": "phrase", "label": "🎵 Фраза 33–36", "short": "🎵 33–36", "from": 34, "to": 37, "insight": "Соедини такты 33–36 в одну живую фразу!"}, {"id": "ch19_b38", "kind": "bar", "label": "Такт 37", "short": "37", "from": 38, "to": 38, "insight": ""}, {"id": "ch19_b39", "kind": "bar", "label": "Такт 38", "short": "38", "from": 39, "to": 39, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b40", "kind": "bar", "label": "Такт 39", "short": "39", "from": 40, "to": 40, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b41", "kind": "bar", "label": "Такт 40", "short": "40", "from": 41, "to": 41, "insight": ""}, {"id": "ch19_p38_41", "kind": "phrase", "label": "🎵 Фраза 37–40", "short": "🎵 37–40", "from": 38, "to": 41, "insight": "Соедини такты 37–40 в одну живую фразу!"}, {"id": "ch19_b42", "kind": "bar", "label": "Такт 41", "short": "41", "from": 42, "to": 42, "insight": ""}, {"id": "ch19_b43", "kind": "bar", "label": "Такт 42", "short": "42", "from": 43, "to": 43, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b44", "kind": "bar", "label": "Такт 43", "short": "43", "from": 44, "to": 44, "insight": ""}, {"id": "ch19_b45", "kind": "bar", "label": "Такт 44", "short": "44", "from": 45, "to": 45, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_p42_45", "kind": "phrase", "label": "🎵 Фраза 41–44", "short": "🎵 41–44", "from": 42, "to": 45, "insight": "Соедини такты 41–44 в одну живую фразу!"}, {"id": "ch19_b46", "kind": "bar", "label": "Такт 45", "short": "45", "from": 46, "to": 46, "insight": ""}, {"id": "ch19_b47", "kind": "bar", "label": "Такт 46", "short": "46", "from": 47, "to": 47, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b48", "kind": "bar", "label": "Такт 47", "short": "47", "from": 48, "to": 48, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_b49", "kind": "bar", "label": "Такт 48", "short": "48", "from": 49, "to": 49, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_p46_49", "kind": "phrase", "label": "🎵 Фраза 45–48", "short": "🎵 45–48", "from": 46, "to": 49, "insight": "Соедини такты 45–48 в одну живую фразу!"}, {"id": "ch19_b50", "kind": "bar", "label": "Такт 49", "short": "49", "from": 50, "to": 50, "insight": ""}, {"id": "ch19_b51", "kind": "bar", "label": "Такт 50", "short": "50", "from": 51, "to": 51, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b52", "kind": "bar", "label": "Такт 51", "short": "51", "from": 52, "to": 52, "insight": ""}, {"id": "ch19_b53", "kind": "bar", "label": "Такт 52", "short": "52", "from": 53, "to": 53, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_p50_53", "kind": "phrase", "label": "🎵 Фраза 49–52", "short": "🎵 49–52", "from": 50, "to": 53, "insight": "Соедини такты 49–52 в одну живую фразу!"}, {"id": "ch19_b54", "kind": "bar", "label": "Такт 53", "short": "53", "from": 54, "to": 54, "insight": ""}, {"id": "ch19_b55", "kind": "bar", "label": "Такт 54", "short": "54", "from": 55, "to": 55, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b56", "kind": "bar", "label": "Такт 55", "short": "55", "from": 56, "to": 56, "insight": ""}, {"id": "ch19_b57", "kind": "bar", "label": "Такт 56", "short": "56", "from": 57, "to": 57, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch19_p54_57", "kind": "phrase", "label": "🎵 Фраза 53–56", "short": "🎵 53–56", "from": 54, "to": 57, "insight": "Соедини такты 53–56 в одну живую фразу!"}, {"id": "ch19_b58", "kind": "bar", "label": "Такт 57", "short": "57", "from": 58, "to": 58, "insight": ""}, {"id": "ch19_b59", "kind": "bar", "label": "Такт 58", "short": "58", "from": 59, "to": 59, "insight": ""}, {"id": "ch19_b60", "kind": "bar", "label": "Такт 59", "short": "59", "from": 60, "to": 60, "insight": ""}, {"id": "ch19_b61", "kind": "bar", "label": "Такт 60", "short": "60", "from": 61, "to": 61, "insight": ""}, {"id": "ch19_p58_61", "kind": "phrase", "label": "🎵 Фраза 57–60", "short": "🎵 57–60", "from": 58, "to": 61, "insight": "Соедини такты 57–60 в одну живую фразу!"}, {"id": "ch19_b62", "kind": "bar", "label": "Такт 61", "short": "61", "from": 62, "to": 62, "insight": ""}, {"id": "ch19_b63", "kind": "bar", "label": "Такт 62", "short": "62", "from": 63, "to": 63, "insight": ""}, {"id": "ch19_b64", "kind": "bar", "label": "Такт 63", "short": "63", "from": 64, "to": 64, "insight": ""}, {"id": "ch19_b65", "kind": "bar", "label": "Такт 64", "short": "64", "from": 65, "to": 65, "insight": ""}, {"id": "ch19_p62_65", "kind": "phrase", "label": "🎵 Фраза 61–64", "short": "🎵 61–64", "from": 62, "to": 65, "insight": "Соедини такты 61–64 в одну живую фразу!"}, {"id": "ch19_b66", "kind": "bar", "label": "Такт 65", "short": "65", "from": 66, "to": 66, "insight": ""}, {"id": "ch19_b67", "kind": "bar", "label": "Такт 66", "short": "66", "from": 67, "to": 67, "insight": ""}, {"id": "ch19_b68", "kind": "bar", "label": "Такт 67", "short": "67", "from": 68, "to": 68, "insight": ""}, {"id": "ch19_b69", "kind": "bar", "label": "Такт 68", "short": "68", "from": 69, "to": 69, "insight": ""}, {"id": "ch19_p66_69", "kind": "phrase", "label": "🎵 Фраза 65–68", "short": "🎵 65–68", "from": 66, "to": 69, "insight": "Соедини такты 65–68 в одну живую фразу!"}, {"id": "ch19_b70", "kind": "bar", "label": "Такт 69", "short": "69", "from": 70, "to": 70, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b71", "kind": "bar", "label": "Такт 70", "short": "70", "from": 71, "to": 71, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b72", "kind": "bar", "label": "Такт 71", "short": "71", "from": 72, "to": 72, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch19_b73", "kind": "bar", "label": "Такт 72", "short": "72", "from": 73, "to": 73, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch19_p70_73", "kind": "phrase", "label": "🎵 Фраза 69–72", "short": "🎵 69–72", "from": 70, "to": 73, "insight": "Соедини такты 69–72 в одну живую фразу!"}, {"id": "ch19_b74", "kind": "bar", "label": "Такт 73", "short": "73", "from": 74, "to": 74, "insight": ""}, {"id": "ch19_b75", "kind": "bar", "label": "Такт 74", "short": "74", "from": 75, "to": 75, "insight": ""}, {"id": "ch19_b76", "kind": "bar", "label": "Такт 75", "short": "75", "from": 76, "to": 76, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b77", "kind": "bar", "label": "Такт 76", "short": "76", "from": 77, "to": 77, "insight": ""}, {"id": "ch19_p74_77", "kind": "phrase", "label": "🎵 Фраза 73–76", "short": "🎵 73–76", "from": 74, "to": 77, "insight": "Соедини такты 73–76 в одну живую фразу!"}, {"id": "ch19_b78", "kind": "bar", "label": "Такт 77", "short": "77", "from": 78, "to": 78, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch19_b79", "kind": "bar", "label": "Такт 78", "short": "78", "from": 79, "to": 79, "insight": "Внутри такта меняется ключ — обрати внимание на значок снизу."}, {"id": "ch19_b80", "kind": "bar", "label": "Такт 79", "short": "79", "from": 80, "to": 80, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b81", "kind": "bar", "label": "Такт 80", "short": "80", "from": 81, "to": 81, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_p78_81", "kind": "phrase", "label": "🎵 Фраза 77–80", "short": "🎵 77–80", "from": 78, "to": 81, "insight": "Соедини такты 77–80 в одну живую фразу!"}, {"id": "ch19_b82", "kind": "bar", "label": "Такт 81", "short": "81", "from": 82, "to": 82, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b83", "kind": "bar", "label": "Такт 82", "short": "82", "from": 83, "to": 83, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b84", "kind": "bar", "label": "Такт 83", "short": "83", "from": 84, "to": 84, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b85", "kind": "bar", "label": "Такт 84", "short": "84", "from": 85, "to": 85, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_p82_85", "kind": "phrase", "label": "🎵 Фраза 81–84", "short": "🎵 81–84", "from": 82, "to": 85, "insight": "Соедини такты 81–84 в одну живую фразу!"}, {"id": "ch19_b86", "kind": "bar", "label": "Такт 85", "short": "85", "from": 86, "to": 86, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b87", "kind": "bar", "label": "Такт 86", "short": "86", "from": 87, "to": 87, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b88", "kind": "bar", "label": "Такт 87", "short": "87", "from": 88, "to": 88, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b89", "kind": "bar", "label": "Такт 88", "short": "88", "from": 89, "to": 89, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_p86_89", "kind": "phrase", "label": "🎵 Фраза 85–88", "short": "🎵 85–88", "from": 86, "to": 89, "insight": "Соедини такты 85–88 в одну живую фразу!"}, {"id": "ch19_b90", "kind": "bar", "label": "Такт 89", "short": "89", "from": 90, "to": 90, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b91", "kind": "bar", "label": "Такт 90", "short": "90", "from": 91, "to": 91, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b92", "kind": "bar", "label": "Такт 91", "short": "91", "from": 92, "to": 92, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b93", "kind": "bar", "label": "Такт 92", "short": "92", "from": 93, "to": 93, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_p90_93", "kind": "phrase", "label": "🎵 Фраза 89–92", "short": "🎵 89–92", "from": 90, "to": 93, "insight": "Соедини такты 89–92 в одну живую фразу!"}, {"id": "ch19_b94", "kind": "bar", "label": "Такт 93", "short": "93", "from": 94, "to": 94, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b95", "kind": "bar", "label": "Такт 94", "short": "94", "from": 95, "to": 95, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b96", "kind": "bar", "label": "Такт 95", "short": "95", "from": 96, "to": 96, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_b97", "kind": "bar", "label": "Такт 96", "short": "96", "from": 97, "to": 97, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch19_p94_97", "kind": "phrase", "label": "🎵 Фраза 93–96", "short": "🎵 93–96", "from": 94, "to": 97, "insight": "Соедини такты 93–96 в одну живую фразу!"}, {"id": "ch19_b98", "kind": "bar", "label": "Такт 97", "short": "97", "from": 98, "to": 98, "insight": ""}, {"id": "ch19_b99", "kind": "bar", "label": "Такт 98", "short": "98", "from": 99, "to": 99, "insight": ""}, {"id": "ch19_b100", "kind": "bar", "label": "Такт 99", "short": "99", "from": 100, "to": 100, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch19_b101", "kind": "bar", "label": "Такт 100", "short": "100", "from": 101, "to": 101, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch19_p98_101", "kind": "phrase", "label": "🎵 Фраза 97–100", "short": "🎵 97–100", "from": 98, "to": 101, "insight": "Соедини такты 97–100 в одну живую фразу!"}, {"id": "ch19_b102", "kind": "bar", "label": "Такт 101", "short": "101", "from": 102, "to": 102, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch19_finale", "kind": "finale", "label": "🏆 Вся часть (1–101)", "short": "🏆 1–101", "from": 1, "to": 102, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}, {"id": "ch20", "season": 4, "pieceId": "bach-bwv853-prelude", "title": "Прелюдия ми-бемоль минор", "composer": "И. С. Бах (BWV 853)", "fromBar": 1, "toBar": 40, "competencyId": "S09", "extraComps": ["S10"], "concept": "Финальная вершина: глубокие перекаты аккордов, много чёрных клавиш (почти все!) и светлый конец.", "steps": [{"id": "ch20_b1", "kind": "bar", "label": "Такт 1", "short": "1", "from": 1, "to": 1, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch20_b2", "kind": "bar", "label": "Такт 2", "short": "2", "from": 2, "to": 2, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch20_b3", "kind": "bar", "label": "Такт 3", "short": "3", "from": 3, "to": 3, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_b4", "kind": "bar", "label": "Такт 4", "short": "4", "from": 4, "to": 4, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_p1_4", "kind": "phrase", "label": "🎵 Фраза 1–4", "short": "🎵 1–4", "from": 1, "to": 4, "insight": "Соедини такты 1–4 в одну живую фразу!"}, {"id": "ch20_b5", "kind": "bar", "label": "Такт 5", "short": "5", "from": 5, "to": 5, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b6", "kind": "bar", "label": "Такт 6", "short": "6", "from": 6, "to": 6, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b7", "kind": "bar", "label": "Такт 7", "short": "7", "from": 7, "to": 7, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b8", "kind": "bar", "label": "Такт 8", "short": "8", "from": 8, "to": 8, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_p5_8", "kind": "phrase", "label": "🎵 Фраза 5–8", "short": "🎵 5–8", "from": 5, "to": 8, "insight": "Соедини такты 5–8 в одну живую фразу!"}, {"id": "ch20_b9", "kind": "bar", "label": "Такт 9", "short": "9", "from": 9, "to": 9, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b10", "kind": "bar", "label": "Такт 10", "short": "10", "from": 10, "to": 10, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_b11", "kind": "bar", "label": "Такт 11", "short": "11", "from": 11, "to": 11, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b12", "kind": "bar", "label": "Такт 12", "short": "12", "from": 12, "to": 12, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_p9_12", "kind": "phrase", "label": "🎵 Фраза 9–12", "short": "🎵 9–12", "from": 9, "to": 12, "insight": "Соедини такты 9–12 в одну живую фразу!"}, {"id": "ch20_b13", "kind": "bar", "label": "Такт 13", "short": "13", "from": 13, "to": 13, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b14", "kind": "bar", "label": "Такт 14", "short": "14", "from": 14, "to": 14, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_b15", "kind": "bar", "label": "Такт 15", "short": "15", "from": 15, "to": 15, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_b16", "kind": "bar", "label": "Такт 16", "short": "16", "from": 16, "to": 16, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch20_p13_16", "kind": "phrase", "label": "🎵 Фраза 13–16", "short": "🎵 13–16", "from": 13, "to": 16, "insight": "Соедини такты 13–16 в одну живую фразу!"}, {"id": "ch20_b17", "kind": "bar", "label": "Такт 17", "short": "17", "from": 17, "to": 17, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch20_b18", "kind": "bar", "label": "Такт 18", "short": "18", "from": 18, "to": 18, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch20_b19", "kind": "bar", "label": "Такт 19", "short": "19", "from": 19, "to": 19, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_b20", "kind": "bar", "label": "Такт 20", "short": "20", "from": 20, "to": 20, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch20_p17_20", "kind": "phrase", "label": "🎵 Фраза 17–20", "short": "🎵 17–20", "from": 17, "to": 20, "insight": "Соедини такты 17–20 в одну живую фразу!"}, {"id": "ch20_b21", "kind": "bar", "label": "Такт 21", "short": "21", "from": 21, "to": 21, "insight": ""}, {"id": "ch20_b22", "kind": "bar", "label": "Такт 22", "short": "22", "from": 22, "to": 22, "insight": ""}, {"id": "ch20_b23", "kind": "bar", "label": "Такт 23", "short": "23", "from": 23, "to": 23, "insight": ""}, {"id": "ch20_b24", "kind": "bar", "label": "Такт 24", "short": "24", "from": 24, "to": 24, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_p21_24", "kind": "phrase", "label": "🎵 Фраза 21–24", "short": "🎵 21–24", "from": 21, "to": 24, "insight": "Соедини такты 21–24 в одну живую фразу!"}, {"id": "ch20_b25", "kind": "bar", "label": "Такт 25", "short": "25", "from": 25, "to": 25, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b26", "kind": "bar", "label": "Такт 26", "short": "26", "from": 26, "to": 26, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b27", "kind": "bar", "label": "Такт 27", "short": "27", "from": 27, "to": 27, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b28", "kind": "bar", "label": "Такт 28", "short": "28", "from": 28, "to": 28, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_p25_28", "kind": "phrase", "label": "🎵 Фраза 25–28", "short": "🎵 25–28", "from": 25, "to": 28, "insight": "Соедини такты 25–28 в одну живую фразу!"}, {"id": "ch20_b29", "kind": "bar", "label": "Такт 29", "short": "29", "from": 29, "to": 29, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_b30", "kind": "bar", "label": "Такт 30", "short": "30", "from": 30, "to": 30, "insight": ""}, {"id": "ch20_b31", "kind": "bar", "label": "Такт 31", "short": "31", "from": 31, "to": 31, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch20_b32", "kind": "bar", "label": "Такт 32", "short": "32", "from": 32, "to": 32, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch20_p29_32", "kind": "phrase", "label": "🎵 Фраза 29–32", "short": "🎵 29–32", "from": 29, "to": 32, "insight": "Соедини такты 29–32 в одну живую фразу!"}, {"id": "ch20_b33", "kind": "bar", "label": "Такт 33", "short": "33", "from": 33, "to": 33, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch20_b34", "kind": "bar", "label": "Такт 34", "short": "34", "from": 34, "to": 34, "insight": "Ровный перебор в левой: сначала прослушай его один раз кнопкой ▶."}, {"id": "ch20_b35", "kind": "bar", "label": "Такт 35", "short": "35", "from": 35, "to": 35, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b36", "kind": "bar", "label": "Такт 36", "short": "36", "from": 36, "to": 36, "insight": "В этом такте есть лёгкое украшение — играй его мягко, не сбивая ритм."}, {"id": "ch20_p33_36", "kind": "phrase", "label": "🎵 Фраза 33–36", "short": "🎵 33–36", "from": 33, "to": 36, "insight": "Соедини такты 33–36 в одну живую фразу!"}, {"id": "ch20_b37", "kind": "bar", "label": "Такт 37", "short": "37", "from": 37, "to": 37, "insight": "Волнистая линия — перекати клавиши снизу вверх мягкой волной."}, {"id": "ch20_b38", "kind": "bar", "label": "Такт 38", "short": "38", "from": 38, "to": 38, "insight": "Быстрый перебор: держи ладонь спокойно над 3–4 клавишами."}, {"id": "ch20_b39", "kind": "bar", "label": "Такт 39", "short": "39", "from": 39, "to": 39, "insight": ""}, {"id": "ch20_b40", "kind": "bar", "label": "Такт 40", "short": "40", "from": 40, "to": 40, "insight": ""}, {"id": "ch20_p37_40", "kind": "phrase", "label": "🎵 Фраза 37–40", "short": "🎵 37–40", "from": 37, "to": 40, "insight": "Соедини финальную фразу (37–40)!"}, {"id": "ch20_finale", "kind": "finale", "label": "🏆 Вся часть (1–40)", "short": "🏆 1–40", "from": 1, "to": 40, "insight": "Проиграй всю часть целиком и переходи к следующей пьесе!"}]}]};
   const RU_FLAT = ['До', 'Ре♭', 'Ре', 'Ми♭', 'Ми', 'Фа', 'Соль♭', 'Соль', 'Ля♭', 'Ля', 'Си♭', 'Си'];
   const RU_SHARP = ['До', 'До#', 'Ре', 'Ре#', 'Ми', 'Фа', 'Фа#', 'Соль', 'Соль#', 'Ля', 'Ля#', 'Си'];
-  const STORAGE_KEY = 'piano_ribbon_studio_v5';
+  const STORAGE_KEY = 'piano_studio_v3_clean';
 
   const SPEED_PRESETS = [
     { mult: 0.4, stepMs: 3400, label: '🐢 0.4×' },
@@ -2445,12 +2585,315 @@
     btn.addEventListener('click', () => { stopPlayback(); applyPracticeMode(btn.dataset.pmode, false); });
   });
 
-  // ==================== PIANO STUDIO 2.0 GUIDED TRAJECTORY ENGINE ====================
+  // ==================== PIANO STUDIO 3.0: NOTE DRILL + 5-STEP GUIDED FLOW ====================
   if (!allSaved.v2) {
-    allSaved.v2 = { chapterId: CURRICULUM_V2.chapters[0].id, stepIdx: 0, doneSteps: {}, handDone: {} };
+    allSaved.v2 = { chapterId: CURRICULUM_V2.chapters[0].id, stepIdx: 0, doneSteps: {}, handDone: {}, drillDone: {} };
   }
+  if (!allSaved.v2.drillDone) allSaved.v2.drillDone = {};
   const COMP_BY_ID = Object.fromEntries(CURRICULUM_V2.competencies.map(c => [c.id, c]));
-  let v2MapTab = 'roadmap';
+
+  let drillState = null; // { hand, key, uniq, phase: 'learn'|'test', queue, doneCnt, totalCnt, shownAt, locked }
+  let notePeekTimer = null;
+
+  function plainNoteLabel(item) {
+    const sp = getNoteSpellInfo(item.midi, item.sp);
+    const ruLetter = DIA_NAMES[STEP_TO_IDX[sp.step] || 0];
+    const isBlack = BLACK_KEY_PCS.has(item.midi % 12);
+    const accSym = sp.alter === -2 ? '𝄫' : (sp.alter === -1 ? '♭' : (sp.alter === 1 ? '#' : (sp.alter === 2 ? '𝄪' : '')));
+    const base = ruLetter + accSym + sp.oct;
+    if (isBlack && sp.alter > 0) return `${base} (чёрная справа)`;
+    if (isBlack && sp.alter < 0) return `${base} (чёрная слева)`;
+    return base;
+  }
+
+  function showNotePeek(barNum, offVal, clientX, clientY) {
+    const pop = document.getElementById('note-peek-pop');
+    if (!pop) return;
+    let evs = (DATA.timeline[String(barNum)] || []).filter(e => matchesStaff(e.staff) && Math.abs(e.off - offVal) < 0.02);
+    if (!evs.length) evs = (DATA.timeline[String(barNum)] || []).filter(e => Math.abs(e.off - offVal) < 0.02);
+    if (!evs.length) return;
+    const names = [];
+    const seen = new Set();
+    evs.sort((a, b) => a.midi - b.midi).forEach(e => {
+      if (!seen.has(e.midi)) { seen.add(e.midi); names.push(plainNoteLabel(e)); }
+    });
+    pop.textContent = names.join('  +  ');
+    const x = Math.max(80, Math.min(window.innerWidth - 80, clientX));
+    const y = Math.max(60, clientY - 8);
+    pop.style.left = x + 'px';
+    pop.style.top = y + 'px';
+    pop.classList.add('show');
+    clearTimeout(notePeekTimer);
+    notePeekTimer = setTimeout(() => pop.classList.remove('show'), 2400);
+  }
+
+  function getPhraseRangeForStep(ch, idx) {
+    // Group bars into their enclosing 4-bar phrase so you drill all 4-6 unique notes of the phrase once!
+    const step = ch.steps[idx];
+    if (step.kind !== 'bar') return [step.from, step.to, step.id];
+    let f = step.from, t = step.to;
+    for (let i = idx; i >= 0; i--) {
+      if (ch.steps[i].kind !== 'bar') break;
+      f = Math.min(f, ch.steps[i].from);
+    }
+    for (let i = idx; i < ch.steps.length; i++) {
+      if (ch.steps[i].kind !== 'bar') break;
+      t = Math.max(t, ch.steps[i].to);
+    }
+    return [f, t, `${ch.id}_ph_${f}_${t}`];
+  }
+
+  function collectUniqueDrillNotes(fromBar, toBar, hand) {
+    const byMidi = new Map();
+    for (let b = fromBar; b <= toBar; b++) {
+      (DATA.timeline[String(b)] || []).forEach(e => {
+        if (e.staff !== hand) return;
+        if (!byMidi.has(e.midi)) {
+          byMidi.set(e.midi, { midi: e.midi, sp: e.sp, staff: e.staff, clef: e.clef || hand });
+        }
+      });
+    }
+    let arr = [...byMidi.values()].sort((a, b) => a.midi - b.midi);
+    // Keep drills punchy & enjoyable (max 7 core notes per phrase drill)
+    if (arr.length > 7) {
+      const step = arr.length / 7;
+      arr = Array.from({ length: 7 }, (_, i) => arr[Math.floor(i * step)]);
+    }
+    return arr;
+  }
+
+  function buildSingleNoteXml(item) {
+    const sp = getNoteSpellInfo(item.midi, item.sp);
+    const kf = (typeof currentPiece.keyFifths === 'number') ? currentPiece.keyFifths : 0;
+    const isBass = (item.clef === 'bass');
+    const sign = isBass ? 'F' : 'G';
+    const line = isBass ? '4' : '2';
+    const keyHasFlat = kf < 0 && FLAT_ORDER.slice(0, Math.abs(kf)).includes(sp.step);
+    const keyHasSharp = kf > 0 && SHARP_ORDER.slice(0, kf).includes(sp.step);
+    const keyAlt = keyHasFlat ? -1 : (keyHasSharp ? 1 : 0);
+    let accXml = '';
+    if (sp.alter !== keyAlt) {
+      const aMap = { '-2': 'flat-flat', '-1': 'flat', '0': 'natural', '1': 'sharp', '2': 'double-sharp' };
+      if (aMap[String(sp.alter)]) accXml = `<accidental>${aMap[String(sp.alter)]}</accidental>`;
+    }
+    const altXml = sp.alter !== 0 ? `<alter>${sp.alter}</alter>` : '';
+    return `<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name/></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>${kf}</fifths></key><clef><sign>${sign}</sign><line>${line}</line></clef></attributes><note><pitch><step>${sp.step}</step>${altXml}<octave>${sp.oct}</octave></pitch><duration>4</duration><type>whole</type>${accXml}</note></measure></part></score-partwise>`;
+  }
+
+  function buildDrillKeyboardSvg(minMidi, maxMidi, hintMidi, showLabels) {
+    const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
+    const WHITE_RU = ['До', 'Ре', 'Ми', 'Фа', 'Соль', 'Ля', 'Си'];
+    const BLACK_AFTER = { 0: 1, 1: 3, 3: 6, 4: 8, 5: 10 };
+    // Center a comfortable 2-octave (15 white keys) window covering minMidi..maxMidi
+    const lowOct = Math.max(1, Math.min(5, Math.floor((minMidi - 2) / 12) - 1));
+    const highOct = Math.max(lowOct + 2, Math.min(7, Math.floor((maxMidi + 3) / 12) - 1));
+    const whites = [];
+    for (let o = lowOct; o <= highOct; o++) {
+      for (let s = 0; s < 7; s++) {
+        const m = (o + 1) * 12 + WHITE_PCS[s];
+        whites.push({ midi: m, oct: o, step: s });
+        if (o === highOct && s === 0) break;
+      }
+    }
+    const kw = 40, kh = 104, bw = 26, bh = 62;
+    const totW = whites.length * kw;
+    let out = `<svg class="nd-kb" viewBox="0 0 ${totW} ${kh + 4}" xmlns="http://www.w3.org/2000/svg">`;
+    whites.forEach((w, i) => {
+      const x = i * kw;
+      const isHint = (hintMidi === w.midi);
+      const isC4 = (w.midi === 60);
+      const fill = isC4 ? '#EFF6FF' : '#FFFFFF';
+      out += `<rect class="nd-key nd-white${isHint ? ' is-hint' : ''}" data-nd-midi="${w.midi}" x="${x}" y="0" width="${kw}" height="${kh}" rx="4" fill="${fill}" stroke="#CBD5E1" stroke-width="1.2"/>`;
+      if (showLabels || w.step === 0) {
+        const lbl = w.step === 0 ? `${WHITE_RU[0]}${w.oct}` : WHITE_RU[w.step];
+        out += `<text x="${x + kw / 2}" y="${kh - 9}" text-anchor="middle" font-size="${w.step === 0 ? 11.5 : 10}" font-weight="${w.step === 0 ? 800 : 600}" fill="${isHint ? '#FFFFFF' : (isC4 ? '#2563EB' : '#64748B')}" pointer-events="none">${lbl}</text>`;
+      }
+    });
+    whites.forEach((w, i) => {
+      if (i === whites.length - 1) return;
+      const bpc = BLACK_AFTER[w.step];
+      if (bpc === undefined) return;
+      const bm = (w.oct + 1) * 12 + bpc;
+      const bx = (i + 1) * kw - bw / 2;
+      const isHint = (hintMidi === bm);
+      out += `<rect class="nd-key nd-black${isHint ? ' is-hint' : ''}" data-nd-midi="${bm}" x="${bx}" y="0" width="${bw}" height="${bh}" rx="4" fill="#1E293B" stroke="#0F172A" stroke-width="1.2"/>`;
+    });
+    out += '</svg>';
+    return out;
+  }
+
+  function closeNoteDrill(enterHand = null) {
+    const handToEnter = enterHand || (drillState ? drillState.hand : 'treble');
+    drillState = null;
+    document.body.classList.remove('in-note-drill');
+    setStaffFilter(handToEnter, true);
+    const { step } = getV2ActiveStep();
+    if (step) { applyRangeFrame(); paintMastery(); jumpToBarSilent(step.from); }
+    renderV2Stage();
+  }
+
+  function renderDrillCard() {
+    if (!drillState || !drillState.queue.length) return;
+    const item = drillState.queue[0];
+    const isLearn = (drillState.phase === 'learn');
+    const pill = document.getElementById('nd-phase-pill');
+    const promptEl = document.getElementById('nd-prompt');
+    const nameEl = document.getElementById('nd-note-name');
+    const hintEl = document.getElementById('nd-hint-line');
+    const fbEl = document.getElementById('nd-feedback');
+    const fillEl = document.getElementById('nd-bar-fill');
+    const svgBox = document.getElementById('nd-svg-box');
+    const kbWrap = document.getElementById('nd-kb-wrap');
+
+    const handRu = drillState.hand === 'bass' ? 'левой руки (бас)' : 'правой руки';
+    if (pill) {
+      pill.textContent = isLearn
+        ? `1/2 · Знакомимся с нотами ${handRu}`
+        : `2/2 · Проверка без подсказок (${drillState.doneCnt}/${drillState.totalCnt})`;
+      pill.classList.toggle('test', !isLearn);
+    }
+    if (promptEl) {
+      promptEl.textContent = isLearn
+        ? 'Запомни, где сидит эта нота, и нажми её на пианино (или на клавишах ниже)'
+        : 'Нажми эту ноту быстро и без промашек!';
+    }
+    if (nameEl) {
+      nameEl.textContent = isLearn ? plainNoteLabel(item) : 'Какая это нота?';
+      nameEl.classList.toggle('hidden', !isLearn);
+    }
+    if (hintEl) {
+      hintEl.textContent = isLearn
+        ? 'Синяя клавиша внизу подсказывает, куда нажать'
+        : 'Без подсказок — смотрим прямо на нотный стан';
+    }
+    if (fbEl) { fbEl.textContent = ''; fbEl.className = 'nd-feedback'; }
+    const pct = drillState.totalCnt ? Math.round((drillState.doneCnt / drillState.totalCnt) * 100) : 0;
+    if (fillEl) fillEl.style.width = `${Math.min(100, pct)}%`;
+
+    // Render crisp single note via Verovio WASM
+    if (svgBox && verovioTk) {
+      try {
+        verovioTk.setOptions({ scale: 52, pageWidth: 500, pageHeight: 320, adjustPageHeight: true, adjustPageWidth: true, breaks: 'none', footer: 'none', header: 'none', mnumInterval: 0 });
+        verovioTk.loadData(buildSingleNoteXml(item));
+        svgBox.innerHTML = verovioTk.renderToSVG(1);
+      } catch (_) {
+        svgBox.innerHTML = `<div style="font-size:28px;font-weight:900">${plainNoteLabel(item)}</div>`;
+      }
+    }
+
+    // Build focused 2-octave keyboard
+    const mids = drillState.uniq.map(u => u.midi);
+    const minM = Math.min(...mids), maxM = Math.max(...mids);
+    if (kbWrap) {
+      kbWrap.innerHTML = buildDrillKeyboardSvg(minM, maxM, isLearn ? item.midi : null, isLearn);
+    }
+    drillState.shownAt = performance.now();
+    drillState.locked = false;
+  }
+
+  function startNoteDrill(hand) {
+    stopPlayback();
+    const { ch, idx } = getV2ActiveStep();
+    const [pf, pt, pKey] = getPhraseRangeForStep(ch, idx);
+    const uniq = collectUniqueDrillNotes(pf, pt, hand);
+    if (!uniq.length) {
+      closeNoteDrill(hand);
+      return;
+    }
+    const drillKey = `${pKey}_${hand}`;
+    const testQueue = [];
+    const targetTests = Math.max(6, uniq.length * 2);
+    let lastM = -1;
+    for (let i = 0; i < targetTests; i++) {
+      const pool = uniq.length > 1 ? uniq.filter(u => u.midi !== lastM) : uniq;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      testQueue.push(pick);
+      lastM = pick.midi;
+    }
+    drillState = {
+      hand, key: drillKey, uniq,
+      phase: 'learn',
+      queue: [...uniq],
+      testQueue,
+      doneCnt: 0,
+      totalCnt: uniq.length + testQueue.length,
+      shownAt: performance.now(),
+      locked: false,
+    };
+    document.body.classList.add('in-note-drill');
+    renderV2Stage();
+    renderDrillCard();
+  }
+
+  function handleDrillInput(midi) {
+    if (!drillState || drillState.locked || !drillState.queue.length) return;
+    ensureAudio();
+    scheduleTone(midi, audioCtx.currentTime + 0.01, 0.75, 0.16);
+    const item = drillState.queue[0];
+    const fbEl = document.getElementById('nd-feedback');
+    const keyEl = document.querySelector(`#nd-kb-wrap .nd-key[data-nd-midi="${midi}"]`);
+
+    if (midi === item.midi) {
+      const elapsedMs = performance.now() - drillState.shownAt;
+      const tooSlow = (drillState.phase === 'test' && elapsedMs > 2800);
+      if (keyEl) keyEl.classList.add('is-ok');
+      drillState.locked = true;
+      if (tooSlow) {
+        if (fbEl) { fbEl.textContent = `Верно (${(elapsedMs/1000).toFixed(1)} с) — давай чуть быстрее!`; fbEl.className = 'nd-feedback warn'; }
+        drillState.queue.shift();
+        drillState.queue.push(item); // Re-test until snappy!
+      } else {
+        if (fbEl) { fbEl.textContent = `✓ ${plainNoteLabel(item)}`; fbEl.className = 'nd-feedback'; }
+        drillState.queue.shift();
+        drillState.doneCnt++;
+      }
+      setTimeout(() => {
+        if (!drillState) return;
+        if (!drillState.queue.length) {
+          if (drillState.phase === 'learn') {
+            drillState.phase = 'test';
+            drillState.queue = [...drillState.testQueue];
+            renderDrillCard();
+            return;
+          }
+          // Passed both phases cleanly!
+          allSaved.v2.drillDone[drillState.key] = true;
+          persist();
+          const h = drillState.hand;
+          showMidiToast('✅ Отлично! Ноты в голове — переходим к такту!', 2800);
+          closeNoteDrill(h);
+          return;
+        }
+        renderDrillCard();
+      }, tooSlow ? 650 : 320);
+    } else {
+      // Wrong key pressed -> show feedback + reveal correct key + re-queue in test mode
+      if (keyEl) { keyEl.classList.add('is-err'); setTimeout(() => keyEl.classList.remove('is-err'), 450); }
+      const rightEl = document.querySelector(`#nd-kb-wrap .nd-key[data-nd-midi="${item.midi}"]`);
+      if (rightEl) rightEl.classList.add('is-hint');
+      const pressedLbl = (currentPiece.preferSharps ? RU_SHARP : RU_FLAT)[midi % 12] + (Math.floor(midi / 12) - 1);
+      if (fbEl) {
+        fbEl.textContent = `Нажато ${pressedLbl} — нужна ${plainNoteLabel(item)} (подсветил синим)`;
+        fbEl.className = 'nd-feedback err';
+      }
+      if (drillState.phase === 'test' && drillState.queue.length < 18) {
+        drillState.queue.push(item);
+        drillState.totalCnt++;
+      }
+    }
+  }
+
+  document.getElementById('nd-kb-wrap')?.addEventListener('click', e => {
+    const k = e.target.closest('[data-nd-midi]');
+    if (k) handleDrillInput(Number(k.dataset.ndMidi));
+  });
+  document.getElementById('nd-skip-btn')?.addEventListener('click', () => {
+    if (drillState) {
+      allSaved.v2.drillDone[drillState.key] = true;
+      persist();
+      closeNoteDrill(drillState.hand);
+    }
+  });
 
   function getV2Chapter(chId) {
     return CURRICULUM_V2.chapters.find(c => c.id === (chId || allSaved.v2.chapterId)) || CURRICULUM_V2.chapters[0];
@@ -2481,25 +2924,13 @@
     if (hasTr && hasBs) arr.push('both');
     return arr.length ? arr : ['both'];
   }
-  function calcCompStats(compId) {
-    let tot = 0, done = 0;
-    const chs = [];
-    CURRICULUM_V2.chapters.forEach(ch => {
-      if (ch.competencyId === compId || (ch.extraComps && ch.extraComps.includes(compId))) {
-        chs.push(ch);
-        const w = ch.competencyId === compId ? 1 : 0.4;
-        ch.steps.forEach(s => { tot += w; if (allSaved.v2.doneSteps[s.id]) done += w; });
-      }
-    });
-    return { pct: tot ? Math.round((done / tot) * 100) : 0, chapters: chs };
-  }
 
   function renderV2Stage() {
     const { ch, step, idx } = getV2ActiveStep();
     const chIdx = CURRICULUM_V2.chapters.findIndex(c => c.id === ch.id);
     const comp = COMP_BY_ID[ch.competencyId] || CURRICULUM_V2.competencies[0];
     const pill = document.getElementById('v2-route-pill');
-    if (pill) pill.textContent = `🗺 Глава ${chIdx + 1} из ${CURRICULUM_V2.chapters.length} · Навык ${comp.icon}`;
+    if (pill) pill.textContent = `🗺 Глава ${chIdx + 1} из ${CURRICULUM_V2.chapters.length}`;
 
     const titleEl = document.getElementById('ls-title');
     if (titleEl) titleEl.textContent = `${ch.title} · ${step.label}`;
@@ -2507,14 +2938,13 @@
     const compChip = document.getElementById('v2-comp-chip');
     const compDrawer = document.getElementById('v2-comp-drawer');
     const insText = document.getElementById('v2-insight-text');
-    if (compChip) compChip.textContent = `Навык ${comp.icon} · ${comp.title}`;
+    if (compChip) compChip.textContent = `${comp.title}`;
     if (compDrawer) compDrawer.innerHTML = `<b>${comp.title}</b> — ${comp.aha}`;
     if (insText) {
       insText.textContent = step.insight || '';
       insText.style.display = step.insight ? '' : 'none';
     }
 
-    // Render interactive step ribbon inside current chapter
     const rib = document.getElementById('v2-step-ribbon');
     if (rib) {
       rib.innerHTML = ch.steps.map((s, si) => {
@@ -2527,20 +2957,36 @@
       if (actBtn) actBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     }
 
-    // Hands buttons (ALL immediately clickable — zero friction if a bar feels easy!)
+    // 5-Step Flow Pills: [Ноты 𝄞] [𝄞 Правая] [Ноты 𝄢] [𝄢 Левая] [👐 Обе]
     const stepsEl = document.getElementById('ls-steps');
     if (stepsEl) {
       const hands = getStepHands(step);
       const hProg = (allSaved.v2.handDone && allSaved.v2.handDone[step.id]) || {};
-      stepsEl.innerHTML = hands.map(st => {
-        const isDone = !!hProg[st];
-        const isAct = (staffFilter === st);
-        return `<button class="ls-step${isDone ? ' done' : ''}${isAct ? ' active' : ''}" data-ls-step="${st}" data-locked="0">${isDone ? '✓ ' : ''}${STEP_LABELS[st]}</button>`;
-      }).join('');
+      const [, , pKey] = getPhraseRangeForStep(ch, idx);
+      const inDrill = document.body.classList.contains('in-note-drill');
+      const items = [];
+      if (hands.includes('treble')) {
+        const dDone = !!allSaved.v2.drillDone[`${pKey}_treble`];
+        const dAct = inDrill && drillState && drillState.hand === 'treble';
+        items.push(`<button class="ls-step${dDone ? ' done' : ''}${dAct ? ' active' : ''}" data-ls-drill="treble">${dDone ? '✓ ' : ''}Ноты 𝄞</button>`);
+        items.push(`<button class="ls-step${hProg.treble ? ' done' : ''}${!inDrill && staffFilter === 'treble' ? ' active' : ''}" data-ls-step="treble">${hProg.treble ? '✓ ' : ''}Правая</button>`);
+      }
+      if (hands.includes('bass')) {
+        const dDone = !!allSaved.v2.drillDone[`${pKey}_bass`];
+        const dAct = inDrill && drillState && drillState.hand === 'bass';
+        items.push(`<button class="ls-step${dDone ? ' done' : ''}${dAct ? ' active' : ''}" data-ls-drill="bass">${dDone ? '✓ ' : ''}Ноты 𝄢</button>`);
+        items.push(`<button class="ls-step${hProg.bass ? ' done' : ''}${!inDrill && staffFilter === 'bass' ? ' active' : ''}" data-ls-step="bass">${hProg.bass ? '✓ ' : ''}Левая</button>`);
+      }
+      if (hands.includes('both')) {
+        items.push(`<button class="ls-step${hProg.both ? ' done' : ''}${!inDrill && staffFilter === 'both' ? ' active' : ''}" data-ls-step="both">${hProg.both ? '✓ ' : ''}Обе</button>`);
+      }
+      stepsEl.innerHTML = items.join('');
     }
   }
 
   function openV2Step(chapterId, stepIdx = 0, preferredHand = null, silent = false) {
+    drillState = null;
+    document.body.classList.remove('in-note-drill');
     const ch = getV2Chapter(chapterId);
     const idx = Math.max(0, Math.min(ch.steps.length - 1, Number(stepIdx) || 0));
     const step = ch.steps[idx];
@@ -2558,7 +3004,7 @@
         populateRangeSelects();
         updateKeyboardAccidentals();
         renderLibraryList();
-    syncConcertRefUi();
+        syncConcertRefUi();
       }
     }
     saved.practiceMode = 'plan';
@@ -2575,15 +3021,20 @@
     setAppMode('notes');
     document.body.classList.add('practice-plan');
     document.body.classList.remove('practice-free');
-    const lsRight = document.getElementById('ls-right');
-    if (masteryPill && lsRight) lsRight.insertBefore(masteryPill, lsRight.firstChild);
-    document.querySelectorAll('#practice-mode-tabs [data-pmode]').forEach(b => b.classList.toggle('active', b.dataset.pmode === 'plan'));
     setStaffFilter(targetHand, false);
     persist(silent);
     if (needSwitch && verovioTk) renderRibbonSvg();
     else { applyRangeFrame(); paintMastery(); jumpToBarSilent(step.from); }
-    renderV2Stage();
-    if (!silent) showMidiToast(`🎯 ${ch.title} · ${step.label}`, 2400);
+
+    // Auto-start Pre-Bar Note Drill if this phrase's treble notes haven't been drilled yet!
+    const [, , pKey] = getPhraseRangeForStep(ch, idx);
+    if (step.kind === 'bar' && !preferredHand && hands.includes('treble') && !allSaved.v2.drillDone[`${pKey}_treble`]) {
+      if (verovioTk) startNoteDrill('treble');
+      else { renderV2Stage(); }
+    } else {
+      renderV2Stage();
+    }
+    if (!silent) showMidiToast(`🎯 ${ch.title} · ${step.label}`, 2200);
   }
 
   document.getElementById('v2-route-pill')?.addEventListener('click', () => setAppMode('progress'));
@@ -2609,6 +3060,12 @@
   }
 
   function completeCurrentLessonStep() {
+    if (document.body.classList.contains('in-note-drill') && drillState) {
+      allSaved.v2.drillDone[drillState.key] = true;
+      persist();
+      closeNoteDrill(drillState.hand);
+      return;
+    }
     if (saved.practiceMode !== 'plan') return;
     const { ch, step, idx } = getV2ActiveStep();
     const hands = getStepHands(step);
@@ -2618,18 +3075,27 @@
     allSaved.v2.handDone[step.id][curHand] = true;
     allSaved.stats.xp = (allSaved.stats.xp || 0) + 20;
 
-    // On 1-bar steps: if user is on Правая/Левая and hasn't done Обе yet, advance hand smoothly;
-    // once Обе is done (or on phrase/finale steps), mark the step complete and jump to next bar/chapter!
-    const nextHand = (step.kind === 'bar' && curHand !== 'both')
-      ? hands.find(h => !allSaved.v2.handDone[step.id][h])
-      : null;
-    if (nextHand) {
+    // Smooth flow: Правая -> (Ноты левой, если ещё не пройдены!) -> Левая -> Обе -> Следующий такт!
+    const [, , pKey] = getPhraseRangeForStep(ch, idx);
+    if (step.kind === 'bar' && curHand === 'treble' && hands.includes('bass') && !allSaved.v2.handDone[step.id].bass) {
       persist();
-      setPracticeStage(1, false);
-      setStaffFilter(nextHand, true);
+      if (!allSaved.v2.drillDone[`${pKey}_bass`]) {
+        startNoteDrill('bass');
+        showMidiToast('✓ Правая готова! Сначала быстро освоим ноты левой', 2600);
+        return;
+      }
+      setStaffFilter('bass', true);
       jumpToBarSilent(step.from);
       renderV2Stage();
-      showMidiToast(`✅ ${STEP_LABELS[curHand]} готова! Теперь: ${STEP_LABELS[nextHand]}`, 2400);
+      showMidiToast('✓ Правая готова! Теперь левая рука', 2200);
+      return;
+    }
+    if (step.kind === 'bar' && curHand === 'bass' && hands.includes('both') && !allSaved.v2.handDone[step.id].both) {
+      persist();
+      setStaffFilter('both', true);
+      jumpToBarSilent(step.from);
+      renderV2Stage();
+      showMidiToast('✓ Левая готова! Соединяем обе руки', 2200);
       return;
     }
 
@@ -2638,30 +3104,20 @@
     allSaved.stats.xp = (allSaved.stats.xp || 0) + 35;
     persist();
 
-    // Advance inside chapter -> next bar or phrase stitch
     if (idx + 1 < ch.steps.length) {
       const nextS = ch.steps[idx + 1];
-      if (step.kind === 'bar' && nextS.kind === 'bar') {
-        // Frictionless flow between 1-bar micro-steps (no modal interruption!)
-        openV2Step(ch.id, idx + 1, null, true);
-        showMidiToast(`✅ ${step.label} освоен! Дальше: ${nextS.label}`, 2600);
-        return;
-      }
-      // Entering a Phrase Stitch or Chapter Finale -> encouraging toast & direct jump
-      openV2Step(ch.id, idx + 1, 'both', true);
-      showMidiToast(`🎵 Время собрать музыку: ${nextS.label}!`, 3200);
+      openV2Step(ch.id, idx + 1, nextS.kind === 'bar' ? null : 'both', true);
+      showMidiToast(nextS.kind === 'bar' ? `✓ ${step.label} готов! Дальше: ${nextS.label}` : `🎵 Время собрать музыку: ${nextS.label}!`, 2600);
       return;
     }
 
-    // Entire Chapter completed -> celebrate & auto-rotate to the NEXT Chapter/Piece!
     const chIdx = CURRICULUM_V2.chapters.findIndex(c => c.id === ch.id);
     const nextCh = (chIdx >= 0 && chIdx + 1 < CURRICULUM_V2.chapters.length) ? CURRICULUM_V2.chapters[chIdx + 1] : null;
-    const comp = COMP_BY_ID[ch.competencyId];
-    if (examTitleEl) examTitleEl.textContent = `🏆 Глава закрыта: ${ch.title}!`;
+    if (examTitleEl) examTitleEl.textContent = `🏆 Глава пройдена: ${ch.title}!`;
     if (examDescEl) examDescEl.textContent = nextCh
-      ? `Компетенция «${comp ? comp.title : ch.competencyId}» прокачана! Переходим к новой пьесе, чтобы не заскучать: «${nextCh.title}» (${nextCh.composer}).`
-      : 'Поздравляю! Ты прошёл весь маршрут из 20 глав и 16 компетенций Mayron Cole!';
-    if (examXpEl) examXpEl.textContent = `+55 XP · Компетенция ${ch.competencyId} ⭐`;
+      ? `Отлично! Следующий шаг маршрута — «${nextCh.title}» (${nextCh.composer}).`
+      : 'Поздравляю! Весь маршрут пройден!';
+    if (examXpEl) examXpEl.textContent = 'Глава закрыта 🏆';
     if (examNextBtn) {
       examNextBtn.style.display = nextCh ? 'block' : 'none';
       if (nextCh) {
@@ -2673,8 +3129,17 @@
   }
 
   document.getElementById('ls-steps').addEventListener('click', e => {
+    const drillBtn = e.target.closest('[data-ls-drill]');
+    if (drillBtn) {
+      startNoteDrill(drillBtn.dataset.lsDrill);
+      return;
+    }
     const btn = e.target.closest('[data-ls-step]');
     if (!btn) return;
+    if (document.body.classList.contains('in-note-drill')) {
+      closeNoteDrill(btn.dataset.lsStep);
+      return;
+    }
     setStaffFilter(btn.dataset.lsStep);
     const { step } = getV2ActiveStep();
     if (step) jumpToBarSilent(step.from);
@@ -3002,6 +3467,12 @@
     }
 
     if (!document.body.classList.contains('mode-notes')) return;
+
+    // Route USB MIDI straight into Pre-Bar Note Trainer when active!
+    if (document.body.classList.contains('in-note-drill')) {
+      if (isNoteOn) handleDrillInput(note);
+      return;
+    }
 
     if (isNoteOff) {
       const k = document.querySelector(`.kb-key[data-midi="${note}"]`);
@@ -4495,7 +4966,10 @@
             e.stopPropagation();
             hideSymbolInfo();
             if (isPlaying && document.body.classList.contains('mode-notes')) playNotesRangeLoop(barNum, offVal);
-            else playSlice(barNum, offVal);
+            else {
+              playSlice(barNum, offVal);
+              showNotePeek(barNum, offVal, e.clientX, e.clientY);
+            }
           });
           mEl.appendChild(hit);
         });
@@ -4652,218 +5126,55 @@
   }
 
   function renderProgressDashboard() {
-    const kpiEl = document.getElementById('pr-kpis');
-    const roadEl = document.getElementById('v2-pane-roadmap');
-    const compsEl = document.getElementById('v2-pane-comps');
-    const libPaneEl = document.getElementById('v2-pane-library');
-    const weakEl = document.getElementById('pr-weak-list');
-    const daysEl = document.getElementById('pr-days');
-    const weekSumEl = document.getElementById('pr-week-sum');
-    if (!kpiEl || !roadEl) return;
+    const pathEl = document.getElementById('duo-path');
+    if (!pathEl) return;
 
-    let totalSteps = 0, doneSteps = 0, doneChapters = 0;
-    CURRICULUM_V2.chapters.forEach(ch => {
-      let chDone = 0;
-      ch.steps.forEach(s => { totalSteps++; if (allSaved.v2.doneSteps[s.id]) { doneSteps++; chDone++; } });
-      if (chDone === ch.steps.length && ch.steps.length > 0) doneChapters++;
-    });
-    const routePct = totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0;
-    const masteredComps = CURRICULUM_V2.competencies.filter(c => calcCompStats(c.id).pct >= 80).length;
-
-    // Hero CTA -> Next unfinished trajectory step!
-    const nxt = getV2NextUnfinished();
-    const nxtComp = COMP_BY_ID[nxt.ch.competencyId];
-    document.getElementById('plan-hero-kicker').textContent = `Этап ${nxt.ch.season} · Глава ${nxt.chIdx + 1} из ${CURRICULUM_V2.chapters.length}`;
-    document.getElementById('plan-hero-title').textContent = `${nxt.ch.title} · ${nxt.step.label}`;
-    document.getElementById('plan-hero-sub').textContent = nxtComp
-      ? `Навык ${nxtComp.icon}: ${nxtComp.title} — ${nxtComp.aha}`
-      : nxt.ch.concept;
-    const heroBtn = document.getElementById('plan-hero-btn');
-    heroBtn.dataset.v2OpenCh = nxt.ch.id;
-    heroBtn.dataset.v2OpenStep = String(nxt.idx);
-
-    // KPIs
-    const xp = allSaved.stats.xp || 0;
-    const streak = calcStreakDays();
-    const today = (allSaved.stats.days && allSaved.stats.days[todayKey()]) || { sec: 0, notes: 0 };
-    const todayMin = Math.round((today.sec || 0) / 60);
-    kpiEl.innerHTML = `
-      <div class="pr-kpi">
-        <div class="pr-kpi-lbl">🛤 Маршрут</div>
-        <div class="pr-kpi-val">${routePct}%</div>
-        <div class="pr-kpi-sub">${doneChapters} / ${CURRICULUM_V2.chapters.length} глав · ${doneSteps} шагов</div>
-      </div>
-      <div class="pr-kpi">
-        <div class="pr-kpi-lbl">🎯 Навыки</div>
-        <div class="pr-kpi-val">${masteredComps} / ${CURRICULUM_V2.competencies.length}</div>
-        <div class="pr-kpi-sub">Практические умения</div>
-      </div>
-      <div class="pr-kpi">
-        <div class="pr-kpi-lbl">🔥 Серия</div>
-        <div class="pr-kpi-val">${streak} дн.</div>
-        <div class="pr-kpi-sub">По чуть-чуть каждый день</div>
-      </div>
-      <div class="pr-kpi">
-        <div class="pr-kpi-lbl">⏱ Сегодня</div>
-        <div class="pr-kpi-val">${todayMin} мин</div>
-        <div class="pr-kpi-sub">${today.notes || 0} нот · ${xp} XP</div>
-      </div>
-    `;
-
-    // Tab 1: 4-Season Rotating Roadmap (20 chapters)
     const curChId = allSaved.v2.chapterId;
-    roadEl.innerHTML = CURRICULUM_V2.seasons.map(sec => {
+    const offsets = [-36, 0, 36, 0];
+    let globalIdx = 0;
+
+    pathEl.innerHTML = CURRICULUM_V2.seasons.map(sec => {
       const chs = CURRICULUM_V2.chapters.filter(c => c.season === sec.id);
-      const cards = chs.map(ch => {
+      const nodes = chs.map(ch => {
+        const num = ++globalIdx;
         const cObj = COMP_BY_ID[ch.competencyId];
-        let dCnt = 0, firstUndone = 0;
-        ch.steps.forEach((s, i) => { if (allSaved.v2.doneSteps[s.id]) dCnt++; else if (dCnt === i) firstUndone = i; });
-        const pct = ch.steps.length ? Math.round((dCnt / ch.steps.length) * 100) : 0;
+        let dCnt = 0;
+        ch.steps.forEach(s => { if (allSaved.v2.doneSteps[s.id]) dCnt++; });
         const isDone = dCnt === ch.steps.length && ch.steps.length > 0;
-        const isCur = ch.id === curChId;
-        const targetStep = isDone ? 0 : ch.steps.findIndex(s => !allSaved.v2.doneSteps[s.id]);
+        const isCur = (ch.id === curChId);
+        const targetStep = isDone ? 0 : Math.max(0, ch.steps.findIndex(s => !allSaved.v2.doneSteps[s.id]));
+        const shift = offsets[(num - 1) % offsets.length];
         return `
-          <div class="v2-ch-card${isCur ? ' is-cur' : ''}${isDone ? ' is-done' : ''}" data-v2-open-ch="${ch.id}" data-v2-open-step="${targetStep >= 0 ? targetStep : 0}">
-            <div class="v2-ch-top">
-              <span class="v2-ch-badge">Навык ${cObj ? cObj.icon + ' · ' + cObj.title : ch.competencyId}</span>
-              <span class="v2-ch-pct">${isDone ? '✅ Закрыто' : (isCur ? '🎯 Сейчас' : `${dCnt}/${ch.steps.length}`)}</span>
-            </div>
-            <div class="v2-ch-title">${ch.title}</div>
-            <div class="v2-ch-comp">${ch.composer} · ${ch.steps.length} шагов</div>
-            <div class="v2-ch-desc">${ch.concept}</div>
-            <div class="v2-ch-foot">
-              <div class="v2-ch-bar"><i style="width:${pct}%"></i></div>
-              <span class="v2-ch-pct">${pct}%</span>
+          <div class="duo-node-row${isDone ? ' is-done' : ''}">
+            <div class="duo-node-card${isCur ? ' is-cur' : ''}${isDone ? ' is-done' : ''}" style="transform:translateX(${shift}px)" data-v2-open-ch="${ch.id}" data-v2-open-step="${targetStep}">
+              ${isCur ? '<span class="duo-here-tag">▶ ТЫ ЗДЕСЬ</span>' : ''}
+              <div class="duo-circle">${isDone ? '✓' : num}</div>
+              <div class="duo-meta">
+                <div class="duo-title">${ch.title}</div>
+                <div class="duo-sub">${ch.composer} · ${dCnt}/${ch.steps.length}</div>
+                ${cObj ? `<span class="duo-skill">${cObj.title}</span>` : ''}
+              </div>
             </div>
           </div>
         `;
       }).join('');
       return `
-        <div class="v2-season">
-          <div class="v2-season-head">
-            <span class="v2-season-title">${sec.title}</span>
-            <span class="v2-season-sub">${sec.subtitle}</span>
-          </div>
-          <div class="v2-ch-list">${cards}</div>
+        <div class="duo-stage-banner">
+          <div class="duo-stage-kicker">Этап ${sec.id}</div>
+          <div class="duo-stage-name">${sec.title.replace(/^Этап \d+ · /, '')}</div>
         </div>
+        ${nodes}
       `;
     }).join('');
 
-    // Tab 2: 16-Competency Mayron Cole Mastery Grid
-    if (compsEl) {
-      compsEl.innerHTML = CURRICULUM_V2.seasons.map(sec => {
-        const cs = CURRICULUM_V2.competencies.filter(c => c.season === sec.id);
-        const cards = cs.map(c => {
-          const st = calcCompStats(c.id);
-          const links = st.chapters.slice(0, 3).map(ch =>
-            `<button class="v2-comp-link" data-v2-open-ch="${ch.id}" data-v2-open-step="0">${ch.title.split('·')[0].trim()} →</button>`
-          ).join('');
-          return `
-            <div class="v2-comp-card${st.pct >= 80 ? ' is-mastered' : ''}">
-              <div class="v2-comp-head">
-                <span class="v2-comp-id" style="background:${c.color}">Навык ${c.icon}</span>
-                <span class="v2-ch-pct">${st.pct}%</span>
-              </div>
-              <div class="v2-comp-name">${c.title}</div>
-              <div class="v2-comp-aha">${c.aha}</div>
-              <div class="v2-ch-bar"><i style="width:${st.pct}%;background:${c.color}"></i></div>
-              <div class="v2-comp-links">${links}</div>
-            </div>
-          `;
-        }).join('');
-        return `
-          <div class="v2-season">
-            <div class="v2-season-head"><span class="v2-season-title">${sec.title}</span></div>
-            <div class="v2-comp-grid">${cards}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Tab 3: All 14 Verified Pieces (Free Play Fallback)
-    if (libPaneEl) {
-      libPaneEl.innerHTML = `
-        <div class="v2-season">
-          <div class="v2-season-head">
-            <span class="v2-season-title">📚 Все 14 выверенных партитур (свободный доступ)</span>
-            <span class="v2-season-sub">Открой любую пьесу целиком в свободном режиме, чтобы послушать или поимпровизировать</span>
-          </div>
-          <div class="v2-ch-list">
-            ${LIBRARY.map(p => `
-              <div class="v2-ch-card" data-v2-free-piece="${p.id}">
-                <div class="v2-ch-title">${p.title}</div>
-                <div class="v2-ch-comp">${p.composer}</div>
-                <div class="v2-ch-desc">${p.meta}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // Weak bars
-    const maxB = currentPiece.barsCount || 40;
-    const errs = saved.barErrors || {};
-    const weakBars = [];
-    for (let b = 1; b <= maxB; b++) {
-      if (errs[String(b)] > 0) weakBars.push({ bar: b, errCnt: errs[String(b)] });
-    }
-    weakBars.sort((a, b2) => b2.errCnt - a.errCnt);
-    if (weakEl) {
-      if (!weakBars.length) {
-        weakEl.innerHTML = '<div style="font-size:13px;color:#64748B;padding:8px 0">Пока нет запинок — нажми «Играть сейчас» и подключи 🎹 MIDI!</div>';
-      } else {
-        weakEl.innerHTML = weakBars.slice(0, 5).map(bs => `
-          <div class="pr-weak-row">
-            <span>Такт ${bs.bar} · <small style="color:#DC2626">${bs.errCnt} запинок</small></span>
-            <button class="pr-go-btn" data-train-bar="${bs.bar}">Потренировать →</button>
-          </div>
-        `).join('');
-      }
-    }
-
-    // 7-day activity
-    if (daysEl) {
-      const wd = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-      const days = allSaved.stats.days || {};
-      const last7 = [];
-      let maxMin = 5, sumMin = 0;
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        const m = Math.round(((days[k] && days[k].sec) || 0) / 60);
-        sumMin += m;
-        if (m > maxMin) maxMin = m;
-        last7.push({ lbl: wd[d.getDay()], min: m });
-      }
-      if (weekSumEl) weekSumEl.textContent = sumMin + ' мин за неделю';
-      daysEl.innerHTML = last7.map(d => {
-        const h = d.min > 0 ? Math.max(14, Math.round((d.min / maxMin) * 68)) : 6;
-        return `<div class="pr-day"><div class="pr-day-bar${d.min > 0 ? ' has' : ''}" style="height:${h}px" title="${d.min} мин"></div><span class="pr-day-lbl">${d.lbl}</span></div>`;
-      }).join('');
-    }
+    const curNode = pathEl.querySelector('.duo-node-card.is-cur');
+    if (curNode) curNode.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
-
-  document.getElementById('v2-map-tabs')?.addEventListener('click', e => {
-    const tab = e.target.closest('[data-v2-tab]');
-    if (!tab) return;
-    v2MapTab = tab.dataset.v2Tab;
-    document.querySelectorAll('#v2-map-tabs .v2-map-tab').forEach(b => b.classList.toggle('active', b.dataset.v2Tab === v2MapTab));
-    document.querySelectorAll('#progress-studio .v2-pane').forEach(p => p.classList.toggle('active', p.id === 'v2-pane-' + v2MapTab));
-  });
 
   document.getElementById('progress-studio').addEventListener('click', e => {
     const chBtn = e.target.closest('[data-v2-open-ch]');
     if (chBtn) {
       openV2Step(chBtn.dataset.v2OpenCh, Number(chBtn.dataset.v2OpenStep) || 0, null, false);
-      return;
-    }
-    const freeBtn = e.target.closest('[data-v2-free-piece]');
-    if (freeBtn) {
-      switchPiece(freeBtn.dataset.v2FreePiece);
-      setAppMode('notes');
-      applyPracticeMode('free', false);
       return;
     }
     const lBtn = e.target.closest('[data-start-lesson]');
@@ -4962,6 +5273,15 @@
       verovioTk = new verovio.toolkit();
     } catch (e) { verovioTk = null; return; }
     renderRibbonSvg();
+    // Auto-start Pre-Bar Note Drill once Verovio is ready on a fresh phrase!
+    if (saved.practiceMode === 'plan') {
+      const { ch, step, idx } = getV2ActiveStep();
+      const [, , pKey] = getPhraseRangeForStep(ch, idx);
+      const hands = getStepHands(step);
+      if (step.kind === 'bar' && hands.includes('treble') && !allSaved.v2.drillDone[`${pKey}_treble`]) {
+        startNoteDrill('treble');
+      }
+    }
   }
   if (typeof verovio !== 'undefined') {
     syncConcertRefUi();
