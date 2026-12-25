@@ -828,6 +828,38 @@
     border: 1px solid #CBD5E1; background: #F8FAFC; color: #1E40AF; cursor: pointer;
   }
   .v2-comp-link:hover { background: #DBEAFE; border-color: #60A5FA; }
+
+  /* Concert Reference Audio Popover */
+  .ref-wrap { position: relative; }
+  .ref-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 0 11px; height: 34px; border-radius: 10px;
+    border: 1px solid #CBD5E1; background: #FFFFFF; color: #0F172A;
+    font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .ref-btn:hover { background: #F8FAFC; border-color: #94A3B8; }
+  .ref-btn.playing { background: #EEF2FF; border-color: #6366F1; color: #4338CA; }
+  #ref-pop {
+    display: none; position: absolute; top: calc(100% + 8px); right: 0; width: 320px; max-width: 90vw;
+    background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 13px 14px;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.16); z-index: 90;
+    flex-direction: column; gap: 10px;
+  }
+  #ref-pop.open { display: flex; }
+  .ref-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .ref-title { font-size: 13.5px; font-weight: 800; color: #0F172A; }
+  .ref-artist { font-size: 12px; color: #64748B; font-weight: 600; margin-top: 2px; }
+  #ref-audio { width: 100%; height: 36px; border-radius: 8px; }
+  .ref-actions { display: flex; flex-direction: column; gap: 6px; }
+  .ref-act-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 10px; border-radius: 10px; border: 1px solid #CBD5E1;
+    background: #F8FAFC; color: #0F172A; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; text-decoration: none;
+  }
+  .ref-act-btn:hover { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }
+  .ref-act-btn.pri { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+  .ref-act-btn.pri:hover { background: #1D4ED8; color: #FFFFFF; }
 </style>
 </head>
 <body class="mode-notes practice-plan">
@@ -874,6 +906,23 @@
               <div class="sp-presets">
                 <button data-sp="20">20%</button><button data-sp="40">40%</button><button data-sp="60">60%</button><button data-sp="100">100%</button>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-wrap">
+          <button class="ref-btn" id="ref-btn" title="Послушать живое концертное звучание (без VPN)">🎧 Эталон</button>
+          <div id="ref-pop">
+            <div class="ref-head">
+              <div>
+                <div class="ref-title" id="ref-title">Эталонное звучание</div>
+                <div class="ref-artist" id="ref-artist">—</div>
+              </div>
+            </div>
+            <audio id="ref-audio" controls preload="none"></audio>
+            <div class="ref-actions">
+              <button class="ref-act-btn pri" id="ref-full-piano-btn">🎹 Вся пьеса целиком (живой рояль)</button>
+              <a class="ref-act-btn" id="ref-yandex-link" href="https://music.yandex.ru/" target="_blank" rel="noopener">🎵 Открыть полностью в Яндекс Музыке ↗</a>
             </div>
           </div>
         </div>
@@ -1705,14 +1754,64 @@
     });
   }
 
-  // Audio
+  // Audio — Real Yamaha C5 Salamander Grand Piano Sampler (hosted locally in piano/*.mp3, zero VPN!)
+  const PIANO_SAMPLES = [
+    [24,'C1'],[27,'Ds1'],[30,'Fs1'],[33,'A1'],
+    [36,'C2'],[39,'Ds2'],[42,'Fs2'],[45,'A2'],
+    [48,'C3'],[51,'Ds3'],[54,'Fs3'],[57,'A3'],
+    [60,'C4'],[63,'Ds4'],[66,'Fs4'],[69,'A4'],
+    [72,'C5'],[75,'Ds5'],[78,'Fs5'],[81,'A5'],
+    [84,'C6'],[87,'Ds6'],[90,'Fs6'],[93,'A6'],[96,'C7'],
+  ];
+  const pianoBuffers = new Map();
+  let pianoLoadStarted = false;
+
+  function loadPianoSamples() {
+    if (pianoLoadStarted || !audioCtx) return;
+    pianoLoadStarted = true;
+    PIANO_SAMPLES.forEach(([m, name]) => {
+      fetch(`piano/${name}.mp3`)
+        .then(r => r.ok ? r.arrayBuffer() : null)
+        .then(buf => buf ? audioCtx.decodeAudioData(buf) : null)
+        .then(decoded => { if (decoded) pianoBuffers.set(m, decoded); })
+        .catch(() => {});
+    });
+  }
+
   function ensureAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
+    loadPianoSamples();
   }
+
   function scheduleTone(midi, startAt, durSec, vol = 0.14) {
     if (!soundEnabled) return;
     ensureAudio();
+    // Pick nearest loaded Salamander Grand Piano sample
+    let bestM = null, bestDist = 999;
+    pianoBuffers.forEach((_, sm) => {
+      const d = Math.abs(midi - sm);
+      if (d < bestDist) { bestDist = d; bestM = sm; }
+    });
+    if (bestM !== null && bestDist <= 12) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = pianoBuffers.get(bestM);
+      src.playbackRate.setValueAtTime(Math.pow(2, (midi - bestM) / 12), startAt);
+      const gain = audioCtx.createGain();
+      const amp = Math.min(0.92, vol * 4.4);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(amp, startAt + 0.008);
+      const holdEnd = startAt + Math.max(0.18, Math.min(durSec * 1.15, 4.5));
+      gain.gain.setValueAtTime(amp * 0.85, holdEnd);
+      gain.gain.exponentialRampToValueAtTime(0.0008, holdEnd + 0.55);
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(startAt);
+      src.stop(holdEnd + 0.6);
+      activeOscs.push(src);
+      return;
+    }
+    // Instant warm synth fallback only while samples finish decoding on first tap
     const freq = 440 * Math.pow(2, (midi - 69) / 12);
     const osc = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
@@ -1731,6 +1830,137 @@
     osc.start(startAt); osc2.start(startAt);
     osc.stop(startAt + rel + 0.05); osc2.stop(startAt + rel + 0.05);
     activeOscs.push(osc, osc2);
+  }
+
+  // Concert Reference Audio Recordings (Zero VPN: Apple iTunes studio previews + Yandex Music full track links)
+  const CONCERT_REFS = {
+    'tchaikovsky-sick-doll': {
+      artist: 'Даниил Трифонов (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/c5/a5/70c5a5b1-f1cc-00a8-176f-e3c4ed778ad1/mzaf_2878248580636003094.plus.aac.p.m4a',
+      yq: 'Чайковский Болезнь куклы фортепиано',
+    },
+    'bach-anh115': {
+      artist: 'Фортепиано (Менуэт BWV Anh. 115)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d6/a8/bb/d6a8bb29-47ae-58a4-1ee6-172afd9c32e0/mzaf_261584308528789629.plus.aac.p.m4a',
+      yq: 'Бах Менуэт соль минор BWV Anh 115 фортепиано',
+    },
+    'schnittke-minuet': {
+      artist: 'Дэниел Хоуп и Алексей Ботвинов',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/cd/aa/f1/cdaaf19b-97bf-7c0a-6227-57ecbb1eb79d/mzaf_1333568281228823597.plus.aac.p.m4a',
+      yq: 'Шнитке Сюита в старинном стиле Менуэт',
+    },
+    'chopin-op28-20': {
+      artist: 'Евгений Кисин (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/23/97/c9/2397c9c5-9468-c374-4ea6-590978ff900d/mzaf_10374908496160020119.plus.aac.p.m4a',
+      yq: 'Шопен Прелюдия до минор Op 28 No 20',
+    },
+    'schnittke-flight': {
+      artist: 'Сказка странствий — тема Полёта',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/48/bd/cd/48bdcd16-417f-47bd-dc93-4270da07499f/mzaf_11536484421906317287.plus.aac.p.m4a',
+      yq: 'Альфред Шнитке Сказка странствий Полёт фортепиано',
+    },
+    'chopin-op28-04': {
+      artist: 'Эрик Лу (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/43/18/07/431807a7-63fc-4120-5b9c-0f7a25a31d73/mzaf_16396718988508474023.plus.aac.p.m4a',
+      yq: 'Шопен Прелюдия ми минор Op 28 No 4',
+    },
+    'glinka-razluka': {
+      artist: 'Александр Малофеев (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/45/29/b0/4529b09a-24d0-c85c-554a-7246eab57f9c/mzaf_6445291049203685197.plus.aac.p.m4a',
+      yq: 'Глинка Ноктюрн Разлука фортепиано',
+    },
+    'bach-siloti-bwv855a': {
+      artist: 'Хатия Буниатишвили (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cc/03/68/cc0368fe-d9eb-d105-6b43-d1d579a1ccc6/mzaf_1182923669540322290.plus.aac.p.m4a',
+      yq: 'Бах Зилоти Прелюдия си минор BWV 855a',
+    },
+    'bach-busoni-bwv639': {
+      artist: 'Викингур Олафссон (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/aa/bf/d0/aabfd065-fbaa-7601-6a2d-84c7951c19b4/mzaf_4855808788497633590.plus.aac.p.m4a',
+      yq: 'Бах Бузони Ich ruf zu dir BWV 639 фортепиано',
+    },
+    'bach-marcello-bwv974': {
+      artist: 'Викингур Олафссон (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7e/85/ab/7e85ab6e-a233-d3be-8b5c-04f09b66135c/mzaf_13829034747920011391.plus.aac.p.m4a',
+      yq: 'Бах Марчелло Адажио BWV 974 фортепиано',
+    },
+    'bach-bwv851': {
+      artist: 'Святослав Рихтер (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2c/d7/ac/2cd7acd9-467f-49b0-5e2a-aca024f9b84e/mzaf_17250318917554509562.plus.aac.p.m4a',
+      yq: 'Бах Прелюдия ре минор BWV 851',
+    },
+    'chopin-op55-01': {
+      artist: 'Артур Рубинштейн (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bd/91/2f/bd912fba-957c-2960-e43b-0d5d0e0f66eb/mzaf_14376724704906419848.plus.aac.p.m4a',
+      yq: 'Шопен Ноктюрн фа минор Op 55 No 1',
+    },
+    'bach-bwv853-prelude': {
+      artist: 'Святослав Рихтер (рояль)',
+      url: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/15/fe/b2/15feb296-fb76-c229-5212-70c9bb2b66b5/mzaf_218512252762516500.plus.aac.p.m4a',
+      yq: 'Бах Прелюдия ми бемоль минор BWV 853',
+    },
+    'tariverdiev-boys-and-the-sea': {
+      artist: 'М. Таривердиев — «Мальчик у моря»',
+      url: '',
+      yq: 'Таривердиев Мальчик у моря фортепиано',
+    },
+  };
+
+  const refBtnEl = document.getElementById('ref-btn');
+  const refPopEl = document.getElementById('ref-pop');
+  const refAudioEl = document.getElementById('ref-audio');
+  const refTitleEl = document.getElementById('ref-title');
+  const refArtistEl = document.getElementById('ref-artist');
+  const refYandexEl = document.getElementById('ref-yandex-link');
+  const refFullPianoBtn = document.getElementById('ref-full-piano-btn');
+
+  function syncConcertRefUi() {
+    const info = CONCERT_REFS[currentPiece.id] || { artist: currentPiece.composer, url: '', yq: currentPiece.title };
+    if (refTitleEl) refTitleEl.textContent = currentPiece.title;
+    if (refArtistEl) refArtistEl.textContent = info.url ? `🎙 ${info.artist} · живой фрагмент (без VPN)` : `🎹 Встроенный концертный рояль Yamaha C5`;
+    if (refAudioEl) {
+      if (refAudioEl.src !== (info.url || '')) {
+        refAudioEl.pause();
+        refAudioEl.src = info.url || '';
+      }
+      refAudioEl.style.display = info.url ? 'block' : 'none';
+    }
+    if (refYandexEl) refYandexEl.href = 'https://music.yandex.ru/search?text=' + encodeURIComponent(info.yq);
+    if (refBtnEl) refBtnEl.classList.remove('playing');
+  }
+
+  if (refBtnEl && refPopEl) {
+    refBtnEl.addEventListener('click', e => {
+      e.stopPropagation();
+      syncConcertRefUi();
+      refPopEl.classList.toggle('open');
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#ref-pop') && !e.target.closest('#ref-btn')) refPopEl.classList.remove('open');
+    });
+  }
+  if (refAudioEl) {
+    refAudioEl.addEventListener('play', () => { stopPlayback(); refBtnEl?.classList.add('playing'); });
+    refAudioEl.addEventListener('pause', () => refBtnEl?.classList.remove('playing'));
+    refAudioEl.addEventListener('ended', () => refBtnEl?.classList.remove('playing'));
+  }
+  if (refFullPianoBtn) {
+    refFullPianoBtn.addEventListener('click', () => {
+      if (refAudioEl) refAudioEl.pause();
+      if (refPopEl) refPopEl.classList.remove('open');
+      ensureAudio();
+      // Play the ENTIRE current piece (both hands, 100% full length) on real Yamaha C5 Grand Piano!
+      stopPlayback();
+      const maxB = currentPiece.barsCount || 40;
+      const oldFrom = rangeFromEl.value, oldTo = rangeToEl.value, oldStf = staffFilter;
+      staffFilter = 'both';
+      rangeFromEl.value = '1'; rangeToEl.value = String(maxB);
+      playNotesRangeLoop();
+      // Restore lesson range UI cleanly after scheduling
+      rangeFromEl.value = oldFrom; rangeToEl.value = oldTo;
+      staffFilter = oldStf;
+      showMidiToast(`🎹 Звучит вся пьеса «${currentPiece.title}» на рояле Yamaha C5`, 3200);
+    });
   }
 
   function setPlayBtnState(playing) {
@@ -2328,6 +2558,7 @@
         populateRangeSelects();
         updateKeyboardAccidentals();
         renderLibraryList();
+    syncConcertRefUi();
       }
     }
     saved.practiceMode = 'plan';
@@ -4320,6 +4551,7 @@
     populateRangeSelects();
     updateKeyboardAccidentals();
     renderLibraryList();
+    syncConcertRefUi();
     applyPracticeMode(saved.practiceMode || 'plan', true);
     persist(true);
     if (verovioTk) renderRibbonSvg();
@@ -4338,10 +4570,12 @@
 
   // Controls
   mainPlayBtn.addEventListener('click', () => {
+    if (refAudioEl && !refAudioEl.paused) refAudioEl.pause();
     if (isPlaying) { stopPlayback(); return; }
     if (document.body.classList.contains('mode-pedal')) playPedalRangeLoop();
     else playNotesRangeLoop();
   });
+  window.addEventListener('pointerdown', ensureAudio, { once: true });
   const speedPop = document.getElementById('speed-pop');
   speedBtn.addEventListener('click', e => { e.stopPropagation(); speedPop.classList.toggle('open'); });
   function setSpeed(pct, restart = true) {
@@ -4730,6 +4964,7 @@
     renderRibbonSvg();
   }
   if (typeof verovio !== 'undefined') {
+    syncConcertRefUi();
     const vm = verovio.module;
     if (vm && (vm.calledRun || vm.runtimeInitialized)) initVerovio();
     else vm.onRuntimeInitialized = initVerovio;
