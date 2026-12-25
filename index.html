@@ -3297,17 +3297,33 @@
     const ym = (linePaths[4].getAttribute('d') || '').match(/M[\d.-]+\s+([\d.-]+)/);
     if (!ym) return;
     const yBot = parseFloat(ym[1]);
-    const pedY = yBot + 520;
-    const peakY = pedY - 210;
+    let maxBassY = yBot;
+    box.querySelectorAll('g.staff.staff-is-bass').forEach(stf => {
+      try {
+        const sb = stf.getBBox();
+        if (sb && sb.height > 0) maxBassY = Math.max(maxBassY, sb.y + sb.height);
+      } catch (_) {}
+    });
+    const peakY = Math.max(yBot + 310, Math.round(maxBassY + 190));
+    const pedY = peakY + 210;
 
-    // Expand SVG viewBox height slightly if needed so the pedal line is never clipped
+    // Expand SVG viewBox & outer height proportionally so pedal line NEVER overlaps notes or gets clipped
     const outerSvg = box.querySelector('svg');
     const defSvg = box.querySelector('svg.definition-scale') || outerSvg;
     if (defSvg && defSvg.getAttribute('viewBox')) {
       const vb = defSvg.getAttribute('viewBox').split(/\s+/).map(Number);
-      if (vb.length === 4 && vb[3] < pedY + 260) {
-        const newH = Math.ceil(pedY + 260);
+      if (vb.length === 4 && vb[3] < pedY + 240) {
+        const oldH = vb[3];
+        const newH = Math.ceil(pedY + 240);
         defSvg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${newH}`);
+        if (outerSvg && outerSvg !== defSvg) {
+          const ovb = (outerSvg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+          if (ovb.length === 4 && oldH > 0) {
+            const oNewH = Math.ceil(ovb[3] * (newH / oldH));
+            outerSvg.setAttribute('viewBox', `${ovb[0]} ${ovb[1]} ${ovb[2]} ${oNewH}`);
+            if (outerSvg.getAttribute('height')) outerSvg.setAttribute('height', `${oNewH}px`);
+          }
+        }
       }
     }
 
