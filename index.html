@@ -3739,41 +3739,37 @@
       if (actBtn) actBtn.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     }
 
-    // Streamlined Flow Pills: [Правая › Левая › Обе] (+ [🦶 С педалью] ONLY on chapter finale!)
-    // Optional helper chips ([🎯 Ноты], [⚡ Приём]) sit gently on the side instead of blocking play.
+    // Flow Pills: [Ноты 𝄞 › Правая › Ноты 𝄢 › Левая › Обе] (+ [🦶 С педалью] ONLY on chapter finale!)
     const stepsEl = document.getElementById('ls-steps');
     if (stepsEl) {
       const hands = getStepHands(step);
       const hProg = (allSaved.v2.handDone && allSaved.v2.handDone[step.id]) || {};
+      const [, , pKey] = getPhraseRangeForStep(ch, idx);
       const inDrill = document.body.classList.contains('in-note-drill');
-      const flowItems = [];
+      const items = [];
       if (step.kind === 'bar') {
         if (hands.includes('treble')) {
-          flowItems.push(`<button class="ls-step${hProg.treble ? ' done' : ''}${!inDrill && staffFilter === 'treble' ? ' active' : ''}" data-ls-step="treble">${hProg.treble ? '✓ ' : ''}Правая</button>`);
+          const dDone = !!allSaved.v2.drillDone[`${pKey}_treble`];
+          const dAct = inDrill && drillState && drillState.hand === 'treble';
+          items.push(`<button class="ls-step${dDone ? ' done' : ''}${dAct ? ' active' : ''}" data-ls-drill="treble">${dDone ? '✓ ' : ''}Ноты 𝄞</button>`);
+          items.push(`<button class="ls-step${hProg.treble ? ' done' : ''}${!inDrill && staffFilter === 'treble' ? ' active' : ''}" data-ls-step="treble">${hProg.treble ? '✓ ' : ''}Правая</button>`);
         }
         if (hands.includes('bass')) {
-          flowItems.push(`<button class="ls-step${hProg.bass ? ' done' : ''}${!inDrill && staffFilter === 'bass' ? ' active' : ''}" data-ls-step="bass">${hProg.bass ? '✓ ' : ''}Левая</button>`);
+          const dDone = !!allSaved.v2.drillDone[`${pKey}_bass`];
+          const dAct = inDrill && drillState && drillState.hand === 'bass';
+          items.push(`<button class="ls-step${dDone ? ' done' : ''}${dAct ? ' active' : ''}" data-ls-drill="bass">${dDone ? '✓ ' : ''}Ноты 𝄢</button>`);
+          items.push(`<button class="ls-step${hProg.bass ? ' done' : ''}${!inDrill && staffFilter === 'bass' ? ' active' : ''}" data-ls-step="bass">${hProg.bass ? '✓ ' : ''}Левая</button>`);
         }
         if (hands.includes('both')) {
-          flowItems.push(`<button class="ls-step${hProg.both ? ' done' : ''}${!inDrill && !inlinePedalMode && staffFilter === 'both' ? ' active' : ''}" data-ls-step="both">${hProg.both ? '✓ ' : ''}Обе</button>`);
+          items.push(`<button class="ls-step${hProg.both ? ' done' : ''}${!inDrill && !inlinePedalMode && staffFilter === 'both' ? ' active' : ''}" data-ls-step="both">${hProg.both ? '✓ ' : ''}Обе</button>`);
         }
       } else {
-        flowItems.push(`<button class="ls-step${hProg.both ? ' done' : ''}${!inDrill && !inlinePedalMode ? ' active' : ''}" data-ls-step="both">${hProg.both ? '✓ ' : ''}Обе руки</button>`);
+        items.push(`<button class="ls-step${hProg.both ? ' done' : ''}${!inDrill && !inlinePedalMode ? ' active' : ''}" data-ls-step="both">${hProg.both ? '✓ ' : ''}Обе руки</button>`);
         if (step.kind === 'finale' && hasPedalInRange(step.from, step.to)) {
-          flowItems.push(`<button class="ls-step${hProg.pedal ? ' done' : ''}${!inDrill && inlinePedalMode ? ' active' : ''}" data-ls-pedal="1">${hProg.pedal ? '✓ ' : ''}🦶 С педалью</button>`);
+          items.push(`<button class="ls-step${hProg.pedal ? ' done' : ''}${!inDrill && inlinePedalMode ? ' active' : ''}" data-ls-pedal="1">${hProg.pedal ? '✓ ' : ''}🦶 С педалью</button>`);
         }
       }
-      const optItems = [];
-      if (step.kind === 'bar') {
-        const curH = (staffFilter === 'bass' && hands.includes('bass')) ? 'bass' : (hands.includes('treble') ? 'treble' : 'bass');
-        const dAct = inDrill && drillState && !drillState.techOnly;
-        optItems.push(`<button class="ls-step is-opt${dAct ? ' active' : ''}" data-ls-drill="${curH}" title="Необязательно: быстро размять ноты этой фразы">🎯 Размять ноты</button>`);
-        if (detectSpecialMoments(step.from, step.to, curH).length > 0) {
-          const tAct = inDrill && drillState && !!drillState.techOnly;
-          optItems.push(`<button class="ls-step is-opt${tAct ? ' active' : ''}" data-ls-tech="${curH}" title="Разобрать перекат, украшение или переход в этом такте">⚡ Приём</button>`);
-        }
-      }
-      stepsEl.innerHTML = flowItems.join('<span class="v2-flow-sep">›</span>') + optItems.join('');
+      stepsEl.innerHTML = items.join('<span class="v2-flow-sep">›</span>');
     }
   }
 
@@ -3823,8 +3819,18 @@
     if (needSwitch && verovioTk) renderRibbonSvg();
     else { applyRangeFrame(); paintMastery(); jumpToBarSilent(step.from); }
 
-    // Jump straight into live playing (no forced pre-bar drill walls; optional 🎯 Размять ноты & auto-help are always one click/3.5s away!)
-    renderV2Stage();
+    // Auto-start Pre-Bar Blind Note Drill (or Special-Moment Tech Drill if phrase notes already drilled!)
+    const [, , pKey] = getPhraseRangeForStep(ch, idx);
+    const hasTrTech = detectSpecialMoments(step.from, step.to, 'treble').length > 0 && !allSaved.v2.drillDone[`${step.id}_tech_treble`];
+    if (step.kind === 'bar' && !preferredHand && hands.includes('treble') && !allSaved.v2.drillDone[`${pKey}_treble`]) {
+      if (verovioTk) startNoteDrill('treble');
+      else { renderV2Stage(); }
+    } else if (step.kind === 'bar' && !preferredHand && hands.includes('treble') && hasTrTech) {
+      if (verovioTk) startNoteDrill('treble', true);
+      else { renderV2Stage(); }
+    } else {
+      renderV2Stage();
+    }
     if (!silent) showMidiToast(`🎵 ${ch.title} · ${step.label}`, 2200);
   }
 
@@ -3877,9 +3883,20 @@
     allSaved.v2.handDone[step.id][curHand] = true;
     allSaved.stats.xp = (allSaved.stats.xp || 0) + 20;
 
-    // Effortless live flow: Правая -> Левая -> Обе -> Следующий такт! (Педаль — только в финале всей части!)
+    // Smooth hands-free flow: Ноты 𝄞 -> Правая -> Ноты 𝄢 -> Левая -> Обе -> Следующий такт! (Педаль — только в финале всей части!)
+    const [, , pKey] = getPhraseRangeForStep(ch, idx);
     if (step.kind === 'bar' && curHand === 'treble' && hands.includes('bass') && !allSaved.v2.handDone[step.id].bass) {
       persist();
+      if (!allSaved.v2.drillDone[`${pKey}_bass`]) {
+        startNoteDrill('bass');
+        showMidiToast('✓ Правая готова! Сначала освоим ноты левой', 2400);
+        return;
+      }
+      if (detectSpecialMoments(step.from, step.to, 'bass').length > 0 && !allSaved.v2.drillDone[`${step.id}_tech_bass`]) {
+        startNoteDrill('bass', true);
+        showMidiToast('✓ Правая готова! Разберём приём в левой', 2400);
+        return;
+      }
       setStaffFilter('bass', true);
       jumpToBarSilent(step.from);
       renderV2Stage();
