@@ -1047,6 +1047,38 @@
     background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; white-space: nowrap;
   }
   .nd-phase-pill.test { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+  .nd-phase-pill.tech { background: #F3E8FF; color: #6B21A8; border-color: #D8B4FE; }
+  .nd-tech-desc {
+    display: none; width: 100%; font-size: 13px; font-weight: 700; color: #581C87;
+    background: #FAF5FF; border: 1px solid #E9D5FF; border-radius: 10px;
+    padding: 8px 12px; line-height: 1.4;
+  }
+  .nd-tech-desc.show { display: block; }
+
+  /* Inline Hands-Free MIDI Pedal Coach Bar (appears directly below score on 🦶 Педаль stage!) */
+  #inline-pedal-coach {
+    display: none; flex-direction: column; align-items: center; gap: 8px;
+    padding: 12px 20px 14px; border-top: 1px solid #FDE68A; background: #FFFBEB;
+    border-radius: 0 0 18px 18px;
+  }
+  #inline-pedal-coach.show { display: flex; }
+  #inline-pedal-coach.err { background: #FEF2F2; border-top-color: #FCA5A5; }
+  #inline-pedal-coach.ok { background: #F0FDF4; border-top-color: #86EFAC; }
+  .ipc-row {
+    width: 100%; max-width: 820px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .ipc-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ipc-foot {
+    font-size: 12px; font-weight: 900; padding: 4px 10px; border-radius: 999px;
+    background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; white-space: nowrap;
+  }
+  .ipc-foot.down { background: #DCFCE7; color: #166534; border-color: #4ADE80; }
+  .ipc-foot.up { background: #FEF3C7; color: #92400E; border-color: #FBBF24; }
+  .ipc-action { font-size: 14px; font-weight: 900; color: #0F172A; }
+  .ipc-rule { font-size: 12px; font-weight: 600; color: #78350F; }
+  #inline-pedal-coach.err .ipc-action { color: #B91C1C; }
+  #inline-pedal-coach.ok .ipc-action { color: #15803D; }
   .nd-bar-wrap { flex: 1; height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
   .nd-bar-fill { height: 100%; width: 0%; background: #22C55E; border-radius: 999px; transition: width .22s ease; }
   .nd-skip {
@@ -1271,6 +1303,7 @@
             <button class="nd-skip" id="nd-skip-btn">Пропустить →</button>
           </div>
           <div class="nd-stage">
+            <div class="nd-tech-desc" id="nd-tech-desc"></div>
             <div class="nd-svg-box" id="nd-svg-box"></div>
             <div class="nd-info">
               <div class="nd-info-left">
@@ -1287,6 +1320,16 @@
         <div id="ribbon-scroller">
           <div class="score-box" id="ribbon-box">
             <div class="score-loading">Загрузка нотной ленты…</div>
+          </div>
+        </div>
+        <!-- INLINE HANDS-FREE MIDI PEDAL COACH (AUTO-ACTIVATES AFTER BOTH HANDS ON PHRASES!) -->
+        <div id="inline-pedal-coach">
+          <div class="ipc-row">
+            <div class="ipc-left">
+              <span class="ipc-foot" id="ipc-foot">🦶 Педаль MIDI: ожидание</span>
+              <span class="ipc-action" id="ipc-action">1. Нажми аккорд руками — и сразу опусти ногу ⬇</span>
+            </div>
+            <span class="ipc-rule" id="ipc-rule">Золотое правило: руки жмут новый аккорд → через миг нога кивает ⬆⬇ (без дырки и без грязи)</span>
           </div>
         </div>
         <!-- AUTOMATIC ADAPTIVE HELP (ONLY FADES IN ON MISS OR >3.5s HESITATION!) -->
@@ -2781,6 +2824,258 @@
     return arr;
   }
 
+  // ==================== SPECIAL-MOMENT MINI-DRILLS (TRILLS, GRACES, ROLLS, HAND SHIFTS) ====================
+  function detectSpecialMoments(fromBar, toBar, hand) {
+    const found = [];
+    const seenKeys = new Set();
+    const mkNote = (midi, sp, clef, f) => ({ midi, sp: sp || null, staff: hand, clef: clef || hand, f: f || null });
+
+    // Gather chronologically ordered slices for this hand
+    const handSlices = [];
+    for (let b = fromBar; b <= toBar; b++) {
+      const byOff = new Map();
+      (DATA.timeline[String(b)] || []).filter(e => e.staff === hand).forEach(e => {
+        const k = Math.round(e.off * 48);
+        if (!byOff.has(k)) byOff.set(k, []);
+        byOff.get(k).push(e);
+      });
+      [...byOff.keys()].sort((a, b2) => a - b2).forEach(k => {
+        const evs = byOff.get(k).sort((a, b2) => a.midi - b2.midi);
+        handSlices.push({ bar: b, evs });
+      });
+    }
+
+    // Priority 1: Ornaments (trills, turns, mordents)
+    handSlices.forEach(({ evs }) => {
+      evs.forEach(ev => {
+        if (ev.orn && ev.ornMidi) {
+          const dk = `orn_${ev.orn}_${ev.midi}`;
+          if (seenKeys.has(dk)) return;
+          seenKeys.add(dk);
+          const fMain = ev.f || 3;
+          const fUp = Math.min(5, fMain + 1);
+          const fDn = Math.max(1, fMain - 1);
+          let notes, title, desc;
+          if (ev.orn === 'tr') {
+            notes = [mkNote(ev.ornMidi, null, ev.clef, fUp), mkNote(ev.midi, ev.sp, ev.clef, fMain), mkNote(ev.ornMidi, null, ev.clef, fUp), mkNote(ev.midi, ev.sp, ev.clef, fMain)];
+            title = 'Трель (tr)';
+            desc = 'Быстрое лёгкое перебирание двух соседних клавиш — кисть мягкая, пальцы работают близко к клавишам.';
+          } else if (ev.orn === 'turn' && ev.ornLowMidi) {
+            notes = [mkNote(ev.ornMidi, null, ev.clef, fUp), mkNote(ev.midi, ev.sp, ev.clef, fMain), mkNote(ev.ornLowMidi, null, ev.clef, fDn), mkNote(ev.midi, ev.sp, ev.clef, fMain)];
+            title = 'Опевание (группетто)';
+            desc = 'Плавный завиток вокруг главной ноты: шаг вверх → центр → шаг вниз → обратно в центр.';
+          } else {
+            notes = [mkNote(ev.midi, ev.sp, ev.clef, fMain), mkNote(ev.ornMidi, null, ev.clef, fUp), mkNote(ev.midi, ev.sp, ev.clef, fMain)];
+            title = 'Мордент (быстрый укол)';
+            desc = 'Короткое касание соседней клавиши и мгновенный возврат обратно — как лёгкий укол.';
+          }
+          found.push({ kind: 'orn', title, desc, notes });
+        }
+      });
+    });
+
+    // Priority 2: Grace notes (форшлаги)
+    handSlices.forEach(({ evs }) => {
+      evs.forEach(ev => {
+        if (ev.ornGraces && ev.ornGraces.length) {
+          const dk = `gr_${ev.ornGraces[0]}_${ev.midi}`;
+          if (seenKeys.has(dk)) return;
+          seenKeys.add(dk);
+          const fMain = ev.f || 3;
+          const notes = ev.ornGraces.map((gm, gi) => mkNote(gm, null, ev.clef, Math.max(1, Math.min(5, gm > ev.midi ? fMain + 1 : fMain - 1))))
+            .concat([mkNote(ev.midi, ev.sp, ev.clef, fMain)]);
+          found.push({
+            kind: 'grace', title: 'Форшлаг (маленькая нотка)',
+            desc: 'Маленькая нотка перед основной — коснись её невесомо и сразу соскользни в главную ноту.',
+            notes,
+          });
+        }
+      });
+    });
+
+    // Priority 3: Arpeggio rolls (волнистая линия)
+    handSlices.forEach(({ evs }) => {
+      if (evs.length >= 2 && evs.some(e => e.arp)) {
+        const dk = `arp_${evs.map(e => e.midi).join('_')}`;
+        if (seenKeys.has(dk)) return;
+        seenKeys.add(dk);
+        const notes = evs.map(e => mkNote(e.midi, e.sp, e.clef, e.f));
+        const fSeq = notes.map(n => n.f).filter(Boolean).join(' → ');
+        found.push({
+          kind: 'arp', title: 'Перекат аккорда (волнистая линия)',
+          desc: `Нажимай клавиши не разом, а мягкой волной снизу вверх${fSeq ? ' (пальцы ' + fSeq + ')' : ''}.`,
+          notes,
+        });
+      }
+    });
+
+    // Priority 4: Thumb-under / Finger-over shift OR Big Leap (>= 7 semitones)
+    for (let i = 1; i < handSlices.length && found.length < 2; i++) {
+      const prevEvs = handSlices[i - 1].evs;
+      const curEvs = handSlices[i].evs;
+      if (prevEvs.length !== 1 || curEvs.length !== 1) continue;
+      const p = prevEvs[0], c = curEvs[0];
+      const next = (i + 1 < handSlices.length && handSlices[i + 1].evs.length === 1) ? handSlices[i + 1].evs[0] : null;
+      const isThumbCross = c.fKey && p.f && c.f && ((p.f >= 3 && c.f === 1) || (p.f === 1 && c.f >= 3));
+      const isBigLeap = Math.abs(c.midi - p.midi) >= 7;
+      if (isThumbCross || isBigLeap) {
+        const dk = `shift_${p.midi}_${c.midi}`;
+        if (seenKeys.has(dk)) continue;
+        seenKeys.add(dk);
+        const notes = [mkNote(p.midi, p.sp, p.clef, p.f), mkNote(c.midi, c.sp, c.clef, c.f)];
+        if (next) notes.push(mkNote(next.midi, next.sp, next.clef, next.f));
+        const fSeq = notes.map(n => n.f).filter(Boolean).join(' → ');
+        found.push({
+          kind: 'shift',
+          title: isThumbCross ? 'Подкладывание пальца' : 'Широкий переход руки',
+          desc: isThumbCross
+            ? `Плавный перенос руки без остановки (пальцы ${fSeq}): подложи 1-й палец заранее, чтобы легко достать следующие ноты.`
+            : `Широкий скачок (пальцы ${fSeq}): сначала найди глазами целевую ноту, затем спокойно перенеси всю ладонь.`,
+          notes,
+        });
+      }
+    }
+    return found.slice(0, 2);
+  }
+
+  // ==================== INLINE HANDS-FREE MIDI PEDAL COACH ====================
+  let inlinePedalMode = false;
+  let inlinePedalState = 'idle'; // 'idle' | 'need_first_down' | 'need_nod_up' | 'need_nod_down'
+  let inlinePedalHadFirstDown = false;
+  let inlinePedalRollbackKey = null;
+
+  function hasPedalInRange(fromBar, toBar) {
+    if (!DATA.pedalMap) return false;
+    for (let b = fromBar; b <= toBar; b++) {
+      const arr = DATA.pedalMap[String(b)];
+      if (Array.isArray(arr) && arr.some(v => v === 'change' || v === 'hold')) return true;
+    }
+    return false;
+  }
+
+  function getPedalActionAt(bar, offVal) {
+    const arr = DATA.pedalMap && DATA.pedalMap[String(bar)];
+    if (!Array.isArray(arr) || !arr.length) return 'off';
+    const beatQ = currentPiece.beatQuarters || 1;
+    const bi = Math.min(arr.length - 1, Math.max(0, Math.floor((offVal + 0.02) / beatQ)));
+    return arr[bi] || 'hold';
+  }
+
+  function isPedalChangeSlice(bar, offVal) {
+    const arr = DATA.pedalMap && DATA.pedalMap[String(bar)];
+    if (!Array.isArray(arr) || !arr.length) return false;
+    const beatQ = currentPiece.beatQuarters || 1;
+    const exactBeat = Math.round(offVal / beatQ);
+    if (Math.abs(offVal - exactBeat * beatQ) > 0.12) return false;
+    return arr[exactBeat] === 'change';
+  }
+
+  function updateInlinePedalUi(msg = null, tone = '') {
+    const wrap = document.getElementById('inline-pedal-coach');
+    if (!wrap) return;
+    wrap.classList.toggle('show', inlinePedalMode && !document.body.classList.contains('in-note-drill'));
+    wrap.classList.remove('err', 'ok');
+    if (tone) wrap.classList.add(tone);
+
+    const footEl = document.getElementById('ipc-foot');
+    if (footEl) {
+      footEl.className = 'ipc-foot' + (midiSustainSeen ? (midiSustainDown ? ' down' : ' up') : '');
+      footEl.textContent = !midiSustainSeen
+        ? '🦶 Педаль MIDI: подключи или ориент. на точки ●▲'
+        : (midiSustainDown ? '🦶 Нога: ВНИЗУ (держит) ⬇' : '🦶 Нога: ВВЕРХУ (отпущена) ⬆');
+    }
+    const actEl = document.getElementById('ipc-action');
+    if (actEl) {
+      if (msg) {
+        actEl.textContent = msg;
+      } else if (lastLitSlice) {
+        const isChg = isPedalChangeSlice(lastLitSlice.bar, lastLitSlice.off);
+        const act = getPedalActionAt(lastLitSlice.bar, lastLitSlice.off);
+        if (act === 'off') actEl.textContent = 'Отпусти педаль ⬆ — играй чисто без педали';
+        else if (!inlinePedalHadFirstDown && isChg) actEl.textContent = '1. Нажми аккорд руками → сразу опусти ногу вниз ⬇';
+        else if (isChg) actEl.textContent = '▲ Смена гармонии: нажми аккорд → и сразу кивок ногой ⬆⬇';
+        else actEl.textContent = 'Держи педаль внизу ⬇ — звук красиво тянется';
+      }
+    }
+  }
+
+  function enterInlinePedalMode() {
+    inlinePedalMode = true;
+    inlinePedalState = 'idle';
+    inlinePedalHadFirstDown = false;
+    inlinePedalRollbackKey = null;
+    scoreHelpTriggeredThisLoop = false;
+    loopHadMistake = false;
+    setStaffFilter('both', true);
+    const { step } = getV2ActiveStep();
+    if (step) { applyRangeFrame(); paintMastery(); jumpToBarSilent(step.from); }
+    renderV2Stage();
+    updateInlinePedalUi();
+  }
+
+  function exitInlinePedalMode() {
+    inlinePedalMode = false;
+    inlinePedalState = 'idle';
+    inlinePedalHadFirstDown = false;
+    inlinePedalRollbackKey = null;
+    updateInlinePedalUi();
+  }
+
+  function rollbackInlinePedal(reason) {
+    loopHadMistake = true;
+    inlinePedalState = 'idle';
+    const rSlices = getRangeSlices();
+    let targetIdx = 0;
+    if (inlinePedalRollbackKey) {
+      const fi = rSlices.findIndex(sl => snapKey(sl.bar, sl.off) === inlinePedalRollbackKey);
+      if (fi >= 0) targetIdx = Math.max(0, fi - 1);
+    }
+    const sl = rSlices[targetIdx];
+    if (sl) {
+      const items = (DATA.timeline[String(sl.bar)] || []).filter(e => Math.abs(e.off - sl.off) < 0.02 && matchesStaff(e.staff));
+      lightSlice(sl.bar, sl.off, [...new Set(items.filter(x => x.staff === 'treble').map(x => x.midi))], [...new Set(items.filter(x => x.staff === 'bass').map(x => x.midi))], [], false, false);
+    }
+    updateInlinePedalUi(reason, 'err');
+  }
+
+  function onInlinePedalCC64(isDown) {
+    if (!inlinePedalMode || document.body.classList.contains('in-note-drill')) return;
+    if (inlinePedalState === 'need_first_down') {
+      if (isDown) {
+        inlinePedalHadFirstDown = true;
+        inlinePedalState = 'idle';
+        updateInlinePedalUi('✓ Отлично! Педаль подхватила аккорд — идём дальше!', 'ok');
+        setTimeout(() => { if (inlinePedalMode) { midiAdvancing = false; advanceMidiSlice(); updateInlinePedalUi(); } }, 180);
+      }
+      return;
+    }
+    if (inlinePedalState === 'need_nod_up') {
+      if (!isDown) {
+        inlinePedalState = 'need_nod_down';
+        updateInlinePedalUi('⬆ Сбросил старый звук — сразу опусти ногу вниз ⬇!', 'ok');
+      }
+      return;
+    }
+    if (inlinePedalState === 'need_nod_down') {
+      if (isDown) {
+        inlinePedalState = 'idle';
+        updateInlinePedalUi('✓ Идеальный запаздывающий кивок (без дырки и без грязи)!', 'ok');
+        setTimeout(() => { if (inlinePedalMode) { midiAdvancing = false; advanceMidiSlice(); updateInlinePedalUi(); } }, 180);
+      }
+      return;
+    }
+    // Early-lift check ("дырка в звуке"): lifted pedal BEFORE pressing next chord while holding harmony!
+    if (inlinePedalState === 'idle' && inlinePedalHadFirstDown && !isDown && lastLitSlice) {
+      const act = getPedalActionAt(lastLitSlice.bar, lastLitSlice.off);
+      if (act === 'change' || act === 'hold') {
+        inlinePedalRollbackKey = snapKey(lastLitSlice.bar, lastLitSlice.off);
+        rollbackInlinePedal('⚠ Рано поднял ногу (дырка в звуке)! Держи педаль до нажатия нового аккорда — давай ещё раз!');
+        return;
+      }
+    }
+    updateInlinePedalUi();
+  }
+
   // Adaptive Score Help (auto-triggers on MIDI miss or >3.5s hesitation; vanishes on right key!)
   let scoreHelpTimer = null;
   let scoreHelpTriggeredThisLoop = false;
@@ -3025,19 +3320,37 @@
     const kbWrap = document.getElementById('nd-kb-wrap');
 
     const handRu = drillState.hand === 'bass' ? 'левой руки (бас)' : 'правой руки';
-    if (pill) {
-      pill.textContent = isLearn
-        ? `1/2 · Разминка ${handRu} (опора + палец)`
-        : `2/2 · Слепой поток ${handRu} (${drillState.doneCnt}/${drillState.totalCnt})`;
-      pill.classList.toggle('test', !isLearn);
+    const isTech = (drillState.phase === 'tech');
+    const techObj = isTech && drillState.techList ? drillState.techList[drillState.techIdx] : null;
+    const descEl = document.getElementById('nd-tech-desc');
+    if (descEl) {
+      if (isTech && techObj) {
+        descEl.textContent = techObj.desc;
+        descEl.classList.add('show');
+      } else {
+        descEl.textContent = '';
+        descEl.classList.remove('show');
+      }
     }
+    if (pill) {
+      if (isTech && techObj) {
+        pill.textContent = `⚡ Приём · ${techObj.title} (круг ${drillState.techRound + 1}/2)`;
+      } else {
+        pill.textContent = isLearn
+          ? `1/2 · Разминка ${handRu} (опора + палец)`
+          : `2/2 · Слепой поток ${handRu} (${drillState.doneCnt}/${drillState.totalCnt})`;
+      }
+      pill.classList.toggle('test', !isLearn && !isTech);
+      pill.classList.toggle('tech', isTech);
+    }
+    const showHintsNow = isLearn || (isTech && drillState.techRound === 0);
     if (nameEl) {
-      nameEl.textContent = isLearn ? plainNoteLabel(item) : 'Играй синюю ноту с листа (подсказка появится сама, если застрянешь)';
-      nameEl.classList.toggle('hidden', !isLearn);
+      nameEl.textContent = showHintsNow ? plainNoteLabel(item) : (isTech ? 'Закрепляем приём уверенно и плавно' : 'Играй синюю ноту с листа (подсказка появится сама, если застрянешь)');
+      nameEl.classList.toggle('hidden', !showHintsNow);
     }
     if (fingEl) {
       fingEl.textContent = item.f ? `🖐 палец ${item.f}` : '';
-      fingEl.classList.toggle('hidden', !isLearn || !item.f);
+      fingEl.classList.toggle('hidden', !(showHintsNow || isTech) || !item.f);
     }
     if (lmEl) {
       lmEl.textContent = lmInfo.chip;
@@ -3048,7 +3361,7 @@
     const pct = drillState.totalCnt ? Math.round((drillState.doneCnt / drillState.totalCnt) * 100) : 0;
     if (fillEl) fillEl.style.width = `${Math.min(100, pct)}%`;
 
-    // Render crisp 6-note horizontal Keybr-style line via Verovio WASM!
+    // Render crisp horizontal Keybr-style line via Verovio WASM!
     if (svgBox && verovioTk) {
       try {
         verovioTk.setOptions({ scale: 46, pageWidth: 1400, pageHeight: 300, adjustPageHeight: true, adjustPageWidth: true, breaks: 'none', footer: 'none', header: 'none', mnumInterval: 0, spacingLinear: 0.42 });
@@ -3059,21 +3372,21 @@
       }
     }
 
-    // Build focused aligned keyboard (auto-hidden hints in Phase 2 until hesitation/miss!)
-    const mids = drillState.uniq.map(u => u.midi);
+    // Build focused aligned keyboard
+    const mids = drillState.line.map(u => u.midi).concat(drillState.uniq.map(u => u.midi));
     const minM = Math.min(...mids), maxM = Math.max(...mids);
-    const fMap = isLearn && item.f ? { [item.midi]: item.f } : null;
+    const fMap = showHintsNow && item.f ? { [item.midi]: item.f } : null;
     if (kbWrap) {
-      kbWrap.innerHTML = buildDrillKeyboardSvg(minM, maxM, isLearn ? item.midi : null, isLearn ? lmInfo.lm.midi : null, isLearn, fMap);
+      kbWrap.innerHTML = buildDrillKeyboardSvg(minM, maxM, showHintsNow ? item.midi : null, isLearn ? lmInfo.lm.midi : null, showHintsNow, fMap);
     }
     drillState.shownAt = performance.now();
-    drillState.revealed = isLearn;
+    drillState.revealed = showHintsNow;
     drillState.locked = false;
 
-    // Adaptive auto-help in Blind Flow (Phase 2): if user pauses > 2.5s, reveal Landmark + Finger automatically!
-    if (!isLearn) {
+    // Adaptive auto-help in Blind Flow / Tech Round 2: if user pauses > 2.5s, reveal Landmark + Finger automatically!
+    if (!showHintsNow) {
       drillHesitationTimer = setTimeout(() => {
-        if (drillState && !drillState.locked && drillState.phase === 'test') {
+        if (drillState && !drillState.locked && !drillState.revealed) {
           revealDrillAdaptiveHelp();
           const fb = document.getElementById('nd-feedback');
           if (fb) { fb.textContent = 'Подсказал опору и палец — нажми и идём дальше'; fb.className = 'nd-feedback warn'; }
@@ -3094,12 +3407,39 @@
     return seq;
   }
 
-  function startNoteDrill(hand) {
+  function startNoteDrill(hand, techOnly = false) {
     stopPlayback();
     hideAdaptiveScoreHelp();
-    const { ch, idx } = getV2ActiveStep();
+    exitInlinePedalMode();
+    const { ch, step, idx } = getV2ActiveStep();
     const [pf, pt, pKey] = getPhraseRangeForStep(ch, idx);
     const uniq = collectUniqueDrillNotes(pf, pt, hand);
+    const techList = detectSpecialMoments(step.from, step.to, hand);
+    const techKey = `${step.id}_tech_${hand}`;
+    const needTech = techList.length > 0 && !allSaved.v2.drillDone[techKey];
+    if (techOnly) {
+      if (!needTech) { closeNoteDrill(hand); return; }
+      drillState = {
+        hand, key: `${pKey}_${hand}`, techKey, uniq: uniq.length ? uniq : techList[0].notes,
+        phase: 'tech',
+        line: [...techList[0].notes],
+        idx: 0,
+        testLine: [],
+        techList,
+        techIdx: 0,
+        techRound: 0,
+        stumbled: [],
+        doneCnt: 0,
+        totalCnt: techList.reduce((acc, t) => acc + t.notes.length * 2, 0),
+        shownAt: performance.now(),
+        revealed: true,
+        locked: false,
+      };
+      document.body.classList.add('in-note-drill');
+      renderV2Stage();
+      renderDrillCard();
+      return;
+    }
     if (!uniq.length) {
       closeNoteDrill(hand);
       return;
@@ -3107,15 +3447,19 @@
     const drillKey = `${pKey}_${hand}`;
     const learnLine = [...uniq];
     const testLine = buildDrillSequence(uniq, 6);
+    const techTotal = needTech ? techList.reduce((acc, t) => acc + t.notes.length * 2, 0) : 0;
     drillState = {
-      hand, key: drillKey, uniq,
+      hand, key: drillKey, techKey, uniq,
       phase: 'learn',
       line: learnLine,
       idx: 0,
       testLine,
+      techList: needTech ? techList : [],
+      techIdx: 0,
+      techRound: 0,
       stumbled: [],
       doneCnt: 0,
-      totalCnt: learnLine.length + testLine.length,
+      totalCnt: learnLine.length + testLine.length + techTotal,
       shownAt: performance.now(),
       revealed: true,
       locked: false,
@@ -3156,21 +3500,56 @@
             renderDrillCard();
             return;
           }
-          // If any note stumbled in blind test, do 1 quick reinforcement mini-line on those notes!
-          if (drillState.stumbled.length) {
-            const extra = buildDrillSequence(drillState.stumbled, Math.max(3, Math.min(4, drillState.stumbled.length + 1)));
-            drillState.stumbled = [];
-            drillState.line = extra;
-            drillState.idx = 0;
-            drillState.totalCnt += extra.length;
-            renderDrillCard();
-            return;
+          if (drillState.phase === 'test') {
+            if (drillState.stumbled.length) {
+              const extra = buildDrillSequence(drillState.stumbled, Math.max(3, Math.min(4, drillState.stumbled.length + 1)));
+              drillState.stumbled = [];
+              drillState.line = extra;
+              drillState.idx = 0;
+              drillState.totalCnt += extra.length;
+              renderDrillCard();
+              return;
+            }
+            allSaved.v2.drillDone[drillState.key] = true;
+            persist();
+            // After Notes Blind Flow -> auto-enter Special-Moment Mini-Drill if this bar has trills/rolls/shifts!
+            if (drillState.techList && drillState.techList.length) {
+              drillState.phase = 'tech';
+              drillState.techIdx = 0;
+              drillState.techRound = 0;
+              drillState.line = [...drillState.techList[0].notes];
+              drillState.idx = 0;
+              showMidiToast('⚡ Ноты освоены! Разберём 1 сложный приём этого такта', 2500);
+              renderDrillCard();
+              return;
+            }
+          }
+          if (drillState.phase === 'tech') {
+            if (drillState.techRound === 0) {
+              drillState.techRound = 1;
+              drillState.line = [...drillState.techList[drillState.techIdx].notes];
+              drillState.idx = 0;
+              renderDrillCard();
+              return;
+            }
+            if (drillState.techIdx + 1 < drillState.techList.length) {
+              drillState.techIdx++;
+              drillState.techRound = 0;
+              drillState.line = [...drillState.techList[drillState.techIdx].notes];
+              drillState.idx = 0;
+              renderDrillCard();
+              return;
+            }
+            if (drillState.techKey) {
+              allSaved.v2.drillDone[drillState.techKey] = true;
+              persist();
+            }
           }
           // Passed cleanly -> auto-glide straight into the real score!
           allSaved.v2.drillDone[drillState.key] = true;
           persist();
           const h = drillState.hand;
-          showMidiToast('✅ Отлично! Пальцы и глаза готовы — играем такт!', 2600);
+          showMidiToast('✅ Отлично! Пальцы и приёмы готовы — играем такт!', 2600);
           closeNoteDrill(h);
           return;
         }
@@ -3298,7 +3677,10 @@
         items.push(`<button class="ls-step${hProg.bass ? ' done' : ''}${!inDrill && staffFilter === 'bass' ? ' active' : ''}" data-ls-step="bass">${hProg.bass ? '✓ ' : ''}Левая</button>`);
       }
       if (hands.includes('both')) {
-        items.push(`<button class="ls-step${hProg.both ? ' done' : ''}${!inDrill && staffFilter === 'both' ? ' active' : ''}" data-ls-step="both">${hProg.both ? '✓ ' : ''}Обе</button>`);
+        items.push(`<button class="ls-step${hProg.both ? ' done' : ''}${!inDrill && !inlinePedalMode && staffFilter === 'both' ? ' active' : ''}" data-ls-step="both">${hProg.both ? '✓ ' : ''}Обе</button>`);
+      }
+      if (step.kind !== 'bar' && hasPedalInRange(step.from, step.to)) {
+        items.push(`<button class="ls-step${hProg.pedal ? ' done' : ''}${!inDrill && inlinePedalMode ? ' active' : ''}" data-ls-pedal="1">${hProg.pedal ? '✓ ' : ''}🦶 Педаль</button>`);
       }
       stepsEl.innerHTML = items.join('<span class="v2-flow-sep">›</span>');
     }
@@ -3308,6 +3690,7 @@
     drillState = null;
     clearTimeout(drillHesitationTimer);
     hideAdaptiveScoreHelp();
+    exitInlinePedalMode();
     scoreHelpTriggeredThisLoop = false;
     document.body.classList.remove('in-note-drill');
     const ch = getV2Chapter(chapterId);
@@ -3349,10 +3732,14 @@
     if (needSwitch && verovioTk) renderRibbonSvg();
     else { applyRangeFrame(); paintMastery(); jumpToBarSilent(step.from); }
 
-    // Auto-start Pre-Bar Note Drill if this phrase's treble notes haven't been drilled yet!
+    // Auto-start Pre-Bar Note Drill (or Special-Moment Tech Drill if phrase notes already drilled!)
     const [, , pKey] = getPhraseRangeForStep(ch, idx);
+    const hasTrTech = detectSpecialMoments(step.from, step.to, 'treble').length > 0 && !allSaved.v2.drillDone[`${step.id}_tech_treble`];
     if (step.kind === 'bar' && !preferredHand && hands.includes('treble') && !allSaved.v2.drillDone[`${pKey}_treble`]) {
       if (verovioTk) startNoteDrill('treble');
+      else { renderV2Stage(); }
+    } else if (step.kind === 'bar' && !preferredHand && hands.includes('treble') && hasTrTech) {
+      if (verovioTk) startNoteDrill('treble', true);
       else { renderV2Stage(); }
     } else {
       renderV2Stage();
@@ -3395,6 +3782,7 @@
   function completeCurrentLessonStep() {
     if (document.body.classList.contains('in-note-drill') && drillState) {
       allSaved.v2.drillDone[drillState.key] = true;
+      if (drillState.techKey) allSaved.v2.drillDone[drillState.techKey] = true;
       persist();
       closeNoteDrill(drillState.hand);
       return;
@@ -3402,19 +3790,24 @@
     if (saved.practiceMode !== 'plan') return;
     const { ch, step, idx } = getV2ActiveStep();
     const hands = getStepHands(step);
-    const curHand = hands.includes(staffFilter) ? staffFilter : hands[0];
+    const curHand = inlinePedalMode ? 'pedal' : (hands.includes(staffFilter) ? staffFilter : hands[0]);
     if (!allSaved.v2.handDone) allSaved.v2.handDone = {};
     if (!allSaved.v2.handDone[step.id]) allSaved.v2.handDone[step.id] = {};
     allSaved.v2.handDone[step.id][curHand] = true;
     allSaved.stats.xp = (allSaved.stats.xp || 0) + 20;
 
-    // Smooth flow: Правая -> (Ноты левой, если ещё не пройдены!) -> Левая -> Обе -> Следующий такт!
+    // Smooth hands-free flow: Правая -> (Ноты/Приём левой) -> Левая -> Обе -> (🦶 Педаль на фразах) -> Следующий такт!
     const [, , pKey] = getPhraseRangeForStep(ch, idx);
     if (step.kind === 'bar' && curHand === 'treble' && hands.includes('bass') && !allSaved.v2.handDone[step.id].bass) {
       persist();
       if (!allSaved.v2.drillDone[`${pKey}_bass`]) {
         startNoteDrill('bass');
-        showMidiToast('✓ Правая готова! Сначала быстро освоим ноты левой', 2600);
+        showMidiToast('✓ Правая готова! Сначала освоим ноты левой', 2600);
+        return;
+      }
+      if (detectSpecialMoments(step.from, step.to, 'bass').length > 0 && !allSaved.v2.drillDone[`${step.id}_tech_bass`]) {
+        startNoteDrill('bass', true);
+        showMidiToast('✓ Правая готова! Разберём сложный приём в левой', 2600);
         return;
       }
       setStaffFilter('bass', true);
@@ -3431,6 +3824,13 @@
       showMidiToast('✓ Левая готова! Соединяем обе руки', 2200);
       return;
     }
+    if (step.kind !== 'bar' && curHand !== 'pedal' && hasPedalInRange(step.from, step.to) && !allSaved.v2.handDone[step.id].pedal) {
+      persist();
+      enterInlinePedalMode();
+      showMidiToast('✓ Обе руки звучат чисто! Теперь добавим педаль (кивок ⬆⬇ на точках ▲)', 3000);
+      return;
+    }
+    exitInlinePedalMode();
 
     allSaved.v2.doneSteps[step.id] = true;
     for (let b = step.from; b <= step.to; b++) saved.barExams[String(b)] = true;
@@ -3467,8 +3867,15 @@
       startNoteDrill(drillBtn.dataset.lsDrill);
       return;
     }
+    const pedBtn = e.target.closest('[data-ls-pedal]');
+    if (pedBtn) {
+      if (document.body.classList.contains('in-note-drill')) closeNoteDrill('both');
+      enterInlinePedalMode();
+      return;
+    }
     const btn = e.target.closest('[data-ls-step]');
     if (!btn) return;
+    exitInlinePedalMode();
     if (document.body.classList.contains('in-note-drill')) {
       closeNoteDrill(btn.dataset.lsStep);
       return;
@@ -3783,6 +4190,7 @@
       midiSustainDown = (vel >= 64);
       updatePedalLiveUi();
       if (document.body.classList.contains('mode-pedal')) checkPedalMidiAdvance(true);
+      else if (inlinePedalMode) onInlinePedalCC64(midiSustainDown);
       return;
     }
 
@@ -3817,7 +4225,14 @@
       return;
     }
     if (!isNoteOn) return;
-    if (midiAdvancing) return;
+    if (midiAdvancing) {
+      // If user forgot the pedal nod (⬆⬇) and jumped straight to pressing the next chord -> gentle rollback!
+      if (inlinePedalMode && (inlinePedalState === 'need_nod_up' || inlinePedalState === 'need_nod_down') && !midiExpected.has(note)) {
+        midiAdvancing = false;
+        rollbackInlinePedal('⚠ Забыл кивок ногой — гармонии смешались (грязь)! Сделай кивок ⬆⬇ после аккорда — давай ещё раз!');
+      }
+      return;
+    }
 
     if (!lastLitSlice || !midiExpected.size) {
       stepSlice(0, true);
@@ -3838,6 +4253,26 @@
       for (const m of midiExpected) { if (!midiHitSet.has(m)) { allHit = false; break; } }
       if (allHit) {
         hideAdaptiveScoreHelp();
+        // If Inline Pedal Coach is active and a MIDI pedal is connected, enforce clean syncopated nod on ▲ beats!
+        if (inlinePedalMode && midiSustainSeen && lastLitSlice && isPedalChangeSlice(lastLitSlice.bar, lastLitSlice.off)) {
+          inlinePedalRollbackKey = snapKey(lastLitSlice.bar, lastLitSlice.off);
+          midiAdvancing = true;
+          if (!inlinePedalHadFirstDown) {
+            if (midiSustainDown) {
+              inlinePedalHadFirstDown = true;
+              updateInlinePedalUi('✓ Аккорд и педаль взяты — идём дальше!', 'ok');
+              setTimeout(() => { midiAdvancing = false; advanceMidiSlice(); updateInlinePedalUi(); }, 120);
+            } else {
+              inlinePedalState = 'need_first_down';
+              updateInlinePedalUi('✓ Аккорд взят! Теперь спокойно опусти ногу на педаль ⬇', 'ok');
+            }
+            return;
+          }
+          // Subsequent harmony change (▲): require quick syncopated nod (⬆ up -> ⬇ down) AFTER chord press!
+          inlinePedalState = 'need_nod_up';
+          updateInlinePedalUi('✓ Аккорд взят! Сделай быстрый кивок ногой: ⬆ вверх → ⬇ вниз');
+          return;
+        }
         midiAdvancing = true;
         // Pure first-try accuracy (play at your own speed — zero hesitation penalties!)
         const key = masteryKey(snapKey(lastLitSlice.bar, lastLitSlice.off));
@@ -4319,6 +4754,7 @@
       lastLitSlice = { bar, off: offVal };
       syncMidiTarget(bar, offVal, midiInFlow);
       scheduleAdaptiveScoreHelp(bar, offVal);
+      if (inlinePedalMode) updateInlinePedalUi();
       if (autoScroll) scrollRibbonToBar(bar, true);
     }
   }
@@ -4432,14 +4868,21 @@
         if (seenMidi.has(ev.midi)) return;
         seenMidi.add(ev.midi);
         const stagger = anyArp ? idx * 0.045 : 0;
-        // Natural pedal-aware sustain: let chords ring to next pedal change/bar boundary when piece uses pedal!
+        // Natural pedal-aware sustain: read DATA.pedalMap[bar] dict so chords ring smoothly to next 'change'/'off' beat!
         let effDurQ = ev.dur;
-        if (DATA.pedalMap && DATA.pedalMap.length && staffFilter === 'both') {
-          const pEvents = DATA.pedalMap.filter(pe => pe.bar === ev.bar).sort((a, b) => a.off - b.off);
-          const nextPed = pEvents.find(pe => pe.off > ev.off + 0.05);
-          const pedEnd = nextPed ? nextPed.off : getBarQ(ev.bar);
-          const pedSpan = Math.max(ev.dur, Math.min(pedEnd - ev.off, getBarQ(ev.bar)));
-          if (pedSpan > effDurQ) effDurQ = pedSpan;
+        const barPed = DATA.pedalMap && DATA.pedalMap[String(ev.bar)];
+        if (Array.isArray(barPed) && barPed.length && staffFilter === 'both') {
+          const beatQ = currentPiece.beatQuarters || 1;
+          const barQ = getBarQ(ev.bar);
+          const bi = Math.min(barPed.length - 1, Math.max(0, Math.floor((ev.off + 0.02) / beatQ)));
+          if (barPed[bi] === 'change' || barPed[bi] === 'hold') {
+            let endQ = barQ;
+            for (let k = bi + 1; k < barPed.length; k++) {
+              if (barPed[k] === 'change' || barPed[k] === 'off') { endQ = k * beatQ; break; }
+            }
+            const pedSpan = Math.max(ev.dur, endQ - ev.off);
+            if (pedSpan > effDurQ) effDurQ = pedSpan;
+          }
         }
         const durSec = effDurQ * qSec;
         const st = startAudio + tSec + stagger;
