@@ -3,619 +3,2296 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Музыкальный сериал · Piano Studio</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./series.css?v=1" />
+  <title>Piano Waterfall · Умная «Синтезия» по-сериальному</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --sidebar-bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f5f5f2;
+      --border: #e7e6e1;
+      --border-strong: #d0cec7;
+      --ink: #1a1b1e;
+      --ink-soft: #4a4e57;
+      --ink-dim: #7b808c;
+      --music: #7c3aed;
+      --music-bg: #f5f0ff;
+      --green: #16a34a;
+      --green-bg: #eefbf2;
+      --rh: #f59e0b;
+      --rh-dark: #d97706;
+      --lh: #3b82f6;
+      --lh-dark: #2563eb;
+      --studio-bg: #0f131d;
+      --studio-bar: #151a27;
+      --studio-border: #242b3d;
+      --studio-ink: #eef1f7;
+      --studio-muted: #8b95ad;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font: inherit; color: inherit; }
+    .hidden { display: none !important; }
+
+    /* ---------------- APP SHELL ---------------- */
+    .app {
+      display: flex; height: 100vh; height: 100dvh; width: 100vw;
+      overflow: hidden; position: relative;
+    }
+
+    /* Sidebar (Seasons & Episodes) */
+    .sidebar {
+      width: 296px; flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      height: 100%; overflow: hidden;
+      transition: width 0.2s ease, transform 0.2s ease;
+    }
+    .sidebar.collapsed { width: 0; border-right: none; }
+    .sb-head {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sb-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.015em; }
+    .sb-sub { font-size: 11.5px; color: var(--ink-dim); margin-top: 2px; }
+    .sb-prog {
+      display: flex; justify-content: space-between;
+      font-size: 12px; font-weight: 600; color: var(--ink-soft);
+      margin: 12px 0 6px;
+    }
+    .sb-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-bottom: 10px; }
+    .sb-fill { height: 100%; border-radius: 999px; background: var(--music); transition: width 0.3s ease; }
+
+    .spoiler-btn {
+      width: 100%; border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--ink-soft); border-radius: 9px; padding: 6px 10px;
+      font-size: 12px; font-weight: 650; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .spoiler-btn.on {
+      background: var(--music-bg); border-color: rgba(124, 58, 237, 0.28); color: var(--music);
+    }
+
+    .sb-tree { flex: 1; overflow-y: auto; padding: 10px 10px 24px; }
+    .season { margin-bottom: 6px; }
+    .season-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px; border: none; background: transparent; border-radius: 9px;
+      font-size: 12.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; text-align: left;
+    }
+    .season-btn:hover { background: var(--surface-soft); color: var(--ink); }
+    .season-left { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+    .season-stat {
+      flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--ink-dim);
+      padding: 2px 6px; border-radius: 999px; background: var(--surface-soft);
+    }
+    .season.closed .season-list { display: none; }
+    .season.locked .season-btn { opacity: 0.55; cursor: default; }
+    .season-list { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+
+    .ch-row {
+      width: 100%; border: none; background: transparent; text-align: left;
+      padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 9px;
+    }
+    .ch-row:hover { background: var(--surface-soft); }
+    .ch-row.active {
+      background: var(--surface);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06), inset 0 0 0 1px var(--border);
+    }
+    .ch-row.locked { opacity: 0.5; cursor: default; }
+    .ch-row.locked:hover { background: transparent; }
+    .ch-dot {
+      width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; color: var(--ink-dim);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ch-row.active .ch-dot { background: var(--music-bg); border-color: transparent; color: var(--music); }
+    .ch-row.done .ch-dot { background: var(--green-bg); border-color: transparent; color: var(--green); }
+    .ch-meta { flex: 1; min-width: 0; }
+    .ch-title { font-size: 13px; font-weight: 650; line-height: 1.3; color: var(--ink); }
+    .ch-sub { font-size: 11.5px; color: var(--ink-dim); margin-top: 2px; }
+
+    .sb-backdrop {
+      position: absolute; inset: 0; z-index: 28;
+      background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(2px);
+    }
+
+    /* ---------------- MAIN SCROLLING COLUMN ---------------- */
+    .main {
+      flex: 1; min-width: 0; height: 100%;
+      overflow-y: auto; scroll-behavior: smooth;
+      display: flex; flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* Top Emotional Story Panel */
+    .story-panel {
+      flex-shrink: 0;
+      padding: 24px 32px 30px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .story-inner { max-width: 760px; margin: 0 auto; }
+    .story-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .story-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-btn:hover { background: var(--surface-soft); }
+    .pill-btn.season-pill { background: var(--music-bg); color: var(--music); border-color: rgba(124,58,237,0.22); }
+    .pill-btn.jump-pill { background: #151a27; color: #fff; border-color: #151a27; }
+    .pill-btn.jump-pill:hover { opacity: 0.9; }
+    .ep-tag { font-size: 12px; font-weight: 650; color: var(--ink-dim); }
+
+    .season-drawer {
+      margin: 0 0 16px; padding: 14px 18px; border-radius: 12px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+    }
+    .season-drawer h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--music); }
+    .season-drawer p { margin: 0; font-size: 14px; line-height: 1.62; color: var(--ink-soft); }
+
+    .story-title { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.22; }
+    .story-sub { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); line-height: 1.45; }
+    .story-beat {
+      margin: 14px 0 18px; padding: 12px 15px; border-radius: 12px;
+      background: var(--music-bg); border-left: 3px solid var(--music);
+      font-size: 14.5px; line-height: 1.52;
+    }
+    .story-sec { margin-top: 16px; }
+    .story-sec-lbl {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--ink-dim); margin-bottom: 4px;
+    }
+    .story-sec p { margin: 0; font-size: 14.8px; line-height: 1.62; color: var(--ink); }
+    .story-fact {
+      margin-top: 16px; padding: 12px 16px; border-radius: 12px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+    }
+    .story-fact .story-sec-lbl { color: var(--music); }
+    .story-fact p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+    .story-cta {
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .story-play-cta {
+      border: none; background: #151a27; color: #fff;
+      padding: 11px 20px; border-radius: 11px; font-size: 14px; font-weight: 750;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .story-play-cta:hover { opacity: 0.9; }
+
+    /* ---------------- WATERFALL CONCERT STUDIO (100vh) ---------------- */
+    .studio {
+      flex-shrink: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 580px;
+      background: var(--studio-bg);
+      color: var(--studio-ink);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      position: relative;
+    }
+
+    /* Row 1: Studio Control Dock */
+    .st-dock {
+      flex-shrink: 0;
+      background: var(--studio-bar);
+      border-bottom: 1px solid var(--studio-border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .st-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .st-btn {
+      height: 34px; padding: 0 11px; border-radius: 9px;
+      border: 1px solid var(--studio-border);
+      background: #1c2233; color: var(--studio-ink);
+      font-size: 12.5px; font-weight: 650; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: background 0.12s, border-color 0.12s, transform 0.08s;
+      white-space: nowrap;
+    }
+    .st-btn:hover { background: #242c42; border-color: #36415e; }
+    .st-btn:active { transform: scale(0.97); }
+    .st-btn.icon { width: 34px; padding: 0; font-size: 15px; }
+    .st-btn.primary {
+      background: #f59e0b; border-color: #f59e0b; color: #111318; font-weight: 800;
+    }
+    .st-btn.primary:hover { background: #fbbf24; }
+    .st-btn.primary.running {
+      background: #ef4444; border-color: #ef4444; color: #fff;
+    }
+    .st-btn.wait-btn.active {
+      background: rgba(124, 58, 237, 0.28); border-color: #a78bfa; color: #ede9fe;
+    }
+    .st-btn.toggle-on {
+      background: rgba(59, 130, 246, 0.2); border-color: #60a5fa; color: #dbeafe;
+    }
+    .st-btn.midi-ok {
+      background: rgba(34, 197, 94, 0.22); border-color: #22c55e; color: #86efac;
+    }
+    .st-btn.midi-wait {
+      background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fde68a;
+    }
+
+    .dot-rh { width: 8px; height: 8px; border-radius: 50%; background: var(--rh); display: inline-block; }
+    .dot-lh { width: 8px; height: 8px; border-radius: 50%; background: var(--lh); display: inline-block; }
+
+    /* Row 2: Micro-Steps (Left) + Guided 3-Stage Hand Track & Error Counter (Right) */
+    .st-steps {
+      flex-shrink: 0;
+      background: #121723;
+      border-bottom: 1px solid var(--studio-border);
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .steps-scroll {
+      display: flex; align-items: center; gap: 5px;
+      overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 180px;
+    }
+    .steps-scroll::-webkit-scrollbar { display: none; }
+    .step-chip {
+      flex-shrink: 0;
+      height: 28px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid #262f45; background: #181e2e; color: #a7b1c6;
+      font-size: 12px; font-weight: 650; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .step-chip:hover { border-color: #425073; color: #fff; }
+    .step-chip.active { background: #2b3450; border-color: #818cf8; color: #fff; }
+    .step-chip.done { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .step-chip.done.active { background: rgba(34, 197, 94, 0.24); border-color: #22c55e; color: #fff; }
+
+    /* Guided 3-stage hand flow (Right -> Left -> Together + Error counter) */
+    .guide-bar {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap;
+    }
+    .guide-step {
+      height: 28px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid #262f45; background: #171d2c; color: #94a3b8;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.12s;
+    }
+    .guide-step:hover { border-color: #475569; color: #fff; }
+    .guide-step.active.rh { background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fde68a; }
+    .guide-step.active.lh { background: rgba(59, 130, 246, 0.24); border-color: #3b82f6; color: #bfdbfe; }
+    .guide-step.active.both { background: rgba(124, 58, 237, 0.26); border-color: #a78bfa; color: #ede9fe; }
+    .guide-step.passed { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .guide-step.passed.active { background: rgba(34, 197, 94, 0.24); border-color: #22c55e; color: #fff; }
+    .guide-arrow { color: #475569; font-size: 11px; font-weight: 700; }
+
+    .err-pill {
+      height: 28px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid #262f45; background: #161b29; color: #86efac;
+      font-size: 11.5px; font-weight: 750;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .err-pill.has-err {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    /* Row 3: Optional Synchronized Sheet Music Strip (Grand Staff) */
+    .staff-strip {
+      flex-shrink: 0;
+      height: 136px;
+      background: #fafaf7;
+      border-bottom: 2px solid #2b344a;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+    }
+    .staff-strip:active { cursor: grabbing; }
+    .staff-strip.hidden { display: none; }
+    #staff-canvas {
+      display: block; width: 100%; height: 100%;
+    }
+
+    /* Row 4: Waterfall Canvas Area */
+    .wf-wrap {
+      flex: 1; min-height: 160px; position: relative;
+      background: #0d111a; overflow: hidden;
+      cursor: grab;
+    }
+    .wf-wrap:active { cursor: grabbing; }
+    #wf-canvas {
+      display: block; width: 100%; height: 100%;
+    }
+
+    /* Floating subtle HUD inside Waterfall */
+    .wf-hud-top {
+      position: absolute; top: 10px; left: 14px; right: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      pointer-events: none; gap: 10px; flex-wrap: wrap;
+    }
+    .wf-badge {
+      pointer-events: auto;
+      background: rgba(15, 19, 29, 0.84); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 650; color: #cbd5e1;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .wf-badge.waiting-pill {
+      border-color: rgba(245, 158, 11, 0.48); color: #fde68a;
+    }
+    .wf-badge.done-pill {
+      border-color: rgba(34, 197, 94, 0.6);
+      background: rgba(20, 83, 45, 0.9);
+      color: #dcfce7; cursor: pointer;
+    }
+    .wf-badge.retry-pill {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(127, 29, 29, 0.88);
+      color: #fee2e2; cursor: pointer;
+    }
+
+    .wf-legend {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 11.5px; color: #94a3b8;
+    }
+    .wf-legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Row 5: Interactive Piano Keyboard (100% pixel-synced with Canvas) */
+    .kb-dock {
+      flex-shrink: 0;
+      height: 136px;
+      background: #0b0e16;
+      border-top: 2px solid #2c354c;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .kb-key-w {
+      position: absolute; top: 0; bottom: 4px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 78%, #e2e8f0 100%);
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 3px solid #94a3b8;
+      border-radius: 0 0 6px 6px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding-bottom: 7px; cursor: pointer;
+      transition: background 0.06s, transform 0.05s;
+    }
+    .kb-key-w.is-c4 {
+      background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 75%, #e9d5ff 100%);
+    }
+    .kb-key-w.target-rh {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 58%, #f59e0b 100%);
+      border-bottom-color: #b45309;
+    }
+    .kb-key-w.target-lh {
+      background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 58%, #3b82f6 100%);
+      border-bottom-color: #1d4ed8;
+    }
+    .kb-key-w.pressed {
+      transform: translateY(2px);
+      background: linear-gradient(180deg, #dcfce7 0%, #86efac 65%, #22c55e 100%);
+      border-bottom-width: 1px;
+    }
+    .kb-key-w.wrong {
+      background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 70%, #ef4444 100%);
+    }
+
+    .kb-key-b {
+      position: absolute; top: 0; height: 61%; z-index: 3;
+      background: linear-gradient(180deg, #272e3f 0%, #111520 82%, #090b10 100%);
+      border: 1px solid #05070c; border-top: none;
+      border-bottom: 4px solid #030408;
+      border-radius: 0 0 5px 5px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding-bottom: 5px; cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+      transition: background 0.06s, transform 0.05s;
+    }
+    .kb-key-b.target-rh {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 78%, #92400e 100%);
+      border-bottom-color: #78350f;
+    }
+    .kb-key-b.target-lh {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 78%, #1e40af 100%);
+      border-bottom-color: #1e3a8a;
+    }
+    .kb-key-b.pressed {
+      transform: translateY(2px);
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 85%, #14532d 100%);
+      border-bottom-width: 2px;
+    }
+    .kb-key-b.wrong {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 85%, #7f1d1d 100%);
+    }
+
+    .kb-lbl {
+      font-size: 10.5px; font-weight: 700; color: #64748b; pointer-events: none; line-height: 1.05;
+      letter-spacing: -0.02em; text-align: center;
+    }
+    .kb-lbl-b {
+      font-size: 8.5px; font-weight: 700; color: #94a3b8; pointer-events: none; line-height: 1;
+      letter-spacing: -0.03em; text-align: center;
+    }
+    .kb-key-b.target-rh .kb-lbl-b,
+    .kb-key-b.target-lh .kb-lbl-b,
+    .kb-key-b.pressed .kb-lbl-b { color: #ffffff; }
+    .kb-key-w.is-c4 .kb-lbl { color: #7c3aed; font-weight: 850; }
+    .kb-key-w.target-rh .kb-lbl, .kb-key-w.target-lh .kb-lbl { color: #0f172a; font-weight: 800; }
+
+    .kb-finger {
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; color: #fff;
+      margin-bottom: 4px; pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .kb-finger.rh { background: #b45309; }
+    .kb-finger.lh { background: #1d4ed8; }
+    .kb-key-b .kb-finger { width: 18px; height: 18px; font-size: 11px; margin-bottom: 2px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94); color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 650;
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Responsive Tablet */
+    @media (pointer: coarse), (max-width: 1024px) {
+      .sidebar {
+        position: absolute; left: 0; top: 0; bottom: 0; z-index: 30;
+        width: 300px; box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+      }
+      .sidebar.collapsed { transform: translateX(-105%); width: 300px; }
+    }
+    @media (max-width: 780px) {
+      .story-panel { padding: 18px 16px 24px; }
+      .kb-dock { height: 118px; }
+      .staff-strip { height: 118px; }
+    }
+  </style>
 </head>
 <body>
-  <div class="music-app">
-    <div class="m-sb-backdrop hidden" id="m-sb-backdrop"></div>
+  <div class="app">
+    <div class="sb-backdrop hidden" id="sb-backdrop"></div>
 
     <!-- Left Sidebar: 6 Seasons & 28 Episodes -->
-    <aside class="m-sidebar" id="m-sidebar">
-      <div class="m-sb-head">
-        <div class="m-sb-brand">
-          <div>
-            <div class="m-sb-title">Музыкальный сериал</div>
-            <div class="m-sb-sub">6 сезонов · 28 серий · Yamaha C5 и MIDI</div>
-          </div>
-          <button class="icon-btn" id="btn-theme" type="button" title="Светлая / тёмная тема">🌙</button>
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <div class="sb-title">Музыкальный сериал</div>
+        <div class="sb-sub">Падающие ноты · 6 сезонов · Yamaha C5</div>
+        <div class="sb-prog">
+          <span id="sb-prog-lbl">0 из 28 серий</span>
+          <span id="sb-prog-pct">0%</span>
         </div>
-        <div class="m-sb-prog">
-          <span id="m-prog-label">0 из 28 серий</span>
-          <span id="m-prog-pct">0%</span>
-        </div>
-        <div class="m-sb-track"><div class="m-sb-fill" id="m-prog-fill" style="width:0%"></div></div>
-        <div class="m-sb-tabs">
-          <button class="m-sb-tab active" id="m-mode-plan" type="button">🎯 Маршрут</button>
-          <button class="m-sb-tab" id="m-mode-free" type="button">🎹 Свободно</button>
-        </div>
-        <button class="m-spoiler-toggle on" id="m-spoiler-toggle" type="button" title="Скрывать будущие серии и сезоны до их открытия">
-          <span id="m-spoiler-ico">🔮</span>
-          <span id="m-spoiler-lbl">Без спойлеров · вкл</span>
+        <div class="sb-track"><div class="sb-fill" id="sb-prog-fill" style="width:0%"></div></div>
+        <button class="spoiler-btn on" id="btn-spoiler" type="button">
+          <span id="spoiler-ico">🔮</span>
+          <span id="spoiler-lbl">Без спойлеров · вкл</span>
         </button>
       </div>
-
-      <div class="m-sb-tree" id="m-sb-tree"></div>
+      <div class="sb-tree" id="sb-tree"></div>
     </aside>
 
-    <!-- Right Main Pane: Emotional Story Top + Piano Studio Below -->
-    <div class="m-main" id="m-main">
-      <article class="m-story-panel" id="m-story-panel"></article>
-      <div class="m-piano-stage" id="m-piano-stage">
-        <iframe class="embed-frame" id="frame-piano" src="./player.html" title="Piano Studio" allow="midi; autoplay"></iframe>
-      </div>
+    <!-- Right Main Flow: Story Top + Smart Waterfall Studio Below -->
+    <div class="main" id="main">
+      <article class="story-panel" id="story-panel"></article>
+
+      <section class="studio" id="studio">
+        <!-- Row 1: Clean Controls -->
+        <div class="st-dock">
+          <div class="st-grp">
+            <button class="st-btn icon" id="btn-sb" type="button" title="Показать / скрыть сезоны">☰</button>
+            <button class="st-btn" id="btn-story-up" type="button" title="Прокрутить вверх к истории серии">📖 История</button>
+            <button class="st-btn primary" id="btn-play" type="button">▶ Слушать</button>
+            <button class="st-btn wait-btn active" id="btn-wait" type="button" title="Полоски ждут твоего нажатия и проверяют ошибки">🎹 Ждёт меня</button>
+            <button class="st-btn icon" id="btn-restart" type="button" title="В начало шага (R)">↺</button>
+          </div>
+
+          <div class="st-grp">
+            <button class="st-btn toggle-on" id="btn-accomp" type="button" title="Когда учишь одну руку, вторая играет сама как аккомпаниатор">🎵 Фон 2-й руки</button>
+            <button class="st-btn" id="btn-speed" type="button" title="Скорость">1.0×</button>
+            <button class="st-btn" id="btn-loop" type="button" title="Зациклить текущий этап">🔁 Повтор</button>
+          </div>
+
+          <div class="st-grp">
+            <button class="st-btn toggle-on" id="btn-staff" type="button" title="Показать / скрыть живой нотный стан сверху">🎼 + Ноты</button>
+            <button class="st-btn toggle-on" id="btn-labels" type="button" title="Подписи нот: До/Ре → C/D → скрыть">До/Ре</button>
+            <button class="st-btn toggle-on" id="btn-zoom" type="button" title="Авто-зум клавиатуры под диапазон текущей серии">🔍 Авто-зум</button>
+            <button class="st-btn" id="btn-midi" type="button" title="Подключить USB MIDI пианино">🎹 MIDI</button>
+          </div>
+        </div>
+
+        <!-- Row 2: Micro-Steps (Bars & Phrases) + Guided 3-Stage Track & Error Check -->
+        <div class="st-steps">
+          <div class="steps-scroll" id="steps-scroll"></div>
+          <div class="guide-bar" id="guide-bar"></div>
+        </div>
+
+        <!-- Row 3: Live Synchronized Grand Staff (Optional, ON by default) -->
+        <div class="staff-strip" id="staff-strip">
+          <canvas id="staff-canvas"></canvas>
+        </div>
+
+        <!-- Row 4: 60 FPS Falling Notes Canvas -->
+        <div class="wf-wrap" id="wf-wrap">
+          <canvas id="wf-canvas"></canvas>
+          <div class="wf-hud-top">
+            <div class="wf-badge" id="wf-status">Нажми «🎹 Ждёт меня» или «▶ Слушать»</div>
+            <div class="wf-badge wf-legend">
+              <span><i class="dot-rh"></i>Правая</span>
+              <span><i class="dot-lh"></i>Левая</span>
+              <span style="opacity:.7">· кружок = палец 1–5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 5: Pixel-Aligned Interactive Keyboard -->
+        <div class="kb-dock" id="kb-dock"></div>
+      </section>
     </div>
   </div>
 
-  <!-- Season / Episode Context Modal -->
-  <div class="modal-backdrop hidden" id="story-modal">
-    <div class="story-modal-card">
-      <div class="story-head">
-        <div class="story-head-meta">
-          <button class="story-season-pill" id="sm-season-pill" type="button"></button>
-          <span class="story-ep-pill" id="sm-ep-pill"></span>
-        </div>
-        <button class="icon-btn" id="sm-close" type="button" aria-label="Закрыть">✕</button>
-      </div>
-      <div class="story-scroll" id="sm-body"></div>
-      <div class="story-foot" id="sm-foot"></div>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'piano_studio_v4_adaptive';
-      const THEME_KEY = 'piano_series_theme';
+      const STORAGE_KEY = 'piano_waterfall_v2';
       const MYSTERY_KEY = 'hub_music_mystery';
       const $ = (id) => document.getElementById(id);
 
+      const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
+      const RU_FLATS  = ['До', 'Ре♭', 'Ре', 'Ми♭', 'Ми', 'Фа', 'Фа♯', 'Соль', 'Ля♭', 'Ля', 'Си♭', 'Си'];
+      const RU_SHARPS = ['До', 'До♯', 'Ре', 'Ре♯', 'Ми', 'Фа', 'Фа♯', 'Соль', 'Соль♯', 'Ля', 'Си♭', 'Си'];
+      const EN_FLATS  = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+      const EN_SHARPS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'];
+      const STEP_INDEX = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+      const PC_TO_SP_FLAT = [
+        ['C', 0], ['D', -1], ['D', 0], ['E', -1], ['E', 0], ['F', 0],
+        ['F', 1], ['G', 0], ['A', -1], ['A', 0], ['B', -1], ['B', 0],
+      ];
+      const PC_TO_SP_SHARP = [
+        ['C', 0], ['C', 1], ['D', 0], ['D', 1], ['E', 0], ['F', 0],
+        ['F', 1], ['G', 0], ['G', 1], ['A', 0], ['B', -1], ['B', 0],
+      ];
+
+      function noteLabel(midi, compact = false) {
+        if (state.labelMode === 'off') return '';
+        const ch = getChapter();
+        const piece = ch && state.data ? state.data.pieces[ch.pieceId] : null;
+        const sharps = !!piece?.preferSharps;
+        const pc = ((midi % 12) + 12) % 12;
+        if (state.labelMode === 'en') return (sharps ? EN_SHARPS : EN_FLATS)[pc];
+        const name = (sharps ? RU_SHARPS : RU_FLATS)[pc];
+        if (compact && name === 'Соль♯') return 'Со♯';
+        return name;
+      }
+
+      function getNoteSpelling(n, preferSharps) {
+        if (Array.isArray(n.sp) && n.sp.length === 3 && STEP_INDEX[n.sp[0]] !== undefined) {
+          return { step: STEP_INDEX[n.sp[0]], alter: Number(n.sp[1] || 0), oct: Number(n.sp[2]) };
+        }
+        const pc = ((n.midi % 12) + 12) % 12;
+        const oct = Math.floor(n.midi / 12) - 1;
+        const pair = (preferSharps ? PC_TO_SP_SHARP : PC_TO_SP_FLAT)[pc];
+        return { step: STEP_INDEX[pair[0]], alter: pair[1], oct };
+      }
+
+      // ---------- AUDIO: Real Yamaha C5 Sampler ----------
+      const PIANO_SAMPLES = [
+        [24,'C1'],[27,'Ds1'],[30,'Fs1'],[33,'A1'],
+        [36,'C2'],[39,'Ds2'],[42,'Fs2'],[45,'A2'],
+        [48,'C3'],[51,'Ds3'],[54,'Fs3'],[57,'A3'],
+        [60,'C4'],[63,'Ds4'],[66,'Fs4'],[69,'A4'],
+        [72,'C5'],[75,'Ds5'],[78,'Fs5'],[81,'A5'],
+        [84,'C6'],[87,'Ds6'],[90,'Fs6'],[93,'A6'],[96,'C7'],
+      ];
+      let audioCtx = null;
+      const rawBuffers = new Map();
+      const decodedBuffers = new Map();
+      let fetchPromise = null;
+      let decodePromise = null;
+
+      function prefetchSamples() {
+        if (fetchPromise) return fetchPromise;
+        const base = './piano/';
+        fetchPromise = Promise.all(
+          PIANO_SAMPLES.map(([m, name]) =>
+            fetch(`${base}${name}.mp3`)
+              .then((r) => (r.ok ? r.arrayBuffer() : null))
+              .then((buf) => { if (buf) rawBuffers.set(m, buf); })
+              .catch(() => {})
+          )
+        );
+        return fetchPromise;
+      }
+      prefetchSamples();
+
+      async function ensureAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') {
+          try { await audioCtx.resume(); } catch (_) {}
+        }
+        if (decodedBuffers.size < 16 && !decodePromise) {
+          decodePromise = prefetchSamples().then(() =>
+            Promise.all(
+              PIANO_SAMPLES.map(([m]) => {
+                if (decodedBuffers.has(m)) return Promise.resolve();
+                const raw = rawBuffers.get(m);
+                if (!raw) return Promise.resolve();
+                return audioCtx
+                  .decodeAudioData(raw.slice(0))
+                  .then((d) => { if (d) decodedBuffers.set(m, d); })
+                  .catch(() => {});
+              })
+            )
+          ).finally(() => { if (decodedBuffers.size < 16) decodePromise = null; });
+        }
+        if (decodedBuffers.size < 16 && decodePromise) {
+          await Promise.race([decodePromise, new Promise((r) => setTimeout(r, 900))]);
+        }
+      }
+
+      function playPianoNote(midi, durSec = 1.1, vol = 0.62) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+
+        let bestM = null, bestD = 999;
+        decodedBuffers.forEach((_, sm) => {
+          const d = Math.abs(midi - sm);
+          if (d < bestD) { bestD = d; bestM = sm; }
+        });
+
+        if (bestM !== null && bestD <= 12) {
+          const src = audioCtx.createBufferSource();
+          src.buffer = decodedBuffers.get(bestM);
+          src.playbackRate.setValueAtTime(Math.pow(2, (midi - bestM) / 12), now);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+          const holdEnd = now + Math.max(0.22, Math.min(durSec * 1.15, 4.0));
+          gain.gain.setValueAtTime(vol * 0.85, holdEnd);
+          gain.gain.exponentialRampToValueAtTime(0.0008, holdEnd + 0.55);
+          src.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start(now);
+          src.stop(holdEnd + 0.6);
+          return;
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol * 0.35, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.3, Math.min(durSec, 2.0)));
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + Math.max(0.35, Math.min(durSec, 2.1)));
+      }
+
+      // ---------- STATE ----------
       const state = {
-        route: null,
+        data: null,
         chapterId: 'ch01',
-        mode: 'plan',
-        theme: 'light',
+        stepIdx: 0,
         openSeasons: new Set([1]),
-        progress: { doneChapters: 0, doneSteps: 0, chapterProgress: {} },
-        pianoReady: false,
+        doneSteps: {},     // stepId -> true
+        handDone: {},      // `${stepId}_${hand}` -> true
+        stages: ['treble', 'bass', 'both'], // dynamic guided stages for current step
+        hand: 'treble',    // active guided stage: 'treble' | 'bass' | 'both'
+        accomp: true,
+        speed: 1.0,
+        loop: false,
+        autoZoom: true,
+        showStaff: true,
+        labelMode: 'ru',   // 'ru' | 'en' | 'off'
+        mode: 'wait',      // 'wait' | 'demo'
+        running: false,
+
+        // Mistake tracking for current attempt
+        mistakes: 0,
+        lastWrongByMidi: new Map(), // debounce wrong key bounce
+        attemptOutcome: null,       // null | 'stage_passed' | 'step_passed' | 'retry_errors'
+        staffErrorFlashUntil: 0,
+
+        // Current step compiled timeline
+        notes: [],
+        barLines: [],
+        waitGroups: [],
+        totalQ: 4,
+        baseQuarterSec: 0.72,
+        leadInQ: 2.0,
+        playheadQ: -2.0,
+        waitingGroup: null,
+        lastFrameTs: 0,
+
+        // Keyboard geometry
+        minMidi: 48,
+        maxMidi: 84,
+        keyMap: new Map(),
+        pressedMidis: new Set(),
+        wrongFlash: new Map(),
+        hitRipples: [],
       };
+
+      const SPEEDS = [0.5, 0.75, 1.0];
 
       function esc(str) {
         return String(str ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      function isTabletLayout() {
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              chapterId: state.chapterId,
+              stepIdx: state.stepIdx,
+              doneSteps: state.doneSteps,
+              handDone: state.handDone,
+              showStaff: state.showStaff,
+              labelMode: state.labelMode,
+            })
+          );
+        } catch (_) {}
+      }
+
+      function loadProgress() {
+        try {
+          const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          if (s.chapterId) state.chapterId = s.chapterId;
+          if (typeof s.stepIdx === 'number') state.stepIdx = s.stepIdx;
+          if (s.doneSteps && typeof s.doneSteps === 'object') state.doneSteps = s.doneSteps;
+          if (s.handDone && typeof s.handDone === 'object') state.handDone = s.handDone;
+          if (typeof s.showStaff === 'boolean') state.showStaff = s.showStaff;
+          if (s.labelMode) state.labelMode = s.labelMode;
+        } catch (_) {}
+      }
+
+      function isTablet() {
         return window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 1024;
       }
 
       function syncBackdrop() {
-        const sb = $('m-sidebar');
-        const bd = $('m-sb-backdrop');
-        if (!sb || !bd) return;
-        const show = isTabletLayout() && !sb.classList.contains('collapsed');
-        bd.classList.toggle('hidden', !show);
+        const sb = $('sidebar');
+        const bd = $('sb-backdrop');
+        bd.classList.toggle('hidden', !(isTablet() && !sb.classList.contains('collapsed')));
       }
 
       function toggleSidebar(forceCollapsed) {
-        const sb = $('m-sidebar');
-        if (!sb) return;
+        const sb = $('sidebar');
         if (typeof forceCollapsed === 'boolean') sb.classList.toggle('collapsed', forceCollapsed);
         else sb.classList.toggle('collapsed');
         syncBackdrop();
+        setTimeout(() => resizeAll(), 210);
       }
 
-      function readPianoState() {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
-        } catch (_) {
-          return {};
+      // ---------- CHAPTER & STEP DATA ----------
+      function getChapter(chId = state.chapterId) {
+        const list = state.data?.route?.chapters || [];
+        return list.find((c) => c.id === chId) || list[0] || null;
+      }
+
+      function getCurriculumChapter(chId = state.chapterId) {
+        const list = state.data?.curriculum?.chapters || [];
+        return list.find((c) => c.id === chId) || list[0] || null;
+      }
+
+      function getStepsForChapter(chId = state.chapterId) {
+        const cur = getCurriculumChapter(chId);
+        if (cur && Array.isArray(cur.steps) && cur.steps.length) return cur.steps;
+        const ch = getChapter(chId);
+        if (!ch) return [];
+        return [{ id: ch.id + '_all', kind: 'finale', label: `Такты ${ch.fromBar}–${ch.toBar}`, short: `${ch.fromBar}–${ch.toBar}`, from: ch.fromBar, to: ch.toBar }];
+      }
+
+      function getCurrentStep() {
+        const steps = getStepsForChapter();
+        return steps[Math.min(state.stepIdx, Math.max(0, steps.length - 1))] || steps[0];
+      }
+
+      function isHandActive(staff) {
+        if (state.hand === 'both') return true;
+        return state.hand === staff;
+      }
+
+      function stageKey(stepId, hand) {
+        return `${stepId}_${hand}`;
+      }
+
+      function compileStepTimeline(preserveHand = false) {
+        const ch = getChapter();
+        const step = getCurrentStep();
+        if (!ch || !step) return;
+        const piece = state.data.pieces[ch.pieceId];
+        if (!piece) return;
+
+        const fromBar = step.from;
+        const toBar = step.to;
+        const defaultBarQ = piece.barQuarters || piece.beatsPerBar || 4;
+        const qMap = piece.barQuartersMap || {};
+        state.baseQuarterSec = Math.max(0.42, Math.min(0.95, piece.baseQuarterSec || 0.7));
+
+        const notes = [];
+        const barLines = [];
+        let cursorQ = 0;
+        let idx = 0;
+        let hasRH = false;
+        let hasLH = false;
+
+        for (let b = fromBar; b <= toBar; b++) {
+          const bq = Number(qMap[String(b)] || defaultBarQ);
+          barLines.push({ bar: b, qStart: cursorQ, qDur: bq });
+          const evs = piece.timeline[String(b)] || [];
+          for (const ev of evs) {
+            if (typeof ev.midi !== 'number') continue;
+            const staff = ev.staff === 'bass' ? 'bass' : 'treble';
+            if (staff === 'treble') hasRH = true;
+            else hasLH = true;
+            notes.push({
+              id: idx++,
+              bar: b,
+              qStart: cursorQ + Number(ev.off || 0),
+              qDur: Math.max(0.22, Number(ev.dur || 0.5)),
+              midi: ev.midi,
+              staff,
+              sp: ev.sp || null,
+              f: ev.f || null,
+              played: false,
+              hit: false,
+              hadError: false,
+            });
+          }
+          cursorQ += bq;
         }
+
+        notes.sort((a, b) => a.qStart - b.qStart || a.midi - b.midi);
+        state.notes = notes;
+        state.barLines = barLines;
+        state.totalQ = Math.max(1, cursorQ);
+        state.leadInQ = 1.9;
+
+        // Build guided stages dynamically for this bar/phrase:
+        // Single bar or phrase with 2 hands -> Right -> Left -> Both (or if Finale -> directly Both, still clickable!)
+        if (hasRH && hasLH) {
+          state.stages = ['treble', 'bass', 'both'];
+        } else if (hasRH) {
+          state.stages = ['treble'];
+        } else {
+          state.stages = ['bass'];
+        }
+
+        if (!preserveHand || !state.stages.includes(state.hand)) {
+          // Pick first unpassed stage in the guided flow!
+          const firstUnpassed = state.stages.find((h) => !state.handDone[stageKey(step.id, h)]);
+          state.hand = firstUnpassed || state.stages[state.stages.length - 1];
+        }
+
+        rebuildWaitGroups();
+        resetPlayhead(false);
+        computeKeyboardRange();
+        buildKeyboardDOM();
+        renderGuideBar();
+        syncControlButtons();
+        updateStatusHUD();
       }
 
-      function computeProgress() {
-        const route = state.route;
-        if (!route) return;
-        const data = readPianoState();
-        const doneStepsMap = (data && data.v2 && data.v2.doneSteps) || {};
-        const chapterProgress = {};
-        let doneChapters = 0;
-        let doneSteps = 0;
-        (route.chapters || []).forEach((ch) => {
-          const ids = ch.stepIds || [];
-          const doneInCh = ids.filter((sid) => !!doneStepsMap[sid]).length;
-          chapterProgress[ch.id] = { done: doneInCh, total: ids.length };
-          doneSteps += doneInCh;
-          if (ids.length > 0 && doneInCh >= ids.length) doneChapters += 1;
+      function rebuildWaitGroups() {
+        const groups = [];
+        for (const n of state.notes) {
+          if (!isHandActive(n.staff)) continue;
+          const last = groups[groups.length - 1];
+          if (last && Math.abs(last.q - n.qStart) < 0.03) {
+            last.notes.push(n);
+            last.midis.add(n.midi);
+          } else {
+            groups.push({
+              q: n.qStart,
+              notes: [n],
+              midis: new Set([n.midi]),
+              hitMidis: new Set(),
+              done: false,
+            });
+          }
+        }
+        state.waitGroups = groups;
+      }
+
+      function resetPlayhead(autoStart = false) {
+        state.playheadQ = -state.leadInQ;
+        state.waitingGroup = null;
+        state.mistakes = 0;
+        state.lastWrongByMidi.clear();
+        state.attemptOutcome = null;
+        state.notes.forEach((n) => { n.played = false; n.hit = false; n.hadError = false; });
+        state.waitGroups.forEach((g) => { g.done = false; g.hitMidis.clear(); });
+        if (autoStart) {
+          state.running = true;
+          state.lastFrameTs = performance.now();
+        }
+        renderGuideBar();
+        syncControlButtons();
+        updateKeyboardTargets();
+        updateStatusHUD();
+      }
+
+      // ---------- SMART AUTO-ZOOM KEYBOARD ----------
+      function computeKeyboardRange() {
+        if (!state.autoZoom) {
+          state.minMidi = 36;
+          state.maxMidi = 96;
+          return;
+        }
+        const ch = getChapter();
+        const piece = ch ? state.data.pieces[ch.pieceId] : null;
+        let lo = 127, hi = 0;
+        if (piece) {
+          for (let b = ch.fromBar; b <= ch.toBar; b++) {
+            for (const ev of piece.timeline[String(b)] || []) {
+              if (typeof ev.midi === 'number') {
+                if (ev.midi < lo) lo = ev.midi;
+                if (ev.midi > hi) hi = ev.midi;
+              }
+            }
+          }
+        }
+        if (lo > hi) { lo = 48; hi = 84; }
+        lo = Math.max(24, lo - 4);
+        hi = Math.min(108, hi + 4);
+        if (hi - lo < 28) {
+          const pad = Math.ceil((28 - (hi - lo)) / 2);
+          lo = Math.max(24, lo - pad);
+          hi = Math.min(108, hi + pad);
+        }
+        while (BLACK_PCS.has(lo % 12) && lo > 24) lo--;
+        while (BLACK_PCS.has(hi % 12) && hi < 108) hi++;
+        state.minMidi = lo;
+        state.maxMidi = hi;
+      }
+
+      function computeKeyGeometry(width) {
+        const whites = [];
+        for (let m = state.minMidi; m <= state.maxMidi; m++) {
+          if (!BLACK_PCS.has(m % 12)) whites.push(m);
+        }
+        const whiteW = width / Math.max(1, whites.length);
+        const blackW = whiteW * 0.62;
+        const map = new Map();
+
+        let wIdx = 0;
+        for (let m = state.minMidi; m <= state.maxMidi; m++) {
+          const pc = m % 12;
+          if (!BLACK_PCS.has(pc)) {
+            map.set(m, { midi: m, isBlack: false, x: wIdx * whiteW, w: whiteW });
+            wIdx++;
+          } else {
+            const boundaryX = wIdx * whiteW;
+            map.set(m, { midi: m, isBlack: true, x: boundaryX - blackW * 0.5, w: blackW });
+          }
+        }
+        state.keyMap = map;
+      }
+
+      function buildKeyboardDOM() {
+        const dock = $('kb-dock');
+        const width = dock.clientWidth || window.innerWidth;
+        computeKeyGeometry(width);
+        dock.innerHTML = '';
+
+        const ordered = [...state.keyMap.values()].sort((a, b) => Number(a.isBlack) - Number(b.isBlack));
+        for (const k of ordered) {
+          const el = document.createElement('div');
+          el.className = k.isBlack ? 'kb-key-b' : 'kb-key-w';
+          if (k.midi === 60) el.classList.add('is-c4');
+          el.style.left = `${k.x}px`;
+          el.style.width = `${k.w}px`;
+          el.dataset.midi = String(k.midi);
+
+          if (state.labelMode !== 'off') {
+            if (!k.isBlack) {
+              const lbl = document.createElement('span');
+              lbl.className = 'kb-lbl';
+              const oct = Math.floor(k.midi / 12) - 1;
+              const baseName = noteLabel(k.midi);
+              lbl.textContent = k.midi === 60 ? `${baseName}₄` : (k.midi % 12 === 0 && k.w >= 26 ? `${baseName}${oct}` : baseName);
+              if (k.w < 24) lbl.style.fontSize = '8.5px';
+              el.appendChild(lbl);
+            } else if (k.w >= 17) {
+              const lbl = document.createElement('span');
+              lbl.className = 'kb-lbl-b';
+              lbl.textContent = noteLabel(k.midi, true);
+              if (k.w < 22) lbl.style.fontSize = '7.5px';
+              el.appendChild(lbl);
+            }
+          }
+
+          el.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            onUserNoteOn(k.midi, 'pointer');
+          });
+          el.addEventListener('pointerup', () => onUserNoteOff(k.midi));
+          el.addEventListener('pointerleave', () => onUserNoteOff(k.midi));
+          dock.appendChild(el);
+          k.el = el;
+        }
+        updateKeyboardTargets();
+      }
+
+      function updateKeyboardTargets() {
+        state.keyMap.forEach((k) => {
+          if (!k.el) return;
+          k.el.classList.remove('target-rh', 'target-lh', 'pressed', 'wrong');
+          const oldF = k.el.querySelector('.kb-finger');
+          if (oldF) oldF.remove();
         });
-        state.progress = { doneChapters, doneSteps, chapterProgress };
-        return data;
-      }
 
-      function currentChapter() {
-        const list = state.route?.chapters || [];
-        return list.find((c) => c.id === state.chapterId) || list[0] || null;
-      }
+        const targetGroup =
+          state.waitingGroup ||
+          (state.mode === 'wait' ? state.waitGroups.find((g) => !g.done && g.q - state.playheadQ < 1.8) : null);
 
-      function applyTheme(theme) {
-        state.theme = theme === 'dark' ? 'dark' : 'light';
-        document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : '';
-        localStorage.setItem(THEME_KEY, state.theme);
-        if ($('btn-theme')) $('btn-theme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
-        if ($('frame-piano')?.contentWindow) {
-          try {
-            $('frame-piano').contentWindow.postMessage({ type: 'hub-set-theme', theme: state.theme }, '*');
-          } catch (_) {}
+        if (targetGroup) {
+          for (const n of targetGroup.notes) {
+            if (targetGroup.hitMidis.has(n.midi)) continue;
+            const k = state.keyMap.get(n.midi);
+            if (!k || !k.el) continue;
+            k.el.classList.add(n.staff === 'bass' ? 'target-lh' : 'target-rh');
+            if (n.f) {
+              const badge = document.createElement('span');
+              badge.className = `kb-finger ${n.staff === 'bass' ? 'lh' : 'rh'}`;
+              badge.textContent = String(n.f);
+              k.el.prepend(badge);
+            }
+          }
         }
-      }
 
-      function getUnlockIndex() {
-        const chapters = state.route?.chapters || [];
-        const chProg = state.progress.chapterProgress || {};
-        let highestDone = -1;
-        let firstUndone = -1;
-        chapters.forEach((ch, idx) => {
-          const p = chProg[ch.id];
-          const done = p && p.total > 0 && p.done >= p.total;
-          if (done) highestDone = idx;
-          else if (firstUndone === -1) firstUndone = idx;
+        if (state.mode === 'demo' && state.running) {
+          for (const n of state.notes) {
+            if (n.qStart <= state.playheadQ && state.playheadQ <= n.qStart + n.qDur * 0.92) {
+              const k = state.keyMap.get(n.midi);
+              if (k && k.el) k.el.classList.add(n.staff === 'bass' ? 'target-lh' : 'target-rh');
+            }
+          }
+        }
+
+        const now = performance.now();
+        state.pressedMidis.forEach((m) => {
+          const k = state.keyMap.get(m);
+          if (k && k.el) k.el.classList.add('pressed');
         });
-        const activeIdx = chapters.findIndex((c) => c.id === state.chapterId);
-        const frontier = Math.max(0, highestDone + 1, firstUndone === -1 ? chapters.length - 1 : firstUndone, activeIdx);
-        return Math.min(chapters.length - 1, frontier);
+        state.wrongFlash.forEach((exp, m) => {
+          if (exp > now) {
+            const k = state.keyMap.get(m);
+            if (k && k.el) k.el.classList.add('wrong');
+          } else {
+            state.wrongFlash.delete(m);
+          }
+        });
       }
 
-      function isSpoilerFree() {
-        if (state.mode === 'free') return false;
-        return localStorage.getItem(MYSTERY_KEY) !== '0';
-      }
+      // ---------- USER INPUT & MISTAKE VERIFICATION ----------
+      function onUserNoteOn(midi, source) {
+        ensureAudio();
+        state.pressedMidis.add(midi);
+        playPianoNote(midi, 1.3, 0.72);
 
-      function isChapterUnlocked(idx) {
-        if (!isSpoilerFree()) return true;
-        return idx <= getUnlockIndex();
-      }
-
-      function updateSpoilerUI() {
-        const btn = $('m-spoiler-toggle');
-        if (!btn) return;
-        btn.style.display = state.mode === 'free' ? 'none' : '';
-        const on = localStorage.getItem(MYSTERY_KEY) !== '0';
-        btn.classList.toggle('on', on);
-        if ($('m-spoiler-ico')) $('m-spoiler-ico').textContent = on ? '🔮' : '👁';
-        if ($('m-spoiler-lbl')) $('m-spoiler-lbl').textContent = on ? 'Без спойлеров · вкл' : 'Открыты все серии';
-      }
-
-      function updateCrumbAndStory() {
-        const ch = currentChapter();
-        if (!ch || !state.route) return;
-        const s = (state.route.seasons || []).find((x) => x.id === ch.season);
-        const crumbText =
-          state.mode === 'free'
-            ? ''
-            : `Сезон ${s?.roman || ch.season}${s ? ` · ${s.title}` : ''} · Серия ${ch.num} из ${state.route.chapters.length}`;
-
-        if ($('frame-piano')?.contentWindow) {
-          try {
-            $('frame-piano').contentWindow.postMessage({ type: 'hub-update-crumb', text: crumbText }, '*');
-          } catch (_) {}
+        if (state.mode === 'wait' && !state.running && !state.attemptOutcome) {
+          const first = state.waitGroups.find((g) => !g.done);
+          if (first && first.midis.has(midi)) {
+            state.running = true;
+            state.playheadQ = first.q;
+            state.waitingGroup = first;
+            state.lastFrameTs = performance.now();
+            syncControlButtons();
+          }
         }
 
-        $('m-mode-plan').classList.toggle('active', state.mode !== 'free');
-        $('m-mode-free').classList.toggle('active', state.mode === 'free');
-        $('m-main')?.classList.toggle('is-free', state.mode === 'free');
-        renderInlineStory(ch);
-      }
+        if (state.mode === 'wait' && state.running) {
+          let g = state.waitingGroup;
+          if (!g) {
+            const nextG = state.waitGroups.find((x) => !x.done);
+            if (nextG && nextG.q - state.playheadQ <= 0.45 && nextG.midis.has(midi)) {
+              g = nextG;
+            }
+          }
 
-      function renderInlineStory(ch) {
-        const panel = $('m-story-panel');
-        if (!panel || !state.route || !ch || state.mode === 'free') return;
-
-        const chapters = state.route.chapters || [];
-        const s = (state.route.seasons || []).find((x) => x.id === ch.season);
-        const piece = (state.route.pieces || {})[ch.pieceId] || {};
-
-        panel.innerHTML = `
-          <div class="m-story-inner">
-            <div class="m-story-top">
-              <div class="m-story-badges">
-                <button class="m-story-menu-btn" id="ms-menu-btn" type="button" title="Открыть список сезонов и серий">☰ Серии</button>
-                <button class="story-season-pill" id="ms-season-toggle" type="button" title="Раскрыть контекст всего сезона">
-                  ${s ? `📖 Сезон ${esc(s.roman || s.id)} · ${esc(s.title)} ▾` : `Сезон ${ch.season}`}
-                </button>
-                <span class="story-ep-pill">Серия ${ch.num} из ${chapters.length} · т. ${ch.fromBar}–${ch.toBar}</span>
-              </div>
-              <button class="m-story-jump" id="ms-jump-top" type="button">↓ К пианино</button>
-            </div>
-
-            ${
-              s && s.lead
-                ? `
-                  <div class="m-season-drawer hidden" id="ms-season-drawer">
-                    <div class="m-season-drawer-title">Сезон ${esc(s.roman || s.id)} · ${esc(s.title)}</div>
-                    <p>${esc(s.lead)}</p>
-                  </div>
-                `
-                : ''
+          if (g && g.midis.has(midi)) {
+            g.hitMidis.add(midi);
+            const matchedNote = g.notes.find((n) => n.midi === midi);
+            if (matchedNote) matchedNote.hit = true;
+            const k = state.keyMap.get(midi);
+            if (k) {
+              state.hitRipples.push({
+                midi,
+                x: k.x + k.w * 0.5,
+                w: k.w,
+                color: matchedNote?.staff === 'bass' ? '#60a5fa' : '#fbbf24',
+                ts: performance.now(),
+              });
             }
 
+            let allHit = true;
+            g.midis.forEach((reqM) => { if (!g.hitMidis.has(reqM)) allHit = false; });
+
+            if (allHit) {
+              g.done = true;
+              g.notes.forEach((n) => { n.played = true; n.hit = true; });
+              if (state.waitingGroup === g) state.waitingGroup = null;
+              if (state.playheadQ < g.q) state.playheadQ = g.q + 0.005;
+              else state.playheadQ += 0.005;
+              state.lastFrameTs = performance.now();
+            }
+          } else if (state.waitingGroup) {
+            // Count mistake (with 350ms debounce per key)
+            const now = performance.now();
+            const prevWrong = state.lastWrongByMidi.get(midi) || 0;
+            if (now - prevWrong > 350) {
+              state.lastWrongByMidi.set(midi, now);
+              state.mistakes += 1;
+              state.waitingGroup.notes.forEach((n) => { if (!n.hit) n.hadError = true; });
+              state.staffErrorFlashUntil = now + 320;
+              renderGuideBar();
+            }
+            state.wrongFlash.set(midi, now + 300);
+          }
+        }
+
+        updateKeyboardTargets();
+        updateStatusHUD();
+      }
+
+      function onUserNoteOff(midi) {
+        state.pressedMidis.delete(midi);
+        updateKeyboardTargets();
+      }
+
+      // ---------- STAGE COMPLETION & GUIDED PROGRESSION ----------
+      function handleWaitFinish() {
+        const step = getCurrentStep();
+        if (!step) return;
+
+        if (state.mistakes > 0) {
+          // Real error check: must play cleanly (0 errors) to pass stage!
+          state.attemptOutcome = 'retry_errors';
+          showToast(`Было ошибок: ${state.mistakes} — сыграй ещё раз чисто (0 ошибок)`);
+          if (state.loop) {
+            resetPlayhead(true);
+          } else {
+            state.running = false;
+            syncControlButtons();
+            updateStatusHUD();
+          }
+          return;
+        }
+
+        // CLEAN PASS (0 errors)!
+        state.handDone[stageKey(step.id, state.hand)] = true;
+        const curStageIdx = state.stages.indexOf(state.hand);
+        const isFinalStage = state.hand === 'both' || curStageIdx === state.stages.length - 1;
+
+        if (isFinalStage) {
+          state.doneSteps[step.id] = true;
+          saveProgress();
+          renderStepsBar();
+          renderSidebar();
+          renderGuideBar();
+          state.attemptOutcome = 'step_passed';
+          showToast(`🏆 Шаг «${step.short || step.label}» сдан чисто!`);
+          if (state.loop) {
+            resetPlayhead(true);
+          } else {
+            state.running = false;
+            syncControlButtons();
+            updateStatusHUD();
+          }
+        } else {
+          // Advance automatically to the next stage in guided track (e.g. Right -> Left -> Both)!
+          saveProgress();
+          renderGuideBar();
+          const nextHand = state.stages[curStageIdx + 1];
+          const nextName = nextHand === 'bass' ? 'Левая рука' : (nextHand === 'both' ? 'Обе руки вместе' : 'Правая рука');
+          showToast(`✓ Чисто! Переходим дальше: ${nextName}`);
+          state.hand = nextHand;
+          rebuildWaitGroups();
+          renderGuideBar();
+          resetPlayhead(true);
+        }
+      }
+
+      // ---------- WEB MIDI ----------
+      let midiAccess = null;
+      async function connectMidi() {
+        const btn = $('btn-midi');
+        if (!navigator.requestMIDIAccess) {
+          showToast('Web MIDI работает в Chrome (на HTTPS или localhost)');
+          return;
+        }
+        try {
+          midiAccess = await navigator.requestMIDIAccess();
+          const bindInputs = () => {
+            let count = 0;
+            let name = '';
+            midiAccess.inputs.forEach((inp) => {
+              count++;
+              name = inp.name || 'MIDI';
+              inp.onmidimessage = (e) => {
+                const [status, note, vel] = e.data;
+                const cmd = status & 0xf0;
+                if (cmd === 0x90 && vel > 0) onUserNoteOn(note, 'midi');
+                else if (cmd === 0x80 || (cmd === 0x90 && vel === 0)) onUserNoteOff(note);
+              };
+            });
+            btn.classList.remove('midi-ok', 'midi-wait');
+            if (count > 0) {
+              btn.classList.add('midi-ok');
+              btn.textContent = '🎹 MIDI подключено';
+              showToast(`Подключено: ${name}`);
+            } else {
+              btn.classList.add('midi-wait');
+              btn.textContent = '🎹 Жду пианино…';
+              showToast('Пианино не найдено — подключи USB-кабель');
+            }
+          };
+          bindInputs();
+          midiAccess.onstatechange = bindInputs;
+        } catch (err) {
+          showToast('Нет доступа к MIDI: разреши доступ в браузере');
+        }
+      }
+
+      // ---------- SYNCHRONIZED TOP GRAND STAFF RENDERER ----------
+      const staffCanvas = $('staff-canvas');
+      const sctx = staffCanvas.getContext('2d');
+      let staffW = 800;
+      let staffH = 136;
+
+      function drawSynchronizedStaff(now) {
+        if (!state.showStaff) return;
+        const ch = getChapter();
+        const piece = ch && state.data ? state.data.pieces[ch.pieceId] : null;
+        const preferSharps = !!piece?.preferSharps;
+
+        sctx.save();
+        sctx.scale(dpr, dpr);
+
+        // Warm crisp paper background
+        sctx.fillStyle = now < state.staffErrorFlashUntil ? '#fff5f5' : '#fafaf7';
+        sctx.fillRect(0, 0, staffW, staffH);
+
+        const clefRailW = 48;
+        const contentW = Math.max(120, staffW - clefRailW - 24);
+        const lineGap = staffH < 124 ? 7 : 8;
+        const halfStep = lineGap / 2;
+        const trebleTop = staffH < 124 ? 18 : 22;
+        const trebleBottom = trebleTop + lineGap * 4; // E4 = diatonic 30
+        const bassTop = trebleBottom + (staffH < 124 ? 22 : 26);
+        const bassBottom = bassTop + lineGap * 4;     // G2 = diatonic 18
+
+        // Horizontal scale: fit whole step cleanly if <= 10 quarters, else smooth scrolling ribbon!
+        const minPxPerQ = 76;
+        const fitPxPerQ = contentW / Math.max(2, state.totalQ + 0.8);
+        const scrollNeeded = fitPxPerQ < minPxPerQ;
+        const pxPerQ = scrollNeeded ? minPxPerQ : Math.min(130, fitPxPerQ);
+
+        const anchorX = clefRailW + (scrollNeeded ? contentW * 0.28 : 28);
+        const clampedHead = Math.max(0, Math.min(state.totalQ, state.playheadQ));
+        const scrollOffsetQ = scrollNeeded ? Math.max(0, clampedHead - 0.6) : 0;
+        const qToX = (q) => (scrollNeeded ? anchorX + (q - scrollOffsetQ) * pxPerQ : clefRailW + 24 + q * pxPerQ);
+
+        // Draw 5 staff lines for Treble & Bass across full width
+        sctx.strokeStyle = '#cbd5e1';
+        sctx.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          const yt = trebleTop + i * lineGap;
+          sctx.beginPath(); sctx.moveTo(10, yt); sctx.lineTo(staffW - 10, yt); sctx.stroke();
+          const yb = bassTop + i * lineGap;
+          sctx.beginPath(); sctx.moveTo(10, yb); sctx.lineTo(staffW - 10, yb); sctx.stroke();
+        }
+
+        // Clip scrolling music area to right of clef rail
+        sctx.save();
+        sctx.beginPath();
+        sctx.rect(clefRailW, 0, staffW - clefRailW, staffH);
+        sctx.clip();
+
+        // Bar lines & bar numbers
+        for (const bl of state.barLines) {
+          const bx = qToX(bl.qStart);
+          if (bx >= clefRailW - 10 && bx <= staffW + 10) {
+            sctx.strokeStyle = '#94a3b8';
+            sctx.lineWidth = 1.2;
+            sctx.beginPath();
+            sctx.moveTo(bx, trebleTop);
+            sctx.lineTo(bx, bassBottom);
+            sctx.stroke();
+
+            sctx.fillStyle = '#64748b';
+            sctx.font = '700 10px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+            sctx.textAlign = 'left';
+            sctx.textBaseline = 'bottom';
+            sctx.fillText(String(bl.bar), bx + 4, trebleTop - 5);
+          }
+        }
+        // Final closing barline
+        const endX = qToX(state.totalQ);
+        if (endX >= clefRailW && endX <= staffW + 10) {
+          sctx.strokeStyle = '#475569';
+          sctx.lineWidth = 1.8;
+          sctx.beginPath(); sctx.moveTo(endX, trebleTop); sctx.lineTo(endX, bassBottom); sctx.stroke();
+        }
+
+        // Live Moving Playhead Cursor (locked 1:1 to Falling Notes below!)
+        if (state.playheadQ >= -0.4) {
+          const px = qToX(Math.max(0, state.playheadQ));
+          const isWaitNow = !!state.waitingGroup;
+          sctx.fillStyle = isWaitNow ? 'rgba(245, 158, 11, 0.16)' : 'rgba(124, 58, 237, 0.12)';
+          sctx.fillRect(px - 8, trebleTop - 8, 16, bassBottom - trebleTop + 16);
+          sctx.strokeStyle = isWaitNow ? '#d97706' : '#7c3aed';
+          sctx.lineWidth = 2;
+          sctx.beginPath();
+          sctx.moveTo(px, trebleTop - 8);
+          sctx.lineTo(px, bassBottom + 8);
+          sctx.stroke();
+        }
+
+        // Draw Notes on Grand Staff
+        const drawStaffNotes = (onlyActive) => {
+          for (const n of state.notes) {
+            const active = isHandActive(n.staff);
+            if (active !== onlyActive) continue;
+
+            const nx = qToX(n.qStart);
+            if (nx < clefRailW - 20 || nx > staffW + 20) continue;
+
+            const sp = getNoteSpelling(n, preferSharps);
+            const dia = sp.oct * 7 + sp.step;
+            const isBass = n.staff === 'bass';
+            const refDia = isBass ? 18 : 30; // G2 for bass bottom line, E4 for treble bottom line
+            const refY = isBass ? bassBottom : trebleBottom;
+            const ny = refY - (dia - refDia) * halfStep;
+
+            // Clamp extreme visual outliers gently inside canvas
+            const clampedY = Math.max(8, Math.min(staffH - 8, ny));
+
+            const isWaiting = !!(state.waitingGroup && state.waitingGroup.notes.includes(n) && !n.hit);
+            const isDemoNow = state.mode === 'demo' && state.running && n.qStart <= state.playheadQ && state.playheadQ <= n.qStart + n.qDur * 0.9;
+
+            let color = '#1e293b';
+            if (!active) color = '#cbd5e1';
+            else if (n.hit) color = '#16a34a';
+            else if (isWaiting || isDemoNow) color = isBass ? '#2563eb' : '#d97706';
+            else if (n.hadError) color = '#dc2626';
+            else color = isBass ? '#1e3a8a' : '#451a03';
+
+            // Ledger lines if outside the 5 lines
+            const topLineY = isBass ? bassTop : trebleTop;
+            const botLineY = isBass ? bassBottom : trebleBottom;
+            sctx.strokeStyle = active ? '#64748b' : '#cbd5e1';
+            sctx.lineWidth = 1;
+            if (clampedY < topLineY - halfStep) {
+              for (let ly = topLineY - lineGap; ly >= clampedY - 1; ly -= lineGap) {
+                sctx.beginPath(); sctx.moveTo(nx - 8, ly); sctx.lineTo(nx + 8, ly); sctx.stroke();
+              }
+            } else if (clampedY > botLineY + halfStep) {
+              for (let ly = botLineY + lineGap; ly <= clampedY + 1; ly += lineGap) {
+                sctx.beginPath(); sctx.moveTo(nx - 8, ly); sctx.lineTo(nx + 8, ly); sctx.stroke();
+              }
+            }
+
+            // Soft glow halo on active/waiting note
+            if (isWaiting || isDemoNow) {
+              sctx.save();
+              sctx.fillStyle = isBass ? 'rgba(37, 99, 235, 0.22)' : 'rgba(217, 119, 6, 0.24)';
+              sctx.beginPath();
+              sctx.arc(nx, clampedY, 9.5, 0, Math.PI * 2);
+              sctx.fill();
+              sctx.restore();
+            }
+
+            // Accidental symbol if altered
+            if (sp.alter !== 0) {
+              sctx.fillStyle = color;
+              sctx.font = '700 11px -apple-system, BlinkMacSystemFont, serif';
+              sctx.textAlign = 'right';
+              sctx.textBaseline = 'middle';
+              sctx.fillText(sp.alter > 0 ? '♯' : '♭', nx - 6.5, clampedY + 0.5);
+            }
+
+            // Notehead (hollow for half/whole, filled for quarter/eighth)
+            const isHollow = n.qDur >= 1.85;
+            sctx.save();
+            sctx.translate(nx, clampedY);
+            sctx.rotate(-0.24);
+            sctx.beginPath();
+            sctx.ellipse(0, 0, 5.2, 3.7, 0, 0, Math.PI * 2);
+            if (isHollow) {
+              sctx.fillStyle = '#fafaf7';
+              sctx.fill();
+              sctx.lineWidth = 1.7;
+              sctx.strokeStyle = color;
+              sctx.stroke();
+            } else {
+              sctx.fillStyle = color;
+              sctx.fill();
+            }
+            sctx.restore();
+
+            // Stem (for notes shorter than whole note)
+            if (n.qDur < 3.6) {
+              const midY = (topLineY + botLineY) / 2;
+              const stemUp = clampedY >= midY;
+              sctx.strokeStyle = color;
+              sctx.lineWidth = 1.3;
+              sctx.beginPath();
+              if (stemUp) {
+                sctx.moveTo(nx + 4.5, clampedY - 1);
+                sctx.lineTo(nx + 4.5, clampedY - 22);
+              } else {
+                sctx.moveTo(nx - 4.5, clampedY + 1);
+                sctx.lineTo(nx - 4.5, clampedY + 22);
+              }
+              sctx.stroke();
+
+              // Eighth flag hint
+              if (n.qDur <= 0.6) {
+                sctx.beginPath();
+                if (stemUp) {
+                  sctx.moveTo(nx + 4.5, clampedY - 22);
+                  sctx.quadraticCurveTo(nx + 10, clampedY - 18, nx + 9, clampedY - 12);
+                } else {
+                  sctx.moveTo(nx - 4.5, clampedY + 22);
+                  sctx.quadraticCurveTo(nx + 1, clampedY + 18, nx, clampedY + 12);
+                }
+                sctx.stroke();
+              }
+            }
+          }
+        };
+
+        drawStaffNotes(false);
+        drawStaffNotes(true);
+        sctx.restore(); // end clip
+
+        // Left Sticky Clef Rail (drawn on top so scrolling notes tuck cleanly under clefs!)
+        sctx.fillStyle = now < state.staffErrorFlashUntil ? '#fff5f5' : '#fafaf7';
+        sctx.fillRect(0, 0, clefRailW, staffH);
+        // Redraw staff lines inside clef rail
+        sctx.strokeStyle = '#cbd5e1';
+        sctx.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          const yt = trebleTop + i * lineGap;
+          sctx.beginPath(); sctx.moveTo(10, yt); sctx.lineTo(clefRailW, yt); sctx.stroke();
+          const yb = bassTop + i * lineGap;
+          sctx.beginPath(); sctx.moveTo(10, yb); sctx.lineTo(clefRailW, yb); sctx.stroke();
+        }
+        // System bracket line
+        sctx.strokeStyle = '#334155';
+        sctx.lineWidth = 2;
+        sctx.beginPath(); sctx.moveTo(10, trebleTop); sctx.lineTo(10, bassBottom); sctx.stroke();
+
+        // Treble & Bass Clef glyphs
+        sctx.fillStyle = '#1e293b';
+        sctx.textAlign = 'center';
+        sctx.textBaseline = 'middle';
+        sctx.font = `${Math.round(lineGap * 5.2)}px "Apple Symbols", "Segoe UI Symbol", Georgia, serif`;
+        sctx.fillText('𝄞', 27, trebleTop + lineGap * 2.1);
+        sctx.font = `${Math.round(lineGap * 3.8)}px "Apple Symbols", "Segoe UI Symbol", Georgia, serif`;
+        sctx.fillText('𝄢', 27, bassTop + lineGap * 1.85);
+
+        sctx.restore();
+      }
+
+      // ---------- 60 FPS WATERFALL RENDERER ----------
+      const canvas = $('wf-canvas');
+      const ctx = canvas.getContext('2d');
+      let dpr = window.devicePixelRatio || 1;
+      let canvasW = 800;
+      let canvasH = 400;
+      const VISIBLE_QUARTERS = 5.4;
+
+      function resizeAll() {
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+
+        if (state.showStaff) {
+          const strip = $('staff-strip');
+          staffW = strip.clientWidth || window.innerWidth;
+          staffH = strip.clientHeight || 136;
+          staffCanvas.width = Math.round(staffW * dpr);
+          staffCanvas.height = Math.round(staffH * dpr);
+          staffCanvas.style.width = `${staffW}px`;
+          staffCanvas.style.height = `${staffH}px`;
+        }
+
+        const wrap = $('wf-wrap');
+        canvasW = wrap.clientWidth || window.innerWidth;
+        canvasH = wrap.clientHeight || 320;
+        canvas.width = Math.round(canvasW * dpr);
+        canvas.height = Math.round(canvasH * dpr);
+        canvas.style.width = `${canvasW}px`;
+        canvas.style.height = `${canvasH}px`;
+
+        buildKeyboardDOM();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        const rad = Math.min(r, w * 0.5, h * 0.5);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.lineTo(x + w - rad, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + rad);
+        c.lineTo(x + w, y + h - rad);
+        c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        c.lineTo(x + rad, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - rad);
+        c.lineTo(x, y + rad);
+        c.quadraticCurveTo(x, y, x + rad, y);
+        c.closePath();
+      }
+
+      function updateSimulation(now) {
+        if (!state.running) return;
+        const dtSec = Math.min(0.05, Math.max(0, (now - state.lastFrameTs) / 1000));
+        state.lastFrameTs = now;
+        const dq = (dtSec / state.baseQuarterSec) * state.speed;
+
+        if (state.mode === 'demo') {
+          const prevQ = state.playheadQ;
+          state.playheadQ += dq;
+
+          for (const n of state.notes) {
+            if (!n.played && n.qStart <= state.playheadQ) {
+              n.played = true;
+              const active = isHandActive(n.staff);
+              if (active || state.accomp) {
+                const durSec = (n.qDur * state.baseQuarterSec) / state.speed;
+                playPianoNote(n.midi, durSec, active ? 0.65 : 0.34);
+                const k = state.keyMap.get(n.midi);
+                if (k) {
+                  state.hitRipples.push({
+                    midi: n.midi, x: k.x + k.w * 0.5, w: k.w,
+                    color: n.staff === 'bass' ? '#60a5fa' : '#fbbf24', ts: now,
+                  });
+                }
+              }
+            }
+          }
+
+          if (state.playheadQ > state.totalQ + 0.55) {
+            if (state.loop) resetPlayhead(true);
+            else { state.running = false; syncControlButtons(); updateStatusHUD(); }
+          }
+          if (Math.floor(prevQ * 8) !== Math.floor(state.playheadQ * 8)) updateKeyboardTargets();
+          return;
+        }
+
+        // WAIT MODE
+        if (state.waitingGroup) return;
+
+        const nextG = state.waitGroups.find((g) => !g.done);
+        const targetQ = state.playheadQ + dq;
+
+        if (state.accomp && state.hand !== 'both') {
+          const limitQ = nextG ? Math.min(targetQ, nextG.q + 0.01) : targetQ;
+          for (const n of state.notes) {
+            if (!isHandActive(n.staff) && !n.played && n.qStart <= limitQ) {
+              n.played = true;
+              const durSec = (n.qDur * state.baseQuarterSec) / state.speed;
+              playPianoNote(n.midi, durSec, 0.36);
+            }
+          }
+        }
+
+        if (nextG && targetQ >= nextG.q) {
+          state.playheadQ = nextG.q;
+          state.waitingGroup = nextG;
+          updateKeyboardTargets();
+          updateStatusHUD();
+          return;
+        }
+
+        state.playheadQ = targetQ;
+
+        if (!nextG && state.playheadQ >= state.totalQ + 0.3) {
+          handleWaitFinish();
+        }
+      }
+
+      function drawFrame(now) {
+        updateSimulation(now);
+        drawSynchronizedStaff(now);
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#0d111a';
+        ctx.fillRect(0, 0, canvasW, canvasH);
+
+        // Subtle key lanes
+        state.keyMap.forEach((k) => {
+          if (!k.isBlack) {
+            if (k.midi % 12 === 0) {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+              ctx.fillRect(k.x, 0, 1.2, canvasH);
+            }
+            if (k.midi === 60) {
+              ctx.fillStyle = 'rgba(167, 139, 250, 0.06)';
+              ctx.fillRect(k.x, 0, k.w, canvasH);
+            }
+          } else {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+            ctx.fillRect(k.x, 0, k.w, canvasH);
+          }
+        });
+
+        const pxPerQ = canvasH / VISIBLE_QUARTERS;
+        const hitY = canvasH - 4;
+        const qToY = (q) => hitY - (q - state.playheadQ) * pxPerQ;
+
+        // Horizontal Bar Lines & Beat Grid
+        for (const bl of state.barLines) {
+          const yBar = qToY(bl.qStart);
+          if (yBar >= -20 && yBar <= canvasH + 20) {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(0, yBar); ctx.lineTo(canvasW, yBar); ctx.stroke();
+
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+            ctx.font = '700 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(`Такт ${bl.bar}`, 10, yBar - 4);
+          }
+          for (let beat = 1; beat < bl.qDur; beat++) {
+            const yBeat = qToY(bl.qStart + beat);
+            if (yBeat >= 0 && yBeat <= canvasH) {
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(0, yBeat); ctx.lineTo(canvasW, yBeat); ctx.stroke();
+            }
+          }
+        }
+
+        const drawPass = (onlyActive) => {
+          for (const n of state.notes) {
+            const active = isHandActive(n.staff);
+            if (active !== onlyActive) continue;
+
+            const k = state.keyMap.get(n.midi);
+            if (!k) continue;
+
+            const yBottom = qToY(n.qStart);
+            const rawH = Math.max(18, n.qDur * pxPerQ - 4);
+            const yTop = yBottom - rawH;
+            if (yBottom < -10 || yTop > canvasH + 10) continue;
+
+            const pad = k.isBlack ? 1 : 2.5;
+            const x = k.x + pad;
+            const w = Math.max(8, k.w - pad * 2);
+            const isWaitingNote = !!(state.waitingGroup && state.waitingGroup.notes.includes(n) && !n.hit);
+
+            ctx.save();
+            if (!active) ctx.globalAlpha = 0.22;
+            else if (n.hit) ctx.globalAlpha = 0.45;
+
+            const grad = ctx.createLinearGradient(x, yTop, x, yBottom);
+            if (n.hit) {
+              grad.addColorStop(0, '#4ade80');
+              grad.addColorStop(1, '#16a34a');
+            } else if (n.staff === 'bass') {
+              grad.addColorStop(0, k.isBlack ? '#818cf8' : '#60a5fa');
+              grad.addColorStop(1, k.isBlack ? '#4f46e5' : '#2563eb');
+            } else {
+              grad.addColorStop(0, k.isBlack ? '#fb923c' : '#fcd34d');
+              grad.addColorStop(1, k.isBlack ? '#ea580c' : '#d97706');
+            }
+
+            if (isWaitingNote) {
+              ctx.shadowColor = n.staff === 'bass' ? 'rgba(96, 165, 250, 0.85)' : 'rgba(251, 191, 36, 0.9)';
+              ctx.shadowBlur = 16;
+            }
+
+            roundRect(ctx, x, yTop, w, rawH, 6);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            if (active) {
+              ctx.lineWidth = isWaitingNote ? 2 : 1;
+              ctx.strokeStyle = isWaitingNote ? '#ffffff' : 'rgba(255,255,255,0.28)';
+              ctx.stroke();
+            }
+
+            // Finger pill + Note name inside falling bar
+            if (active && w >= 14 && rawH >= 18) {
+              ctx.shadowBlur = 0;
+              const nText = state.labelMode !== 'off' ? noteLabel(n.midi, w < 28) : '';
+              const hasFinger = !!n.f;
+              const cx = x + w * 0.5;
+
+              if (hasFinger && nText && rawH >= 38) {
+                const badgeR = Math.min(9.5, Math.max(6.5, w * 0.34));
+                const badgeY = yBottom - badgeR - 4;
+                ctx.beginPath();
+                ctx.arc(cx, badgeY, badgeR, 0, Math.PI * 2);
+                ctx.fillStyle = n.staff === 'bass' ? 'rgba(15, 23, 42, 0.55)' : 'rgba(17, 24, 39, 0.78)';
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `800 ${Math.round(badgeR * 1.25)}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(n.f), cx, badgeY + 0.5);
+
+                const noteFont = Math.min(11.5, Math.max(8.5, Math.round(w * 0.36)));
+                ctx.fillStyle = n.staff === 'bass' ? '#ffffff' : '#111827';
+                ctx.font = `800 ${noteFont}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(nText, cx, badgeY - badgeR - 3);
+              } else if (hasFinger && nText && w >= 34) {
+                ctx.fillStyle = n.staff === 'bass' ? '#ffffff' : '#111827';
+                ctx.font = `800 ${Math.min(11, Math.max(8.5, Math.round(w * 0.28)))}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(`${nText}·${n.f}`, cx, yBottom - 4);
+              } else if (hasFinger) {
+                const badgeR = Math.min(9, Math.max(6, w * 0.34));
+                const badgeY = yBottom - badgeR - 3;
+                ctx.beginPath();
+                ctx.arc(cx, badgeY, badgeR, 0, Math.PI * 2);
+                ctx.fillStyle = n.staff === 'bass' ? 'rgba(15, 23, 42, 0.55)' : 'rgba(17, 24, 39, 0.78)';
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `800 ${Math.round(badgeR * 1.25)}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(n.f), cx, badgeY + 0.5);
+              } else if (nText) {
+                ctx.fillStyle = n.staff === 'bass' ? '#ffffff' : '#111827';
+                ctx.font = `800 ${Math.min(11.5, Math.max(8.5, Math.round(w * 0.36)))}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(nText, cx, yBottom - 4);
+              }
+            }
+
+            ctx.restore();
+          }
+        };
+
+        drawPass(false);
+        drawPass(true);
+
+        ctx.fillStyle = state.waitingGroup ? 'rgba(251, 191, 36, 0.7)' : 'rgba(148, 163, 184, 0.35)';
+        ctx.fillRect(0, hitY - 1, canvasW, 2);
+
+        state.hitRipples = state.hitRipples.filter((r) => now - r.ts < 420);
+        for (const r of state.hitRipples) {
+          const t = (now - r.ts) / 420;
+          const radius = r.w * (0.6 + t * 1.4);
+          ctx.save();
+          ctx.globalAlpha = (1 - t) * 0.55;
+          ctx.fillStyle = r.color;
+          ctx.beginPath(); ctx.arc(r.x, hitY, radius, Math.PI, 0); ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        requestAnimationFrame(drawFrame);
+      }
+
+      // ---------- SCRUBBING ON WATERFALL OR STAFF ----------
+      let dragging = false;
+      let dragAxis = 'y';
+      let dragStartCoord = 0;
+      let dragStartQ = 0;
+
+      function applyScrubQ(nextQ) {
+        state.playheadQ = Math.max(-state.leadInQ, Math.min(state.totalQ, nextQ));
+        state.waitingGroup = null;
+        state.attemptOutcome = null;
+        state.notes.forEach((n) => {
+          if (n.qStart >= state.playheadQ - 0.02) { n.played = false; n.hit = false; }
+        });
+        state.waitGroups.forEach((g) => {
+          if (g.q >= state.playheadQ - 0.02) { g.done = false; g.hitMidis.clear(); }
+        });
+        updateKeyboardTargets();
+      }
+
+      $('wf-wrap').addEventListener('pointerdown', (e) => {
+        dragging = true; dragAxis = 'y'; dragStartCoord = e.clientY; dragStartQ = state.playheadQ;
+      });
+      $('staff-strip').addEventListener('pointerdown', (e) => {
+        dragging = true; dragAxis = 'x'; dragStartCoord = e.clientX; dragStartQ = state.playheadQ;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        if (dragAxis === 'y') {
+          const dy = e.clientY - dragStartCoord;
+          applyScrubQ(dragStartQ + dy / (canvasH / VISIBLE_QUARTERS));
+        } else {
+          const dx = e.clientX - dragStartCoord;
+          applyScrubQ(dragStartQ - dx / 80);
+        }
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+
+      // ---------- UI RENDERING ----------
+      function renderGuideBar() {
+        const step = getCurrentStep();
+        const bar = $('guide-bar');
+        if (!step || !bar) return;
+
+        const labels = {
+          treble: { cls: 'rh', icon: '<i class="dot-rh"></i>', txt: 'Правая' },
+          bass: { cls: 'lh', icon: '<i class="dot-lh"></i>', txt: 'Левая' },
+          both: { cls: 'both', icon: '🤝', txt: 'Вместе' },
+        };
+
+        const parts = state.stages.map((h, i) => {
+          const meta = labels[h];
+          const passed = !!state.handDone[stageKey(step.id, h)];
+          const act = state.hand === h;
+          const prefix = state.stages.length > 1 ? `${i + 1}. ` : '';
+          return `<button class="guide-step ${meta.cls} ${act ? 'active' : ''} ${passed ? 'passed' : ''}" data-gstage="${h}" type="button">${passed ? '✓ ' : prefix}${meta.icon}${meta.txt}</button>`;
+        });
+
+        const errHtml = `<span class="err-pill ${state.mistakes > 0 ? 'has-err' : ''}" title="Для зачёта шага нужно сыграть без ошибок (0)">${state.mistakes > 0 ? `✕ Ошибок: ${state.mistakes}` : '✓ Ошибок: 0'}</span>`;
+
+        bar.innerHTML = parts.join('<span class="guide-arrow">→</span>') + errHtml;
+
+        bar.querySelectorAll('[data-gstage]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.hand = b.dataset.gstage;
+            rebuildWaitGroups();
+            resetPlayhead(false);
+            renderGuideBar();
+            syncControlButtons();
+          });
+        });
+      }
+
+      function updateStatusHUD() {
+        const el = $('wf-status');
+        el.className = 'wf-badge';
+        el.onclick = null;
+
+        if (state.attemptOutcome === 'step_passed') {
+          el.classList.add('done-pill');
+          el.textContent = '🏆 Шаг сдан чисто (0 ошибок)! Перейти к следующему →';
+          el.onclick = () => goNextStep();
+          return;
+        }
+        if (state.attemptOutcome === 'retry_errors') {
+          el.classList.add('retry-pill');
+          el.textContent = `Было ошибок: ${state.mistakes} — нажми, чтобы пройти этот кусочек чисто (0 ошибок) ↺`;
+          el.onclick = () => resetPlayhead(true);
+          return;
+        }
+        if (state.mode === 'wait' && state.waitingGroup) {
+          el.classList.add('waiting-pill');
+          const names = [...state.waitingGroup.midis].sort((a, b) => a - b).map((m) => noteLabel(m) || RU_FLATS[m % 12]).join(' + ');
+          el.textContent = `Жду нажатия: ${names}`;
+          return;
+        }
+        if (state.running && state.mode === 'demo') {
+          el.textContent = '▶ Слушаем эталон (Yamaha C5)';
+          return;
+        }
+        if (state.running && state.mode === 'wait') {
+          const hTxt = state.hand === 'treble' ? 'Правая рука' : (state.hand === 'bass' ? 'Левая рука' : 'Обе руки вместе');
+          el.textContent = `🎹 ${hTxt} — играй чисто, полоски ждут у клавиш`;
+          return;
+        }
+        const hTxt = state.hand === 'treble' ? 'Этап 1: Правая рука' : (state.hand === 'bass' ? 'Этап 2: Левая рука' : 'Финал шага: Обе руки вместе');
+        el.textContent = `${hTxt} · Нажми «🎹 Ждёт меня» или «▶ Слушать»`;
+      }
+
+      function syncControlButtons() {
+        const playBtn = $('btn-play');
+        const waitBtn = $('btn-wait');
+        playBtn.classList.toggle('running', state.running && state.mode === 'demo');
+        playBtn.textContent = state.running && state.mode === 'demo' ? '⏹ Стоп' : '▶ Слушать';
+
+        waitBtn.classList.toggle('active', state.mode === 'wait');
+        waitBtn.textContent = state.running && state.mode === 'wait' ? '⏸ Пауза' : '🎹 Ждёт меня';
+
+        $('btn-accomp').classList.toggle('toggle-on', state.accomp);
+        $('btn-accomp').style.display = state.hand === 'both' ? 'none' : '';
+        $('btn-loop').classList.toggle('toggle-on', state.loop);
+        $('btn-staff').classList.toggle('toggle-on', state.showStaff);
+        $('staff-strip').classList.toggle('hidden', !state.showStaff);
+        $('btn-zoom').classList.toggle('toggle-on', state.autoZoom);
+        $('btn-labels').classList.toggle('toggle-on', state.labelMode !== 'off');
+        $('btn-labels').textContent = state.labelMode === 'ru' ? 'До/Ре' : (state.labelMode === 'en' ? 'C/D' : 'Без нот');
+        $('btn-speed').textContent = `${state.speed.toFixed(state.speed === 0.75 ? 2 : 1)}×`;
+      }
+
+      function renderStepsBar() {
+        const steps = getStepsForChapter();
+        const wrap = $('steps-scroll');
+        wrap.innerHTML = steps
+          .map((st, idx) => {
+            const done = !!state.doneSteps[st.id];
+            const act = idx === state.stepIdx;
+            return `<button class="step-chip ${act ? 'active' : ''} ${done ? 'done' : ''}" data-sidx="${idx}" type="button">${done ? '✓ ' : ''}${esc(st.short || st.label)}</button>`;
+          })
+          .join('');
+        wrap.querySelectorAll('[data-sidx]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.stepIdx = Number(b.dataset.sidx);
+            saveProgress();
+            renderStepsBar();
+            compileStepTimeline(false);
+          });
+        });
+      }
+
+      function goNextStep() {
+        const steps = getStepsForChapter();
+        if (state.stepIdx < steps.length - 1) {
+          state.stepIdx++;
+          saveProgress();
+          renderStepsBar();
+          compileStepTimeline(false);
+          resetPlayhead(true);
+        } else {
+          const list = state.data.route.chapters || [];
+          const idx = list.findIndex((c) => c.id === state.chapterId);
+          if (idx >= 0 && idx < list.length - 1) selectChapter(list[idx + 1].id);
+          else showToast('🏆 Финал всего сериала!');
+        }
+      }
+
+      function renderStory() {
+        const ch = getChapter();
+        if (!ch) return;
+        const chapters = state.data.route.chapters || [];
+        const s = (state.data.route.seasons || []).find((x) => x.id === ch.season);
+        const piece = (state.data.route.pieces || {})[ch.pieceId] || {};
+
+        $('story-panel').innerHTML = `
+          <div class="story-inner">
+            <div class="story-top">
+              <div class="story-badges">
+                <button class="pill-btn" id="st-menu-btn" type="button">☰ Серии</button>
+                <button class="pill-btn season-pill" id="st-season-btn" type="button">
+                  ${s ? `📖 Сезон ${esc(s.roman || s.id)} · ${esc(s.title)} ▾` : `Сезон ${ch.season}`}
+                </button>
+                <span class="ep-tag">Серия ${ch.num} из ${chapters.length} · т. ${ch.fromBar}–${ch.toBar}</span>
+              </div>
+              <button class="pill-btn jump-pill" id="st-jump-top" type="button">↓ К падающим нотам</button>
+            </div>
+            ${
+              s?.lead
+                ? `<div class="season-drawer hidden" id="st-season-drawer"><h4>Сезон ${esc(s.roman || s.id)} · ${esc(s.title)}</h4><p>${esc(s.lead)}</p></div>`
+                : ''
+            }
             <h1 class="story-title">${esc(piece.title || ch.title)}</h1>
             <p class="story-sub"><b>${esc(piece.composer || ch.composer)}</b>${piece.opus ? ` · ${esc(piece.opus)}` : ''}${piece.year ? `<br/>${esc(piece.year)}` : ''}</p>
-
             ${ch.episodeBeat ? `<div class="story-beat"><b>В серии ${ch.num} (${esc(ch.title)}):</b> ${esc(ch.episodeBeat)}</div>` : ''}
-            ${piece.whyTitle ? `<div class="story-sec"><div class="story-sec-lbl">Почему так называется и откуда взялось</div><p>${esc(piece.whyTitle)}</p></div>` : ''}
+            ${piece.whyTitle ? `<div class="story-sec"><div class="story-sec-lbl">Почему так называется</div><p>${esc(piece.whyTitle)}</p></div>` : ''}
             ${piece.bio ? `<div class="story-sec"><div class="story-sec-lbl">Что было в тот год</div><p>${esc(piece.bio)}</p></div>` : ''}
             ${piece.feeling ? `<div class="story-sec"><div class="story-sec-lbl">Что здесь чувствуется</div><p>${esc(piece.feeling)}</p></div>` : ''}
             ${piece.listen ? `<div class="story-sec"><div class="story-sec-lbl">На что настроиться ушами</div><p>${esc(piece.listen)}</p></div>` : ''}
             ${piece.fact ? `<div class="story-fact"><div class="story-sec-lbl">Живой факт</div><p>${esc(piece.fact)}</p></div>` : ''}
-            ${ch.concept ? `<div class="story-hands"><b>Подсказка для рук:</b> ${esc(ch.concept)}</div>` : ''}
-
-            <div class="m-story-cta-bar">
-              <button class="m-story-play-btn" id="ms-jump-bottom" type="button">🎹 Перейти к нотам и пианино ↓</button>
-              <span class="m-story-scroll-hint">Или просто пролистай страницу вниз</span>
+            <div class="story-cta">
+              <button class="story-play-cta" id="st-jump-bot" type="button">🎹 Играть по падающим нотам ↓</button>
+              <span style="font-size:13px;color:var(--ink-dim)">Или просто пролистай страницу вниз</span>
             </div>
           </div>
         `;
 
-        $('ms-menu-btn')?.addEventListener('click', () => toggleSidebar());
-        $('ms-season-toggle')?.addEventListener('click', () => {
-          $('ms-season-drawer')?.classList.toggle('hidden');
-        });
-        const scrollToPiano = () => {
-          $('m-piano-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-        $('ms-jump-top')?.addEventListener('click', scrollToPiano);
-        $('ms-jump-bottom')?.addEventListener('click', scrollToPiano);
+        $('st-menu-btn')?.addEventListener('click', () => toggleSidebar());
+        $('st-season-btn')?.addEventListener('click', () => $('st-season-drawer')?.classList.toggle('hidden'));
+        const jump = () => $('studio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('st-jump-top')?.addEventListener('click', jump);
+        $('st-jump-bot')?.addEventListener('click', jump);
+      }
+
+      function isSpoilerFree() {
+        return localStorage.getItem(MYSTERY_KEY) !== '0';
       }
 
       function renderSidebar() {
-        if (!state.route) return;
-        const seasons = state.route.seasons || [];
-        const chapters = state.route.chapters || [];
-        const chProg = state.progress.chapterProgress || {};
-        const doneChapters = state.progress.doneChapters || 0;
-        const doneSteps = state.progress.doneSteps || 0;
-        const pct = Math.round((doneChapters / Math.max(1, chapters.length)) * 100);
+        if (!state.data) return;
+        const seasons = state.data.route.seasons || [];
+        const chapters = state.data.route.chapters || [];
         const mystery = isSpoilerFree();
-        const unlockIdx = getUnlockIndex();
-        const maxUnlockedSeason = chapters[unlockIdx] ? chapters[unlockIdx].season : 1;
 
-        updateSpoilerUI();
+        let doneChCount = 0;
+        let highestDone = -1;
+        chapters.forEach((ch, idx) => {
+          const steps = getStepsForChapter(ch.id);
+          const allDone = steps.length > 0 && steps.every((st) => state.doneSteps[st.id]);
+          if (allDone) { doneChCount++; highestDone = idx; }
+        });
+        const activeIdx = chapters.findIndex((c) => c.id === state.chapterId);
+        const unlockIdx = Math.min(chapters.length - 1, Math.max(0, highestDone + 1, activeIdx));
+        const maxUnlockedSeason = chapters[unlockIdx]?.season || 1;
 
-        $('m-prog-label').textContent =
-          doneSteps > 0
-            ? `${doneChapters} из ${chapters.length} серий · ${doneSteps} ш.`
-            : `${doneChapters} из ${chapters.length} серий`;
-        $('m-prog-pct').textContent = `${pct}%`;
-        $('m-prog-fill').style.width = `${pct}%`;
+        const pct = Math.round((doneChCount / Math.max(1, chapters.length)) * 100);
+        $('sb-prog-lbl').textContent = `${doneChCount} из ${chapters.length} серий`;
+        $('sb-prog-pct').textContent = `${pct}%`;
+        $('sb-prog-fill').style.width = `${pct}%`;
 
-        const activeId = state.chapterId;
+        $('btn-spoiler').classList.toggle('on', mystery);
+        $('spoiler-ico').textContent = mystery ? '🔮' : '👁';
+        $('spoiler-lbl').textContent = mystery ? 'Без спойлеров · вкл' : 'Открыты все серии';
 
-        $('m-sb-tree').innerHTML = seasons
+        $('sb-tree').innerHTML = seasons
           .map((s) => {
             const list = chapters.filter((c) => c.season === s.id);
-            const seasonLocked = mystery && s.id > maxUnlockedSeason;
-            const sDone = list.filter((c) => {
-              const p = chProg[c.id];
-              return p && p.total > 0 && p.done >= p.total;
-            }).length;
-            const allDone = list.length > 0 && sDone === list.length;
-            const closed = seasonLocked || !state.openSeasons.has(s.id);
-
-            if (seasonLocked) {
+            const locked = mystery && s.id > maxUnlockedSeason;
+            const closed = locked || !state.openSeasons.has(s.id);
+            if (locked) {
               return `
-                <div class="m-season closed locked" data-season="${s.id}">
-                  <button class="m-season-btn" type="button" disabled title="Откроется, когда завершишь предыдущий сезон">
-                    <span class="m-season-left">
-                      <span class="m-season-chev">🔒</span>
-                      <span class="m-season-name">Сезон ${esc(s.roman || String(s.id))} · Впереди</span>
-                    </span>
-                    <span class="m-season-stat">${list.length} сер.</span>
+                <div class="season closed locked">
+                  <button class="season-btn" type="button" disabled>
+                    <span class="season-left"><span>🔒</span><span>Сезон ${esc(s.roman || s.id)} · Впереди</span></span>
+                    <span class="season-stat">${list.length} сер.</span>
                   </button>
                 </div>
               `;
             }
-
-            const seasonIntro = s.lead
-              ? `
-                  <button class="m-season-lead-btn" data-season-story="${s.id}" type="button" title="Прочитать контекст сезона">
-                    <span class="m-season-lead-txt">${esc(s.subtitle || '')}</span>
-                    <span class="m-season-lead-cta">📖 О сезоне →</span>
-                  </button>
-                `
-              : '';
-
             const rows = list
               .map((ch) => {
-                const globalIdx = chapters.findIndex((x) => x.id === ch.id);
-                const chLocked = mystery && globalIdx > unlockIdx;
-                if (chLocked) {
+                const gIdx = chapters.findIndex((x) => x.id === ch.id);
+                if (mystery && gIdx > unlockIdx) {
                   return `
-                    <div class="m-ch-wrap locked">
-                      <button class="m-ch-row locked" type="button" disabled>
-                        <span class="m-ch-dot">🔒</span>
-                        <span class="m-ch-meta">
-                          <div class="m-ch-title">Серия ${ch.num} · Впереди</div>
-                          <div class="m-ch-sub"><span>Откроется после серии ${ch.num - 1}</span></div>
-                        </span>
-                      </button>
-                    </div>
-                  `;
-                }
-
-                const p = chProg[ch.id] || { done: 0, total: ch.stepsCount || 0 };
-                const isDone = p.total > 0 && p.done >= p.total;
-                const isAct = ch.id === activeId && state.mode !== 'free';
-                return `
-                  <div class="m-ch-wrap">
-                    <button class="m-ch-row ${isDone ? 'read' : ''} ${isAct ? 'active' : ''}" data-ch="${ch.id}" type="button">
-                      <span class="m-ch-dot">${isDone ? '✓' : ch.num}</span>
-                      <span class="m-ch-meta">
-                        <div class="m-ch-title">${esc(ch.title)}</div>
-                        <div class="m-ch-sub">
-                          <span>${esc(ch.composer)} · т. ${ch.fromBar}–${ch.toBar}</span>
-                          ${p.done > 0 && !isDone ? `<span class="m-prac-pill">${p.done}/${p.total}</span>` : ''}
-                        </div>
+                    <button class="ch-row locked" type="button" disabled>
+                      <span class="ch-dot">🔒</span>
+                      <span class="ch-meta">
+                        <div class="ch-title">Серия ${ch.num} · Впереди</div>
+                        <div class="ch-sub">Откроется после серии ${ch.num - 1}</div>
                       </span>
                     </button>
-                  </div>
+                  `;
+                }
+                const steps = getStepsForChapter(ch.id);
+                const doneCnt = steps.filter((st) => state.doneSteps[st.id]).length;
+                const isDone = steps.length > 0 && doneCnt >= steps.length;
+                const isAct = ch.id === state.chapterId;
+                return `
+                  <button class="ch-row ${isAct ? 'active' : ''} ${isDone ? 'done' : ''}" data-ch="${ch.id}" type="button">
+                    <span class="ch-dot">${isDone ? '✓' : ch.num}</span>
+                    <span class="ch-meta">
+                      <div class="ch-title">${esc(ch.title)}</div>
+                      <div class="ch-sub">${esc(ch.composer)} · т. ${ch.fromBar}–${ch.toBar}${doneCnt > 0 && !isDone ? ` · ${doneCnt}/${steps.length}` : ''}</div>
+                    </span>
+                  </button>
                 `;
               })
               .join('');
 
             return `
-              <div class="m-season ${closed ? 'closed' : ''} ${allDone ? 'all-done' : ''}" data-season="${s.id}">
-                <button class="m-season-btn" data-toggle-season="${s.id}" type="button">
-                  <span class="m-season-left">
-                    <span class="m-season-chev">${closed ? '▸' : '▾'}</span>
-                    <span class="m-season-name">Сезон ${esc(s.roman || String(s.id))} · ${esc(s.title)}</span>
-                  </span>
-                  <span class="m-season-stat ${allDone ? 'done' : ''}">${allDone ? '✓ ' : ''}${sDone}/${list.length}</span>
+              <div class="season ${closed ? 'closed' : ''}">
+                <button class="season-btn" data-toggle-s="${s.id}" type="button">
+                  <span class="season-left"><span>${closed ? '▸' : '▾'}</span><span>Сезон ${esc(s.roman || s.id)} · ${esc(s.title)}</span></span>
+                  <span class="season-stat">${list.length}</span>
                 </button>
-                <div class="m-season-list">${seasonIntro}${rows}</div>
+                <div class="season-list">${rows}</div>
               </div>
             `;
           })
           .join('');
 
-        $('m-sb-tree').querySelectorAll('[data-toggle-season]').forEach((b) => {
+        $('sb-tree').querySelectorAll('[data-toggle-s]').forEach((b) => {
           b.addEventListener('click', () => {
-            const id = Number(b.dataset.toggleSeason);
+            const id = Number(b.dataset.toggleS);
             if (state.openSeasons.has(id)) state.openSeasons.delete(id);
             else state.openSeasons.add(id);
             renderSidebar();
           });
         });
-
-        $('m-sb-tree').querySelectorAll('[data-season-story]').forEach((b) => {
-          b.addEventListener('click', () => openSeasonModal(Number(b.dataset.seasonStory)));
-        });
-
-        $('m-sb-tree').querySelectorAll('[data-ch]').forEach((b) => {
+        $('sb-tree').querySelectorAll('[data-ch]').forEach((b) => {
           b.addEventListener('click', () => {
             selectChapter(b.dataset.ch);
-            if (isTabletLayout()) toggleSidebar(true);
+            if (isTablet()) toggleSidebar(true);
           });
         });
-      }
-
-      function closeModal() {
-        $('story-modal')?.classList.add('hidden');
-      }
-
-      function openSeasonModal(seasonId) {
-        if (!state.route) return;
-        const seasons = state.route.seasons || [];
-        const sIdx = seasons.findIndex((x) => x.id === seasonId);
-        const s = seasons[sIdx];
-        if (!s) return;
-        const allChapters = state.route.chapters || [];
-        const chapters = allChapters.filter((c) => c.season === s.id);
-        const mystery = isSpoilerFree();
-        const unlockIdx = getUnlockIndex();
-        const maxUnlockedSeason = allChapters[unlockIdx] ? allChapters[unlockIdx].season : 1;
-
-        $('sm-season-pill').textContent = `Сезон ${s.roman || s.id} из ${seasons.length}`;
-        $('sm-ep-pill').textContent = `${chapters.length} серий`;
-
-        const epList = chapters
-          .map((ch) => {
-            const gIdx = allChapters.findIndex((x) => x.id === ch.id);
-            if (mystery && gIdx > unlockIdx) {
-              return `
-                <div class="story-ep-item locked">
-                  <b>🔒 Серия ${ch.num} · Впереди</b>
-                  <span>Откроется после серии ${ch.num - 1}</span>
-                </div>
-              `;
-            }
-            return `
-              <button class="story-ep-item" data-pick-ep="${ch.id}" type="button">
-                <b>${ch.num}. ${esc(ch.title)}</b>
-                <span>${esc(ch.composer)}</span>
-              </button>
-            `;
-          })
-          .join('');
-
-        $('sm-body').innerHTML = `
-          <h2 class="story-title">Сезон ${esc(s.roman || String(s.id))} · ${esc(s.title)}</h2>
-          <p class="story-sub">${esc(s.subtitle || '')}</p>
-          <p class="story-season-lead">${esc(s.lead || '')}</p>
-          <div class="story-sec">
-            <div class="story-sec-lbl">Серии этого сезона</div>
-            <div class="story-ep-list">${epList}</div>
-          </div>
-        `;
-
-        $('sm-body').querySelectorAll('[data-pick-ep]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            closeModal();
-            selectChapter(btn.dataset.pickEp);
-            if (isTabletLayout()) toggleSidebar(true);
-          });
-        });
-
-        const prevS = sIdx > 0 ? seasons[sIdx - 1] : null;
-        const nextS =
-          sIdx < seasons.length - 1 && (!mystery || seasons[sIdx + 1].id <= maxUnlockedSeason)
-            ? seasons[sIdx + 1]
-            : null;
-        const firstCh = chapters[0];
-
-        $('sm-foot').innerHTML = `
-          <div class="story-nav-grp">
-            ${prevS ? `<button class="btn sm" id="sm-prev" type="button">← Сезон ${esc(prevS.roman || prevS.id)}</button>` : ''}
-            ${
-              nextS
-                ? `<button class="btn sm" id="sm-next" type="button">Сезон ${esc(nextS.roman || nextS.id)} →</button>`
-                : sIdx < seasons.length - 1 && mystery
-                  ? `<span class="story-locked-hint">🔒 Сезон ${esc(seasons[sIdx + 1].roman || seasons[sIdx + 1].id)} откроется позже</span>`
-                  : ''
-            }
-          </div>
-          <div class="story-nav-grp">
-            ${firstCh ? `<button class="btn primary sm" id="sm-play" type="button">🎹 Начать сезон (Серия ${firstCh.num})</button>` : ''}
-          </div>
-        `;
-
-        $('sm-prev')?.addEventListener('click', () => openSeasonModal(prevS.id));
-        $('sm-next')?.addEventListener('click', () => openSeasonModal(nextS.id));
-        $('sm-play')?.addEventListener('click', () => {
-          closeModal();
-          selectChapter(firstCh.id);
-          if (isTabletLayout()) toggleSidebar(true);
-        });
-
-        $('story-modal').classList.remove('hidden');
-        $('sm-body').scrollTop = 0;
       }
 
       function selectChapter(chId) {
-        const ch = (state.route?.chapters || []).find((c) => c.id === chId);
+        const ch = getChapter(chId);
         if (!ch) return;
         state.chapterId = ch.id;
-        state.mode = 'plan';
+        state.stepIdx = 0;
         state.openSeasons.add(ch.season);
+        saveProgress();
         renderSidebar();
-        updateCrumbAndStory();
-        $('m-main')?.scrollTo({ top: 0, behavior: 'smooth' });
-
-        if (state.pianoReady && $('frame-piano')?.contentWindow) {
-          $('frame-piano').contentWindow.postMessage({ type: 'hub-piano-open-chapter', chapterId: ch.id }, '*');
-        }
-        history.replaceState(null, '', `#${ch.id}`);
+        renderStory();
+        renderStepsBar();
+        compileStepTimeline(false);
+        $('main').scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function setMode(mode) {
-        state.mode = mode === 'free' ? 'free' : 'plan';
-        updateCrumbAndStory();
-        renderSidebar();
-        if (state.pianoReady && $('frame-piano')?.contentWindow) {
-          $('frame-piano').contentWindow.postMessage({ type: 'hub-piano-mode', mode: state.mode }, '*');
-        }
-        if (state.mode === 'free') history.replaceState(null, '', '#free');
-        else history.replaceState(null, '', `#${state.chapterId}`);
-      }
+      // ---------- CONTROLS EVENTS ----------
+      $('btn-sb').addEventListener('click', () => toggleSidebar());
+      $('sb-backdrop').addEventListener('click', () => toggleSidebar(true));
+      $('btn-story-up').addEventListener('click', () => $('main').scrollTo({ top: 0, behavior: 'smooth' }));
 
-      // Events
-      $('btn-theme').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
-      $('m-mode-plan').addEventListener('click', () => setMode('plan'));
-      $('m-mode-free').addEventListener('click', () => setMode('free'));
-      $('m-spoiler-toggle').addEventListener('click', () => {
-        const cur = localStorage.getItem(MYSTERY_KEY) !== '0';
-        localStorage.setItem(MYSTERY_KEY, cur ? '0' : '1');
-        renderSidebar();
-      });
-      $('m-sb-backdrop').addEventListener('click', () => toggleSidebar(true));
-      $('sm-close').addEventListener('click', closeModal);
-      $('story-modal').addEventListener('click', (e) => {
-        if (e.target === $('story-modal')) closeModal();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeModal();
-      });
-      window.addEventListener('resize', syncBackdrop);
-
-      window.addEventListener('message', (ev) => {
-        const msg = ev.data;
-        if (!msg || typeof msg !== 'object') return;
-        if (msg.type === 'hub-toggle-music-sidebar') {
-          toggleSidebar();
-          return;
-        }
-        if (msg.type === 'hub-open-music-story') {
-          if (state.mode !== 'free') $('m-main')?.scrollTo({ top: 0, behavior: 'smooth' });
-          else {
-            const ch = currentChapter();
-            if (ch) openSeasonModal(ch.season);
-          }
-          return;
-        }
-        if (msg.type === 'hub-piano-ready') {
-          state.pianoReady = true;
-          applyTheme(state.theme);
-          updateCrumbAndStory();
-          if (state.mode === 'free') {
-            $('frame-piano').contentWindow.postMessage({ type: 'hub-piano-mode', mode: 'free' }, '*');
-          } else if (state.chapterId) {
-            $('frame-piano').contentWindow.postMessage({ type: 'hub-piano-open-chapter', chapterId: state.chapterId }, '*');
-          }
-          return;
-        }
-        if (msg.type === 'piano-state-changed') {
-          const prevCh = currentChapter();
-          computeProgress();
-          if (msg.activeChapterId && msg.activeChapterId !== state.chapterId) {
-            state.chapterId = msg.activeChapterId;
-            const nextCh = currentChapter();
-            if (nextCh) state.openSeasons.add(nextCh.season);
-            if (prevCh && nextCh && prevCh.season !== nextCh.season) {
-              const chProg = state.progress.chapterProgress || {};
-              const prevList = (state.route?.chapters || []).filter((c) => c.season === prevCh.season);
-              if (prevList.every((c) => chProg[c.id] && chProg[c.id].total > 0 && chProg[c.id].done >= chProg[c.id].total)) {
-                state.openSeasons.delete(prevCh.season);
-              }
-            }
-            updateCrumbAndStory();
-          }
-          if (msg.practiceMode && msg.practiceMode !== state.mode) {
-            state.mode = msg.practiceMode === 'free' ? 'free' : 'plan';
-            updateCrumbAndStory();
-          }
-          renderSidebar();
-        }
-      });
-
-      // Boot
-      async function init() {
-        applyTheme(localStorage.getItem(THEME_KEY) || 'light');
-        if (isTabletLayout()) toggleSidebar(true);
-
-        const res = await fetch('./piano_route.json?v=1');
-        state.route = await res.json();
-        const saved = computeProgress() || {};
-
-        const hash = (window.location.hash || '').replace(/^#/, '');
-        if (hash === 'free') {
-          state.mode = 'free';
-        } else if (hash && (state.route.chapters || []).some((c) => c.id === hash)) {
-          state.chapterId = hash;
-        } else if (saved?.v2?.chapterId && (state.route.chapters || []).some((c) => c.id === saved.v2.chapterId)) {
-          state.chapterId = saved.v2.chapterId;
+      $('btn-play').addEventListener('click', async () => {
+        await ensureAudio();
+        if (state.running && state.mode === 'demo') {
+          state.running = false;
         } else {
-          state.chapterId = state.route.chapters?.[0]?.id || 'ch01';
+          state.mode = 'demo';
+          resetPlayhead(true);
+        }
+        syncControlButtons();
+        updateStatusHUD();
+      });
+
+      $('btn-wait').addEventListener('click', async () => {
+        await ensureAudio();
+        if (state.mode === 'wait' && state.running) {
+          state.running = false;
+        } else {
+          state.mode = 'wait';
+          if (state.attemptOutcome || state.playheadQ >= state.totalQ) {
+            resetPlayhead(true);
+          } else {
+            state.running = true;
+            state.lastFrameTs = performance.now();
+          }
+        }
+        syncControlButtons();
+        updateKeyboardTargets();
+        updateStatusHUD();
+      });
+
+      $('btn-restart').addEventListener('click', () => resetPlayhead(state.running));
+
+      $('btn-accomp').addEventListener('click', () => {
+        state.accomp = !state.accomp;
+        syncControlButtons();
+      });
+
+      $('btn-speed').addEventListener('click', () => {
+        const idx = (SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length;
+        state.speed = SPEEDS[idx];
+        syncControlButtons();
+      });
+
+      $('btn-loop').addEventListener('click', () => {
+        state.loop = !state.loop;
+        syncControlButtons();
+      });
+
+      $('btn-staff').addEventListener('click', () => {
+        state.showStaff = !state.showStaff;
+        saveProgress();
+        syncControlButtons();
+        resizeAll();
+      });
+
+      $('btn-labels').addEventListener('click', () => {
+        const order = ['ru', 'en', 'off'];
+        state.labelMode = order[(order.indexOf(state.labelMode) + 1) % order.length];
+        saveProgress();
+        buildKeyboardDOM();
+        syncControlButtons();
+      });
+
+      $('btn-zoom').addEventListener('click', () => {
+        state.autoZoom = !state.autoZoom;
+        computeKeyboardRange();
+        buildKeyboardDOM();
+        syncControlButtons();
+      });
+
+      $('btn-midi').addEventListener('click', connectMidi);
+
+      $('btn-spoiler').addEventListener('click', () => {
+        localStorage.setItem(MYSTERY_KEY, isSpoilerFree() ? '0' : '1');
+        renderSidebar();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          $('btn-play').click();
+        } else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
+          resetPlayhead(state.running);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        syncBackdrop();
+        resizeAll();
+      });
+
+      // ---------- BOOT ----------
+      async function init() {
+        loadProgress();
+        if (isTablet()) toggleSidebar(true);
+
+        const res = await fetch('./waterfall-data.json?v=2');
+        state.data = await res.json();
+
+        const ch = getChapter(state.chapterId);
+        if (ch) state.openSeasons = new Set([ch.season]);
+
+        renderSidebar();
+        renderStory();
+        renderStepsBar();
+        syncControlButtons();
+        resizeAll();
+        compileStepTimeline(false);
+
+        if (window.location.hash === '#play') {
+          $('studio').scrollIntoView({ behavior: 'instant', block: 'start' });
         }
 
-        const ch = currentChapter();
-        state.openSeasons = new Set(ch ? [ch.season] : [1]);
-        renderSidebar();
-        updateCrumbAndStory();
+        requestAnimationFrame(drawFrame);
       }
 
-      init().catch((err) => console.error('Piano series init error:', err));
+      init().catch((err) => {
+        console.error(err);
+        showToast('Ошибка загрузки: ' + err.message);
+      });
     })();
   </script>
 </body>
